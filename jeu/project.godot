@@ -13,6 +13,8 @@ config_version=5
 config/name="Fight Royal"
 run/main_scene="res://scenes/menu.tscn"
 config/features=PackedStringArray("4.7")
+config/icon="res://art/ui/icon.png"
+config/windows_native_icon="res://art/ui/icon.ico"
 
 [autoload]
 
