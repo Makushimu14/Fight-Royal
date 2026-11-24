@@ -94,6 +94,7 @@ func _draw_card(id: String, r: Rect2, sel: bool, affordable: bool) -> void:
 		draw_circle(r.position + Vector2(14, 14), 14, Color(0.8, 0.25, 0.9))
 		_text(Vector2(r.position.x + 4, r.position.y + 21), str(data["cost"]), 18, Color(1, 1, 1), 20, HORIZONTAL_ALIGNMENT_CENTER)
 	if r.size.x > 80:
+		_text(Vector2(r.position.x + 6, r.end.y - 26), "Niv " + Profile.fmt(int(main.levels[0].get(id, 1))), 11, Color(1, 0.9, 0.5))
 		var f: Dictionary = main.forms[0].get(id, {})
 		if f.get("evo", false) and data.has("evolution"):
 			var ready: bool = main.evo_ready(0, id)

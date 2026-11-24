@@ -42,6 +42,9 @@ var state := "playing"
 var result_text := ""
 var result_sub := ""
 var ai_t := [2.0, 3.0]
+var ai_gap := [2.0, 5.0]
+var levels := [{}, {}]  # par équipe : id -> niveau de la carte
+var king_levels := [1, 1]
 var hud
 var fx
 var autotest := false
@@ -60,18 +63,33 @@ func _ready() -> void:
 	if autotest:
 		Engine.time_scale = 8.0
 	cards = CardDB.load_all()
+	var diff: int = 1 if autotest else Profile.match_difficulty
+	king_levels[0] = 1 if autotest else Profile.king_level
+	king_levels[1] = maxi(1, int(king_levels[0]) + [-2, 0, 2][diff])
+	var gaps := [[4.0, 8.0], [2.0, 5.0], [1.3, 3.0]]
+	ai_gap = gaps[diff]
 	_build_towers()
 	for t in 2:
-		var ids: Array = cards.keys()
-		ids.shuffle()
-		if t == 0:
-			# Pour les tests, les cartes à évolution/héros sont dans le deck du joueur.
-			ids.sort_custom(func(a, b): return cards[a].has("hero") and not cards[b].has("hero"))
-		var deck: Array = ids.slice(0, 8)
-		deck.shuffle()
-		for id in deck:
-			forms[t][id] = {"evo": randf() < 0.6, "hero": randf() < 0.6}
-			evo_prog[t][id] = 0
+		var deck: Array
+		if t == 0 and not autotest and Profile.deck.size() == Profile.DECK_SIZE:
+			deck = Profile.deck.duplicate()
+			deck.shuffle()
+			for id in deck:
+				forms[0][id] = {"evo": Profile.form_on(id, "evo"), "hero": Profile.form_on(id, "hero")}
+				levels[0][id] = Profile.level_of(id)
+				evo_prog[0][id] = 0
+		else:
+			var ids: Array = cards.keys()
+			ids.shuffle()
+			if t == 0:
+				# Sans profil (tests automatiques), les cartes à évolution/héros sont dans le deck du joueur.
+				ids.sort_custom(func(a, b): return cards[a].has("hero") and not cards[b].has("hero"))
+			deck = ids.slice(0, 8)
+			deck.shuffle()
+			for id in deck:
+				forms[t][id] = {"evo": randf() < 0.6, "hero": randf() < 0.6}
+				levels[t][id] = king_levels[t]
+				evo_prog[t][id] = 0
 		hands[t] = deck.slice(0, 4)
 		queues[t] = deck.slice(4, 8)
 	fx = FxScript.new()
@@ -90,7 +108,7 @@ func _build_towers() -> void:
 			var tw = TowerScript.new()
 			var x: float = def[1] if t == 0 else 1280.0 - def[1]
 			tw.position = Vector2(x, def[2])
-			tw.setup(t, def[0], self)
+			tw.setup(t, def[0], self, int(king_levels[t]))
 			add_child(tw)
 			towers.append(tw)
 
@@ -170,8 +188,13 @@ func find_target(u):
 
 func spawn(team: int, id: String, pos: Vector2) -> void:
 	var data: Dictionary = cards[id].duplicate(true)
+	var lvl_mult := Profile.stat_mult(int(levels[team].get(id, 1)))
 	if data.has("dmg"):
-		data["dmg"] = float(data["dmg"]) * float(dmg_mult.get(id, 1.0))
+		data["dmg"] = float(data["dmg"]) * float(dmg_mult.get(id, 1.0)) * lvl_mult
+	if data.has("hp"):
+		data["hp"] = float(data["hp"]) * lvl_mult
+	if data.has("bolt_dmg"):
+		data["bolt_dmg"] = float(data["bolt_dmg"]) * lvl_mult
 	var f: Dictionary = forms[team].get(id, {})
 	if f.get("evo", false) and data.has("evolution"):
 		if evo_ready(team, id):
@@ -445,14 +468,14 @@ func ai_tick(team: int, dt: float) -> void:
 				ai_t[team] = 1.0
 				return
 			play_slot(team, slot, foes.pick_random().position)
-			ai_t[team] = randf_range(2.0, 5.0)
+			ai_t[team] = randf_range(ai_gap[0], ai_gap[1])
 			return
 		var x := randf_range(700.0, 1050.0)
 		if team == 0:
 			x = 1280.0 - x
 		var y: float = BRIDGES[randi() % 2] + randf_range(-30.0, 30.0)
 		play_slot(team, slot, Vector2(x, y))
-		ai_t[team] = randf_range(2.0, 5.0)
+		ai_t[team] = randf_range(ai_gap[0], ai_gap[1])
 	else:
 		ai_t[team] = 0.5
 
@@ -625,7 +648,7 @@ func _input(event: InputEvent) -> void:
 		var mp := get_global_mouse_position()
 		if state == "over":
 			if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-				get_tree().reload_current_scene()
+				get_tree().change_scene_to_file("res://scenes/menu.tscn")
 			return
 		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 			selected = -1

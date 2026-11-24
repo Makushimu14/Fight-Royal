@@ -16,7 +16,7 @@ var aim := Vector2.RIGHT
 var hit_t := 0.0
 
 
-func setup(t: int, k: String, m) -> void:
+func setup(t: int, k: String, m, lvl: int = 1) -> void:
 	team = t
 	kind = k
 	main = m
@@ -32,6 +32,9 @@ func setup(t: int, k: String, m) -> void:
 		dmg = 55.0
 		rng = 255.0
 		atk = 0.8
+	var mult := Profile.stat_mult(lvl)
+	max_hp *= mult
+	dmg *= mult
 	hp = max_hp
 
 
