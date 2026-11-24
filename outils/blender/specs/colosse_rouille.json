@@ -1,0 +1,10 @@
+{
+	"id": "colosse_rouille",
+	"build": "golem",
+	"body": [0.62, 0.38, 0.24],
+	"accent": [0.3, 0.42, 0.3],
+	"glow": [1.0, 0.45, 0.15],
+	"weapon": "hammer",
+	"size": 1.25,
+	"framing": 3.3
+}

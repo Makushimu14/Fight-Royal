@@ -6,11 +6,13 @@ const Art := preload("res://scripts/art.gd")
 const SPECS_DIR := "res://../outils/blender/specs"
 
 const BUILDS := ["normal", "heavy", "slim", "golem"]
-const HEADS := ["helmet", "hood", "bare", "hat"]
-const WEAPONS := ["sword", "bow", "club", "hammer", "none"]
+const HEADS := ["helmet", "hood", "bare", "hat", "goblin", "flame"]
+const WEAPONS := ["sword", "bow", "club", "hammer", "crossbow", "dagger", "staff", "none"]
 const OFFHANDS := ["shield", "none"]
-const EXTRAS := ["plume", "shoulder_pads", "cape", "quiver"]
-const COLOR_KEYS := ["skin", "body", "accent", "pants", "boots", "hair", "metal", "weapon_color", "shield_color", "glow"]
+const EXTRAS := ["plume", "shoulder_pads", "cape", "quiver", "flask", "moss", "scarf"]
+const COLOR_KEYS := ["skin", "body", "accent", "pants", "boots", "hair", "metal", "weapon_color", "shield_color", "glow", "orb", "flame", "moss"]
+# Cartes déjà illustrées (troupes à sprites). Les bâtiments et les sorts suivent dans un autre lot.
+const ILLUSTRATED := ["alchimiste", "arbaletrier", "archere_givre", "archers", "braisillon", "brute", "colosse_rouille", "garde", "gardien_mousse", "gobelins", "soldat", "titan"]
 
 var a: Node
 
@@ -82,6 +84,12 @@ func test_specs_exist_for_the_witness_cards() -> void:
 	var ids := spec_ids()
 	for id in ["soldat", "archers", "titan"]:
 		check(ids.has(id), "fiche de personnage : " + id)
+
+
+func test_illustrated_cards_are_the_expected_ones() -> void:
+	eq(spec_ids(), ILLUSTRATED, "liste des personnages illustrés")
+	for id in ILLUSTRATED:
+		check(Art.has_unit_art(id), "troupe illustrée : " + id)
 
 
 func test_specs_are_valid() -> void:
@@ -192,9 +200,9 @@ func test_spawned_units_get_the_art_id() -> void:
 
 
 func test_cards_without_art_use_the_fallback() -> void:
-	a.spawn(0, "brute", Vector2(300, 300))
+	a.spawn(0, "roi_fantome", Vector2(300, 300))
 	var u: Node = a.units.back()
-	check(not u.has_art(), "la Brute n'a pas encore d'illustration")
+	check(not u.has_art(), "le Roi Fantôme n'a pas encore d'illustration")
 	u.queue_redraw()
 
 

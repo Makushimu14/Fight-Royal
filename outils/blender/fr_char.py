@@ -226,6 +226,21 @@ def build_humanoid(rig, spec):
     elif head == "hat":
         rig.cylinder((0.0, 0, 1.17), 0.4, 0.04, body, rough=0.7)
         rig.cone((0.0, 0, 1.38), 0.22, 0.4, body, rough=0.7)
+    elif head == "goblin":
+        # grandes oreilles pointues, gros nez, quelques cheveux
+        for sd in (-1, 1):
+            rig.cone((0.0, 0.3 * sd, 1.0), 0.085, 0.34, skin, rot=(math.radians(-75 * sd), 0, 0), rough=0.6)
+            rig.cone((0.0, 0.3 * sd, 1.0), 0.045, 0.3, tuple(c * 0.7 for c in skin), rot=(math.radians(-75 * sd), 0, 0), rough=0.6)
+        rig.sphere((0.3, 0, 0.88), (0.07, 0.065, 0.06), tuple(c * 0.85 for c in skin), rough=0.6)
+        rig.dome((0.0, 0, 0.97), (0.285, 0.285, 0.285), hair, cut_z=0.35, open_front=(0.3, 0.45), rough=0.7)
+    elif head == "flame":
+        flame = col(spec, "flame", (1.0, 0.6, 0.1))
+        core = (1.0, 0.9, 0.35)
+        rig.cone((0.0, 0, 1.28), 0.14, 0.42, flame, emit=1.0, rough=0.4)
+        rig.cone((0.0, 0, 1.3), 0.08, 0.3, core, emit=1.6, rough=0.4)
+        for sd in (-1, 1):
+            rig.cone((-0.04, 0.16 * sd, 1.2), 0.09, 0.3, flame, rot=(math.radians(-28 * sd), 0, 0), emit=2.0, rough=0.4)
+        rig.cone((-0.2, 0, 1.17), 0.09, 0.3, flame, rot=(0, math.radians(35), 0), emit=2.0, rough=0.4)
 
     # accessoires
     extras = spec.get("extras", [])
@@ -236,6 +251,17 @@ def build_humanoid(rig, spec):
         for k in (-0.03, 0.0, 0.03):
             rig.cylinder((-0.26 - k, -0.1 + k, 0.86), 0.012, 0.18, (0.85, 0.8, 0.7), rot=(0, math.radians(25), 0))
             rig.cone((-0.29 - k, -0.1 + k, 0.96), 0.02, 0.05, accent, rot=(0, math.radians(25), 0))
+    if "flask" in extras:
+        rig.sphere((0.06, 0.3 * w, 0.34), 0.08, (0.55, 0.95, 0.65), emit=1.5, rough=0.2)
+        rig.cylinder((0.06, 0.3 * w, 0.43), 0.025, 0.07, (0.8, 0.8, 0.85))
+        rig.sphere((0.06, -0.3 * w, 0.34), 0.07, (0.95, 0.55, 0.75), emit=1.5, rough=0.2)
+    if "moss" in extras:
+        moss_col = col(spec, "moss", (0.35, 0.58, 0.28))
+        for loc, sc in (((-0.05, 0.22, 0.8), (0.14, 0.1, 0.05)), ((0.05, -0.2, 0.82), (0.12, 0.09, 0.05)), ((-0.1, 0.0, 1.2), (0.13, 0.1, 0.05)), ((0.12, 0.1, 0.62), (0.1, 0.08, 0.04))):
+            rig.sphere(loc, sc, moss_col, rough=0.9)
+    if "scarf" in extras:
+        rig.cylinder((0.0, 0, 0.77), 0.2 * w, 0.07, accent, rough=0.8)
+        rig.cube((-0.16, 0.0, 0.62), (0.03, 0.07, 0.15), accent, rot=(0, math.radians(15), 0), rough=0.8, bevel=0.01)
     if "shoulder_pads" in extras:
         for s in (-1, 1):
             rig.sphere((0.0, 0.33 * s * w, 0.62), (0.13, 0.12, 0.09), metal, rough=0.5, metal=0.3)
@@ -259,6 +285,23 @@ def build_humanoid(rig, spec):
         # flèche encochée tenue par la main droite
         rig.cylinder((0.12, -0.2 * w, 0.55), 0.012, 0.34, (0.85, 0.8, 0.7), rot=(0, math.radians(90), 0))
         rig.cone((0.3, -0.2 * w, 0.55), 0.03, 0.07, metal, rot=(0, math.radians(90), 0))
+    elif weapon == "crossbow":
+        stock = (0.45, 0.28, 0.14)
+        rig.cylinder((hand[0] + 0.14, hand[1] + 0.05, hand[2] + 0.2), 0.035, 0.46, stock, rot=(0, math.radians(90), 0), rough=0.8)
+        rig.cube((hand[0] + 0.33, hand[1] + 0.05, hand[2] + 0.2), (0.025, 0.24, 0.03), wcol if spec.get("weapon_color") else (0.5, 0.33, 0.17), rough=0.7, bevel=0.01)
+        rig.cylinder((hand[0] + 0.33, hand[1] + 0.05, hand[2] + 0.2), 0.005, 0.5, (0.95, 0.95, 0.9), rot=(math.radians(90), 0, 0))
+        rig.cone((hand[0] + 0.4, hand[1] + 0.05, hand[2] + 0.2), 0.03, 0.09, metal, rot=(0, math.radians(90), 0))
+    elif weapon == "dagger":
+        for sd in (-1, 1):
+            hx = (hand[0], 0.35 * w * sd, hand[2])
+            rig.cube((hx[0] + 0.1, hx[1], hx[2]), (0.1, 0.012, 0.02), wcol, rough=0.4, metal=0.3)
+            rig.cone((hx[0] + 0.22, hx[1], hx[2]), 0.022, 0.07, wcol, rot=(0, math.radians(90), 0), rough=0.4, metal=0.3)
+            rig.cylinder((hx[0], hx[1], hx[2]), 0.02, 0.08, (0.4, 0.25, 0.12), rot=(math.radians(90), 0, 0))
+    elif weapon == "staff":
+        orb = col(spec, "orb", (0.8, 0.45, 1.0))
+        rig.cylinder((hand[0] + 0.02, hand[1] - 0.04, hand[2] + 0.34), 0.03, 0.8, (0.45, 0.3, 0.15), rot=(math.radians(-6), math.radians(8), 0), rough=0.8)
+        rig.sphere((hand[0] + 0.07, hand[1] - 0.08, hand[2] + 0.76), 0.09, orb, emit=1.3, rough=0.3)
+        rig.cone((hand[0] + 0.07, hand[1] - 0.08, hand[2] + 0.66), 0.065, 0.09, (0.45, 0.3, 0.15), rot=(math.radians(180), 0, 0))
     elif weapon == "club":
         rig.cylinder((hand[0] + 0.1, hand[1], hand[2] + 0.2), 0.035, 0.5, (0.45, 0.3, 0.15), rot=(0, math.radians(25), 0), rough=0.8)
         rig.sphere((hand[0] + 0.24, hand[1], hand[2] + 0.45), 0.12, (0.4, 0.27, 0.14), rough=0.8)
