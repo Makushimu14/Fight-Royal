@@ -474,7 +474,13 @@ func show_collection() -> void:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(380, 0)
 	panel.size_flags_horizontal = Control.SIZE_SHRINK_END
-	body.add_child(panel)
+	# Le détail défile si l'écran est trop petit (onglets de decks et nom du deck prennent de la place).
+	var dscroll := ScrollContainer.new()
+	dscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	dscroll.custom_minimum_size = Vector2(400, 0)
+	dscroll.size_flags_horizontal = Control.SIZE_SHRINK_END
+	body.add_child(dscroll)
+	dscroll.add_child(panel)
 	var dv := VBoxContainer.new()
 	dv.add_theme_constant_override("separation", 8)
 	panel.add_child(dv)
