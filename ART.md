@@ -52,3 +52,17 @@ Petits personnages à grosse tête, couleurs vives avec un peu d'auto-éclairage
 
 ## Cartes illustrées
 Les 20 cartes ont leur illustration : 15 troupes (8 directions sur le plateau), 2 bâtiments (une image sur le plateau) et 3 sorts (illustration de carte). L'arène, les tours et les menus sont habillés aussi. Il reste à animer les personnages (marche, attaque) et à ajouter des effets visuels et des sons.
+
+## Animations (procédurales)
+
+Les sprites Blender sont fixes (8 directions) ; les mouvements sont simulés à l'affichage, sans nouvelle image (`jeu/scripts/anim.gd`) :
+
+- **Marche** : rebond et léger étirement, proportionnels à la vitesse lissée (`move_amt`).
+- **Repos** : respiration discrète.
+- **Coup** : élan vers la cible et écrasement qui retombe en 0,24 s (`atk_anim`).
+- **Apparition** : la troupe ou le bâtiment grandit depuis les pieds avec un léger rebond (0,32 s) et soulève un peu de poussière.
+- **Mort** : silhouette qui s'écrase et s'efface, plus des débris (`fx.ghost`, `fx.burst`).
+- **Tours** : secousse quand elles sont touchées, grosse gerbe de débris à leur chute.
+- **Menus** : fondu d'entrée de chaque écran.
+
+La déformation est appliquée autour des pieds ; l'ombre, l'anneau d'équipe et la barre de vie ne bougent pas. Tests : `test_anim.gd`.

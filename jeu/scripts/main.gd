@@ -279,6 +279,7 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 		u.setup(team, data, self)
 		add_child(u)
 		units.append(u)
+		fx.burst(u.position, Color(0.8, 0.72, 0.6), 4, 26.0, 0.35)
 
 
 func spawn_token(team: int, token: Dictionary, pos: Vector2, lvl: int = 0) -> void:
@@ -653,6 +654,7 @@ func _cleanup() -> void:
 				fx.text(u.position + Vector2(0, -10), "Renaît !", Color(0.9, 0.95, 1.0))
 				continue
 			Sfx.play("die")
+			_death_effect(u)
 			fx.ring(u.position, u.radius_hit() * 2.2, Color(u.d["color"]).lightened(0.3), 0.4)
 			if u.d.has("death_blast"):
 				var b: Dictionary = u.d["death_blast"]
@@ -670,6 +672,16 @@ func _cleanup() -> void:
 					stat_token += 1
 			units.erase(u)
 			u.queue_free()
+
+
+# Effets de mort : silhouette qui s'efface et petits débris.
+func _death_effect(u) -> void:
+	var col := Color(u.d["color"]).lightened(0.3)
+	if u.has_art():
+		var r: float = u.d["radius"]
+		var tex: Texture2D = Art.unit_textures(String(u.d["art_id"]))[Art.dir_index(u.face)]
+		fx.ghost(u.position, tex, Art.sprite_rect(r), Vector2(0.0, r * 0.6))
+	fx.burst(u.position, col, 6 if u.is_building else 5, 36.0, 0.5)
 
 
 func crowns(team: int) -> int:
@@ -695,6 +707,8 @@ func _check_towers() -> void:
 			Sfx.play("tower_fall")
 			fx.ring(t.position, 90.0, Color(1.0, 0.7, 0.2), 0.7)
 			fx.ring(t.position, 55.0, Color(1.0, 1.0, 0.8), 0.5)
+			fx.burst(t.position, Color(0.75, 0.65, 0.55), 22, 110.0, 0.9)
+			fx.burst(t.position, Color(1.0, 0.7, 0.2), 14, 80.0, 0.6)
 			if t.kind == "king":
 				_end_game(1 - t.team, "Tour du roi détruite")
 				return
