@@ -18,6 +18,7 @@ Jeu PC de stratégie en temps réel, 100 % solo contre IA, inspiré du fonctionn
 - **Plateau** : chaque troupe et chaque tour affiche sa barre de vie en permanence, avec le niveau de la carte (ou de la tour du roi) à gauche.
 - **Élixir** : 10 maximum, régénération normale puis x2 (dernière minute) puis x3 (prolongation). Départ à 5.
 - **Deck de 8 cartes**, main de 4 cartes, file de cycle : la carte jouée est remplacée par la suivante.
+- **Decks multiples** : le joueur prépare jusqu'à 5 decks (onglets dans l'écran de collection), chacun avec ses 8 cartes et ses formes évolution/héros choisies. Le deck sélectionné est celui utilisé en match ; une même carte peut être dans plusieurs decks. Les noms des decks se modifient et un deck peut être copié dans un autre.
 - Types de cartes : troupe, bâtiment, sort.
 - Rareté : commune, rare, épique, légendaire (toutes débloquées au niveau 1 quand obtenues).
 - **Aucun champion.**

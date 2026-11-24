@@ -172,7 +172,7 @@ func test_main_menu_shows_coins_and_chest_count() -> void:
 func test_navigation_buttons_open_screens() -> void:
 	menu.show_main()
 	button_with("Collection et deck").pressed.emit()
-	check(labels_text().contains("Deck (8/8)"), "écran collection")
+	check(labels_text().contains("Deck 1 (8/8)"), "écran collection")
 	check(button_with("Retour") != null)
 	button_with("Retour").pressed.emit()
 	check(button_with("Compétitif") != null, "retour au menu principal")

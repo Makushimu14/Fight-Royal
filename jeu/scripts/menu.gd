@@ -98,6 +98,15 @@ func _label(text: String, size: int, col: Color = Color(1, 1, 1), align := HORIZ
 	return l
 
 
+# Étiquette qui passe à la ligne et ne dépasse jamais `width` : indispensable dans le panneau de détail,
+# sinon un long texte élargit le panneau et écrase la grille de cartes.
+func _wrapped(text: String, size: int, col: Color = Color(1, 1, 1), width: float = 340.0) -> Label:
+	var l := _label(text, size, col)
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size = Vector2(width, 0)
+	return l
+
+
 func _button(text: String, cb: Callable, width: float = 360.0, primary: bool = false) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -195,7 +204,7 @@ func show_main() -> void:
 
 func _start_training() -> void:
 	if Profile.deck.size() < Profile.DECK_SIZE:
-		message = "Ton deck doit contenir %d cartes (collection et deck)." % Profile.DECK_SIZE
+		message = "Ton deck actif (%s) doit contenir %d cartes (collection et deck)." % [Profile.deck_name(Profile.active_deck), Profile.DECK_SIZE]
 		show_main()
 		return
 	message = ""
@@ -221,7 +230,7 @@ func show_ranked() -> void:
 
 func _start_ranked() -> void:
 	if Profile.deck.size() < Profile.DECK_SIZE:
-		message = "Ton deck doit contenir %d cartes (collection et deck)." % Profile.DECK_SIZE
+		message = "Ton deck actif (%s) doit contenir %d cartes (collection et deck)." % [Profile.deck_name(Profile.active_deck), Profile.DECK_SIZE]
 		show_ranked()
 		return
 	message = ""
@@ -383,7 +392,18 @@ func show_collection() -> void:
 	head.add_child(_button("Retour", show_main, 120.0))
 	root.add_child(head)
 
-	root.add_child(_label("Deck (%d/%d)" % [Profile.deck.size(), Profile.DECK_SIZE], 18, Color(0.7, 0.85, 1.0)))
+	# Onglets des decks préparés ; le deck choisi est celui utilisé en match
+	var tabs := HBoxContainer.new()
+	tabs.add_theme_constant_override("separation", 6)
+	for i in Profile.DECK_COUNT:
+		var tab := _button("%s  (%d/%d)" % [Profile.deck_name(i), Profile.deck_size_of(i), Profile.DECK_SIZE], func():
+			Profile.select_deck(i)
+			show_collection(), 190.0, i == Profile.active_deck)
+		tab.custom_minimum_size = Vector2(190, 40)
+		tab.add_theme_font_size_override("font_size", 16)
+		tabs.add_child(tab)
+	root.add_child(tabs)
+	root.add_child(_label("%s (%d/%d)  -  deck utilisé en match" % [Profile.deck_name(Profile.active_deck), Profile.deck.size(), Profile.DECK_SIZE], 18, Color(0.7, 0.85, 1.0)))
 	var deck_row := HBoxContainer.new()
 	deck_row.add_theme_constant_override("separation", 8)
 	for i in Profile.DECK_SIZE:
@@ -416,6 +436,7 @@ func show_collection() -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(380, 0)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_END
 	body.add_child(panel)
 	var dv := VBoxContainer.new()
 	dv.add_theme_constant_override("separation", 8)
@@ -453,7 +474,7 @@ func _stat_line(data: Dictionary, level: int, id: String = "") -> String:
 
 func _fill_detail(dv: VBoxContainer) -> void:
 	if selected_id == "" or not Profile.owned.has(selected_id):
-		dv.add_child(_label("Sélectionne une carte pour voir ses détails, l'améliorer ou l'ajouter au deck.", 18, Color(0.8, 0.8, 0.9)))
+		dv.add_child(_wrapped("Sélectionne une carte pour voir ses détails, l'améliorer ou l'ajouter au deck.", 18, Color(0.8, 0.8, 0.9)))
 		return
 	var id := selected_id
 	var data: Dictionary = Profile.cards[id]
@@ -462,12 +483,12 @@ func _fill_detail(dv: VBoxContainer) -> void:
 	var type_names := {"troop": "Troupe", "building": "Bâtiment", "spell": "Sort"}
 	dv.add_child(_label("%s  -  %s  -  coût %d" % [String(data.get("rarity", "")).capitalize(), type_names.get(data.get("type", "troop"), "Troupe"), int(data["cost"])], 16, Color(0.7, 0.8, 1.0)))
 	dv.add_child(_label("Niveau %s" % Profile.fmt(lvl), 22, Color(1, 0.9, 0.5)))
-	dv.add_child(_label(_stat_line(data, lvl, id), 17))
+	dv.add_child(_wrapped(_stat_line(data, lvl, id), 17))
 	if lvl < Profile.MAX_LEVEL:
-		dv.add_child(_label("Au niveau %s : %s" % [Profile.fmt(lvl + 1), _stat_line(data, lvl + 1, id)], 15, Color(0.6, 0.9, 0.6)))
+		dv.add_child(_wrapped("Au niveau %s : %s" % [Profile.fmt(lvl + 1), _stat_line(data, lvl + 1, id)], 15, Color(0.6, 0.9, 0.6)))
 	var bal := float(Profile.dmg_mult.get(id, 1.0))
 	if absf(bal - 1.0) > 0.0001:
-		dv.add_child(_label("Équilibrage de saison : dégâts x%.2f" % bal, 14, Color(1, 0.85, 0.4) if bal > 1.0 else Color(1, 0.55, 0.5)))
+		dv.add_child(_wrapped("Équilibrage de saison : dégâts x%.2f" % bal, 14, Color(1, 0.85, 0.4) if bal > 1.0 else Color(1, 0.55, 0.5)))
 	var need := Profile.upgrade_copies_needed(lvl)
 	var cost := Profile.upgrade_coins_cost(lvl)
 	dv.add_child(_label("Exemplaires : %s / %s" % [Profile.fmt(int(Profile.owned[id]["copies"])), Profile.fmt(need)], 18))
@@ -503,4 +524,4 @@ func _fill_detail(dv: VBoxContainer) -> void:
 			show_collection())
 		dv.add_child(hb)
 		var cdn := float(h.get("cooldown", 0))
-		dv.add_child(_label("Capacité : %d élixir%s" % [int(h["cost"]), ", recharge %d s" % int(cdn) if cdn > 0.0 else ", clic sur la zone"], 14, Color(0.8, 0.85, 1.0)))
+		dv.add_child(_wrapped("Capacité : %d élixir%s" % [int(h["cost"]), ", recharge %d s" % int(cdn) if cdn > 0.0 else ", clic sur la zone"], 14, Color(0.8, 0.85, 1.0)))
