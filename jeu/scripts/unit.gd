@@ -1,7 +1,7 @@
 extends Node2D
 # Troupe ou bâtiment déployé dans l'arène. Les capacités viennent des champs de la fiche (d).
 # Champs optionnels : regen, regen_share, slow_on_hit, slow_splash, splash, puddle, trail, shield, shield_regen,
-# burst, frenzy, enrage, mark, guard_aura, death_blast, death_zone, death_token, revives, spawn_token,
+# burst, frenzy, enrage, mark, guard_aura, lifesteal, aura_dps, death_blast, death_zone, death_token, revives, spawn_token,
 # hero_ability (capacité active du héros), evolved (forme évolution active).
 
 const Lib := preload("res://scripts/draw_lib.gd")
@@ -177,6 +177,8 @@ func _attack() -> void:
 			main.damage_area(team, tp, float(d["splash"]), dmg)
 		else:
 			target.take_damage(dmg)
+	if d.has("lifesteal"):
+		hp = minf(max_hp, hp + dmg * hits * float(d["lifesteal"]))
 	if d.has("slow_on_hit"):
 		var s: Dictionary = d["slow_on_hit"]
 		target.apply_status("slow", float(s["time"]), float(s["mult"]))
@@ -254,6 +256,9 @@ func tick(delta: float) -> void:
 		if d.has("guard_aura"):
 			var bg: Dictionary = d["guard_aura"]
 			main.ally_status_area(team, position, float(bg["radius"]), "guard", 0.3, float(bg["mult"]))
+		if d.has("aura_dps"):
+			var ad: Dictionary = d["aura_dps"]
+			main.damage_area(team, position, float(ad["radius"]), float(ad["dps"]) * delta)
 		if d.has("aura_slow"):
 			var a: Dictionary = d["aura_slow"]
 			main.status_area(team, position, float(a["radius"]), "slow", 0.3, float(a["mult"]))

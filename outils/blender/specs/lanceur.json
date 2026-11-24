@@ -1,0 +1,40 @@
+{
+	"id": "lanceur",
+	"build": "heavy",
+	"skin": [
+		1.0,
+		0.78,
+		0.6
+	],
+	"body": [
+		0.6,
+		0.4,
+		0.25
+	],
+	"accent": [
+		0.95,
+		0.55,
+		0.15
+	],
+	"pants": [
+		0.3,
+		0.22,
+		0.16
+	],
+	"hair": [
+		0.7,
+		0.25,
+		0.1
+	],
+	"head": "bare",
+	"extras": [
+		"shoulder_pads"
+	],
+	"weapon": "dagger",
+	"weapon_color": [
+		0.6,
+		0.62,
+		0.68
+	],
+	"size": 0.95
+}

@@ -1,0 +1,38 @@
+{
+	"icon": "bow",
+	"name": "Archer Fantôme",
+	"rarity": "épique",
+	"type": "troop",
+	"cost": 4,
+	"hp": 320,
+	"dmg": 105,
+	"range": 185,
+	"speed": 38,
+	"atk_speed": 1.0,
+	"count": 1,
+	"radius": 12,
+	"targets": "all",
+	"color": [
+		0.7,
+		0.85,
+		0.95
+	],
+	"shield": 120,
+	"burst": {
+		"every": 3
+	},
+	"evolution": {
+		"cycles": 1,
+		"burst": {
+			"every": 2
+		}
+	},
+	"hero": {
+		"ability": "volley",
+		"name": "Pluie spectrale",
+		"cost": 2,
+		"cooldown": 14,
+		"radius": 120,
+		"dmg": 160
+	}
+}

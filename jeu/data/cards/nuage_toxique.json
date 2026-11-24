@@ -1,0 +1,32 @@
+{
+	"icon": "",
+	"name": "Nuage Toxique",
+	"rarity": "commune",
+	"type": "spell",
+	"cost": 3,
+	"color": [
+		0.55,
+		0.8,
+		0.3
+	],
+	"area": 110,
+	"spell_kind": "fire_zone",
+	"zone_radius": 110,
+	"zone_time": 6.0,
+	"zone_dps": 45,
+	"zone_slow": 0.8,
+	"evolution": {
+		"cycles": 1,
+		"zone_radius": 140,
+		"zone_time": 8.0
+	},
+	"hero": {
+		"ability": "fire_burst",
+		"name": "Explosion toxique",
+		"cost": 2,
+		"cooldown": 0,
+		"radius": 110,
+		"dmg": 200,
+		"mark_time": 6
+	}
+}

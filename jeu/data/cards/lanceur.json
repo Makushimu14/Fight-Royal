@@ -1,0 +1,33 @@
+{
+	"icon": "dagger",
+	"name": "Lanceur de Haches",
+	"rarity": "commune",
+	"type": "troop",
+	"cost": 3,
+	"hp": 520,
+	"dmg": 105,
+	"range": 110,
+	"speed": 36,
+	"atk_speed": 1.5,
+	"count": 1,
+	"radius": 13,
+	"targets": "all",
+	"color": [
+		0.75,
+		0.55,
+		0.35
+	],
+	"splash": 45,
+	"evolution": {
+		"cycles": 1,
+		"splash": 75
+	},
+	"hero": {
+		"ability": "impulse",
+		"name": "Tourbillon",
+		"cost": 2,
+		"cooldown": 15,
+		"radius": 100,
+		"push": 100
+	}
+}
