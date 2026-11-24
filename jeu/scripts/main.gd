@@ -90,7 +90,16 @@ func _ready() -> void:
 	_build_towers()
 	for t in 2:
 		var deck: Array
-		if t == 0 and not autotest and Profile.deck.size() == Profile.DECK_SIZE:
+		if t == 1 and ranked and opponent.has("deck") and opponent.has("levels"):
+			# Adversaire de la ligue : son deck, les niveaux de ses cartes et ses formes viennent de sa propre collection.
+			deck = (opponent["deck"] as Array).duplicate()
+			deck.shuffle()
+			for id in deck:
+				var f: Dictionary = opponent["forms"].get(id, {})
+				forms[1][id] = {"evo": bool(f.get("evo", false)), "hero": bool(f.get("hero", false))}
+				levels[1][id] = int(opponent["levels"].get(id, 1))
+				evo_prog[1][id] = 0
+		elif t == 0 and not autotest and Profile.deck.size() == Profile.DECK_SIZE:
 			deck = Profile.deck.duplicate()
 			deck.shuffle()
 			for id in deck:
