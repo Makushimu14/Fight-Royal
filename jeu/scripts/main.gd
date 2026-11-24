@@ -236,6 +236,7 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 		data = _echo_data(team, data)
 	elif kind == "troop":
 		last_troop[team] = id
+	data["level"] = int(levels[team].get(id, 1))  # affiché à côté de la barre de vie
 	var n: int = data["count"]
 	for i in n:
 		var u = UnitScript.new()
@@ -249,10 +250,13 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 		units.append(u)
 
 
-func spawn_token(team: int, token: Dictionary, pos: Vector2) -> void:
+func spawn_token(team: int, token: Dictionary, pos: Vector2, lvl: int = 0) -> void:
 	var u = UnitScript.new()
 	u.position = pos
-	u.setup(team, token.duplicate(true), self)
+	var data: Dictionary = token.duplicate(true)
+	if lvl > 0:
+		data["level"] = lvl  # niveau affiché : celui de la carte qui a produit le jeton
+	u.setup(team, data, self)
 	add_child(u)
 	units.append(u)
 
@@ -350,6 +354,8 @@ func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> v
 		if best == null:
 			break
 		best.take_damage(dd)
+		if best.has_method("reset_aggro"):
+			best.reset_aggro()  # l'éclair fait changer la cible des troupes touchées
 		fx.bolt(best.position + Vector2(0, -150) if i == 0 else cur, best.position)
 		fx.text(best.position, str(int(dd)), Color(1, 0.95, 0.4))
 		hit.append(best)
@@ -411,7 +417,7 @@ func activate_hero(u) -> void:
 			var n := int(h["count"])
 			for i in n:
 				var ang := TAU * float(i) / float(n)
-				spawn_token(u.team, h["token"], u.position + Vector2(cos(ang), sin(ang)) * 26.0)
+				spawn_token(u.team, h["token"], u.position + Vector2(cos(ang), sin(ang)) * 26.0, int(u.d.get("level", 1)))
 			fx.ring(u.position, 40.0, Color(0.7, 1.0, 0.7), 0.5)
 		"snipe":
 			var best = null
@@ -624,7 +630,7 @@ func _cleanup() -> void:
 				var n := int(u.d.get("death_count", 1))
 				for i in n:
 					var a := TAU * float(i) / float(n)
-					spawn_token(u.team, u.d["death_token"], u.position + Vector2(cos(a), sin(a)) * 18.0)
+					spawn_token(u.team, u.d["death_token"], u.position + Vector2(cos(a), sin(a)) * 18.0, int(u.d.get("level", 1)))
 					stat_token += 1
 			units.erase(u)
 			u.queue_free()

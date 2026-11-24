@@ -43,6 +43,9 @@ var rage_mult := 1.0
 var frenzy_hits := 0
 var attack_count := 0
 var spawn_t := 1.0
+# Verrouillage de cible : une troupe qui attaque ne change plus de cible tant qu'elle est vivante,
+# sauf étourdissement ou éclair (voir reset_aggro).
+var locked := false
 
 
 func setup(t: int, data: Dictionary, m) -> void:
@@ -83,6 +86,12 @@ func take_damage(a: float) -> void:
 	hit_t = 0.1
 
 
+# Annule le verrouillage : la troupe choisira à nouveau sa cible (étourdissement, éclair).
+func reset_aggro() -> void:
+	locked = false
+	target = null
+
+
 func add_shield(amount: float) -> void:
 	shield += amount
 	shield_idle = 0.0
@@ -98,6 +107,7 @@ func apply_status(kind: String, dur: float, val: float = 1.0) -> void:
 			slow_t = maxf(slow_t, dur)
 		"stun":
 			stun_t = maxf(stun_t, dur)
+			reset_aggro()
 		"root":
 			root_t = maxf(root_t, dur)
 		"vulnerable":
@@ -144,6 +154,7 @@ func move_speed_factor() -> float:
 
 func _attack() -> void:
 	idle_t = 0.0
+	locked = true
 	attack_count += 1
 	var tp: Vector2 = target.position
 	var dmg: float = d["dmg"]
@@ -226,7 +237,7 @@ func tick(delta: float) -> void:
 			spawn_t -= delta
 			if spawn_t <= 0.0:
 				spawn_t = float(d["spawn_interval"])
-				main.spawn_token(team, d["spawn_token"], position + Vector2(face.x * (radius_hit() + 14.0), randf_range(-16.0, 16.0)))
+				main.spawn_token(team, d["spawn_token"], position + Vector2(face.x * (radius_hit() + 14.0), randf_range(-16.0, 16.0)), int(d.get("level", 1)))
 		queue_redraw()
 		return
 	if d.has("guard_aura"):
@@ -238,7 +249,8 @@ func tick(delta: float) -> void:
 	cd = maxf(0.0, cd - delta * slow_f * attack_speed_factor())
 	if target != null and (not is_instance_valid(target) or target.hp <= 0.0):
 		target = null
-	if target == null or d["targets"] == "all":
+		locked = false
+	if target == null or (d["targets"] == "all" and not locked):
 		target = main.find_target(self)
 	if target == null:
 		queue_redraw()
@@ -308,8 +320,9 @@ func _draw() -> void:
 			var h: Dictionary = d["hero_ability"]
 			var frac := 1.0 - hero_cd / maxf(0.1, float(h["cooldown"]))
 			draw_arc(Vector2.ZERO, r + 5.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(frac, 0.0, 1.0), 24, Color(0.6, 0.55, 0.2), 3.0)
-	if hp < max_hp:
-		var w := maxf(24.0, r * 2.0)
-		var y := -r - 9.0
-		draw_rect(Rect2(-w / 2.0, y, w, 5.0), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(-w / 2.0, y, w * clampf(hp / max_hp, 0.0, 1.0), 5.0), ring)
+	# Barre de vie toujours visible, avec le niveau de la carte à gauche.
+	var w := maxf(24.0, r * 2.0)
+	var y := -r - 9.0
+	draw_rect(Rect2(-w / 2.0, y, w, 5.0), Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(-w / 2.0, y, w * clampf(hp / max_hp, 0.0, 1.0), 5.0), ring)
+	Lib.draw_level_badge(self, Vector2(-w / 2.0 - 2.0, y + 2.5), int(d.get("level", 1)), ring)
