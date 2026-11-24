@@ -13,6 +13,7 @@ const HERO_NAMES := {
 }
 
 var selected_id := ""
+var _screen := ""
 var content: Control
 var overlay: ColorRect
 var message := ""
@@ -83,11 +84,14 @@ func _ready() -> void:
 		get_tree().quit()
 
 
-func _clear(dim: float = 0.5) -> void:
+# `screen` : nom de l'écran affiché. Le fondu d'entrée n'a lieu que quand on change d'écran, pas quand l'écran se met à jour
+# lui-même (sélection d'une carte, changement d'onglet de deck...) : sinon l'écran clignote à chaque clic.
+func _clear(dim: float = 0.5, screen: String = "") -> void:
 	overlay.color.a = dim
-	# fondu d'entrée de l'écran
-	content.modulate.a = 0.0
-	create_tween().tween_property(content, "modulate:a", 1.0, 0.18)
+	if screen == "" or screen != _screen:
+		content.modulate.a = 0.0
+		create_tween().tween_property(content, "modulate:a", 1.0, 0.18)
+	_screen = screen
 	for c in content.get_children():
 		content.remove_child(c)
 		c.queue_free()
@@ -396,7 +400,7 @@ func show_chest_result(res: Dictionary) -> void:
 # ---------- Collection et deck ----------
 
 func show_collection() -> void:
-	_clear()
+	_clear(0.5, "collection")
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
