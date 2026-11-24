@@ -15,6 +15,13 @@ Les personnages sont modélisés et rendus avec **Blender 5.x** en ligne de comm
 
 Blender est cherché dans `D:\SteamLibrary\steamapps\common\Blender\blender.exe` ; une autre installation se règle avec la variable `BLENDER`.
 
+## Plateau : fond de l'arène et tours
+`outils/blender/fr_props.py` rend le décor, avec les mêmes coordonnées que le jeu (un test vérifie qu'elles correspondent à `main.gd`) :
+- `jeu/art/arena/background.png` : l'arène vue de dessus (herbe, rivière, deux ponts, chemins de pierre, places du roi, arbres, fleurs), 1620 x 780 pixels pour 1080 x 520 dans le jeu.
+- `jeu/art/towers/<princess|king>_<blue|red>.png` : les tours bleues et rouges, et `ruins.png` pour une tour détruite.
+
+Commande : `blender -b -P outils/blender/fr_props.py -- --what all --out jeu/art` (`--what arena` ou `--what towers` pour une partie). Si on déplace une tour, un pont ou la rivière dans `main.gd`, il faut adapter les constantes en tête de `fr_props.py` et refaire le rendu.
+
 ## Fiche de personnage (JSON)
 | Champ | Valeurs |
 |---|---|
@@ -33,4 +40,4 @@ Pour ajouter une forme (arme, tête, accessoire), on l'ajoute dans `outils/blend
 Petits personnages à grosse tête, couleurs vives avec un peu d'auto-éclairage, contours noirs par coque inversée (la méthode Freestyle ne fonctionne pas en mode ligne de commande), éclairage de dessin animé (soleil chaud, remplissage froid, contre-jour). Les sprites sont dessinés dans le jeu avec une ombre et un anneau d'équipe bleu ou rouge sous les pieds.
 
 ## Cartes illustrées
-Sentinelle (`soldat`), Tireurs jumeaux (`archers`), Titan de pierre (`titan`). Les 17 autres cartes, les tours, l'arène et les menus suivent dans les branches `feat/visuel-*`.
+Sentinelle (`soldat`), Tireurs jumeaux (`archers`), Titan de pierre (`titan`). L'arène et les tours sont illustrées. Les 17 autres cartes et les menus suivent dans les branches `feat/visuel-*`.

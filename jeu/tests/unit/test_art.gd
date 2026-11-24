@@ -229,3 +229,118 @@ func test_every_unit_state_draws_without_error() -> void:
 			u.hit_t = 0.05
 			u.queue_redraw()
 	check(true, "dessin dans les 8 directions sans erreur")
+
+
+# ---------- Fond de l'arène et tours ----------
+
+func props_source() -> String:
+	return FileAccess.get_file_as_string(ProjectSettings.globalize_path("res://").path_join("../outils/blender/fr_props.py"))
+
+
+func numbers_after(label: String) -> Array:
+	var re := RegEx.new()
+	re.compile(label + r"\s*=\s*\(?\s*([\d.]+)\s*,\s*([\d.]+)")
+	var m := re.search(props_source())
+	if m == null:
+		return []
+	return [float(m.get_string(1)), float(m.get_string(2))]
+
+
+func test_arena_background_exists_with_expected_size() -> void:
+	var img := Image.load_from_file(ProjectSettings.globalize_path(Art.ARENA_PATH))
+	check(img != null, "fond de l'arène lisible")
+	eq(img.get_width(), 1620, "1080 pixels de jeu x 1,5")
+	eq(img.get_height(), 780, "520 pixels de jeu x 1,5")
+	eq(img.get_pixel(5, 5).a, 1.0, "fond opaque")
+	check(Art.arena_texture() != null, "fond chargé par le jeu")
+
+
+func test_arena_background_matches_the_game_geometry() -> void:
+	# Le script Blender décrit l'arène avec les mêmes nombres que main.gd : un décalage casserait l'alignement des ponts.
+	eq(numbers_after("ARENA_W, ARENA_H"), [a.ARENA.size.x, a.ARENA.size.y], "taille de l'arène")
+	eq(numbers_after("RIVER_X, RIVER_HALF"), [a.CX, a.BAND], "position et largeur de la rivière")
+	eq(numbers_after("BRIDGES_Y"), [a.BRIDGES[0], a.BRIDGES[1]], "hauteur des ponts")
+	eq(numbers_after("ARENA_CENTER"), [a.ARENA.position.x + a.ARENA.size.x / 2.0, a.ARENA.position.y + a.ARENA.size.y / 2.0], "centre de l'arène")
+
+
+func test_arena_bridges_are_wooden_in_the_image() -> void:
+	# Sur l'image, le pont est brun : on vérifie qu'un pixel du pont diffère de l'herbe à côté.
+	var img := Image.load_from_file(ProjectSettings.globalize_path(Art.ARENA_PATH))
+	var scale := 1.5
+	for by in a.BRIDGES:
+		var px := int((a.CX - a.ARENA.position.x) * scale)
+		var py := int((by - a.ARENA.position.y) * scale)
+		var bridge := img.get_pixel(px, py)
+		var grass := img.get_pixel(px - int(100 * scale), py - int(80 * scale))
+		check(bridge.r > bridge.g * 0.9 and bridge.b < 0.45, "le pont est brun à y=%d : %s" % [int(by), str(bridge)])
+		check(grass.g > grass.r and grass.g > grass.b, "l'herbe est verte : %s" % str(grass))
+
+
+func test_tower_images_exist_for_both_teams() -> void:
+	for kind in ["princess", "king"]:
+		for team in ["blue", "red"]:
+			var path: String = Art.TOWER_PATH % [kind, team]
+			check(FileAccess.file_exists(path), "image : " + path)
+			var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+			eq(img.get_width(), 192)
+			eq(img.get_pixel(0, 0).a, 0.0, "coin transparent : " + path)
+	check(FileAccess.file_exists(Art.RUINS_PATH), "ruines")
+
+
+func test_tower_textures_load_per_team() -> void:
+	for kind in ["princess", "king"]:
+		check(Art.tower_texture(kind, 0) != null)
+		check(Art.tower_texture(kind, 1) != null)
+		check(Art.tower_texture(kind, 0) != Art.tower_texture(kind, 1), "tour bleue et rouge différentes : " + kind)
+	check(Art.ruins_texture() != null)
+	eq(Art.tower_texture("inconnue", 0), null)
+
+
+func test_blue_and_red_towers_have_different_dominant_colors() -> void:
+	var blue := Image.load_from_file(ProjectSettings.globalize_path(Art.TOWER_PATH % ["princess", "blue"]))
+	var red := Image.load_from_file(ProjectSettings.globalize_path(Art.TOWER_PATH % ["princess", "red"]))
+	var blue_score := 0.0
+	var red_score := 0.0
+	for y in range(0, 192, 3):
+		for x in range(0, 192, 3):
+			var cb := blue.get_pixel(x, y)
+			var cr := red.get_pixel(x, y)
+			if cb.a > 0.5:
+				blue_score += cb.b - cb.r
+			if cr.a > 0.5:
+				red_score += cr.r - cr.b
+	check(blue_score > 0.0, "la tour bleue tire vers le bleu")
+	check(red_score > 0.0, "la tour rouge tire vers le rouge")
+
+
+func test_tower_rect_scales_and_anchors_the_base() -> void:
+	var small := Art.tower_rect(26.0)
+	var big := Art.tower_rect(32.0)
+	near(small.size.x, 26.0 * Art.TOWER_PER_RADIUS, 0.001)
+	check(big.size.x > small.size.x, "le roi est plus grand")
+	near(small.position.x + small.size.x / 2.0, 0.0, 0.001, "centrée")
+	near(small.position.y + Art.TOWER_BASE_Y * small.size.y, 26.0 * 0.45, 0.001, "le socle est sous le centre de la zone de touche")
+
+
+func test_towers_use_art_and_keep_their_state() -> void:
+	for t in a.towers:
+		t.queue_redraw()
+	var t0: Node = a.towers[0]
+	t0.take_damage(100.0)
+	check(t0.hit_t > 0.0)
+	t0.hp = 0.0
+	t0.queue_redraw()
+	check(true, "tour illustrée, touchée puis détruite, sans erreur")
+
+
+func test_towers_fall_back_without_art() -> void:
+	Art._props[Art.TOWER_PATH % ["princess", "blue"]] = null
+	Art._props[Art.RUINS_PATH] = null
+	var t: Node = null
+	for x in a.towers:
+		if x.team == 0 and x.kind == "princess":
+			t = x
+			break
+	check(not t._draw_sprite(26.0, Color(0, 0, 1)), "pas d'image : dessin par code")
+	t.hp = 0.0
+	check(not t._draw_sprite(26.0, Color(0, 0, 1)), "pas d'image de ruines : dessin par code")

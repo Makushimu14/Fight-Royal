@@ -10,6 +10,7 @@ const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
 const Lib := preload("res://scripts/draw_lib.gd")
+const Art := preload("res://scripts/art.gd")
 
 const ARENA := Rect2(100, 40, 1080, 520)
 const CX := 640.0
@@ -784,6 +785,12 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 1280, 720), Color(0.09, 0.11, 0.17))
+	var bg = Art.arena_texture()
+	if bg != null:
+		# Fond illustré (chaîne Blender) : herbe, rivière, ponts, chemins et arbres.
+		draw_texture_rect(bg, ARENA, false)
+		draw_rect(ARENA, Color(0.2, 0.12, 0.05), false, 5.0)
+		return
 	var cols := 32
 	var rows := 15
 	var tw := ARENA.size.x / cols
