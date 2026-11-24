@@ -71,6 +71,7 @@ func tick(delta: float) -> void:
 		var u = main.nearest_enemy_unit(team, position, rng)
 		if u != null:
 			u.take_damage(dmg)
+			Sfx.play("tower_shoot")
 			cd = atk
 			aim = (u.position - position).normalized()
 			main.fx.projectile(position + aim * 16.0, u.position, Color(1.0, 0.9, 0.5))

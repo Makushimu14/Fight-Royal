@@ -19,6 +19,7 @@ var message := ""
 
 
 func _ready() -> void:
+	Sfx.play_music("menu")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.make_theme()
 	var bg := ColorRect.new()
@@ -114,6 +115,7 @@ func _button(text: String, cb: Callable, width: float = 360.0, primary: bool = f
 	b.add_theme_font_size_override("font_size", 22 if primary else 20)
 	if primary:
 		b.theme_type_variation = "PrimaryButton"
+	b.pressed.connect(func(): Sfx.play("click"))
 	b.pressed.connect(cb)
 	return b
 
@@ -192,6 +194,7 @@ func show_main() -> void:
 	vb.add_child(_button("Collection et deck", show_collection))
 	vb.add_child(_button("Coffres (%d)" % Profile.chests.size(), show_chests))
 	vb.add_child(_button("Classement et saisons", show_leaderboard))
+	vb.add_child(_button("Réglages", show_settings))
 	vb.add_child(_button("Quitter", func(): get_tree().quit()))
 	var dev := _button("Outils de test : +5 coffres, +2000 pièces", func():
 		Profile.grant_dev_pack()
@@ -240,6 +243,45 @@ func _start_ranked() -> void:
 
 
 # ---------- Classement et saisons ----------
+
+# ---------- Réglages (volumes) ----------
+
+func show_settings() -> void:
+	_clear()
+	var vb := _center_panel(16)
+	vb.add_child(_label("Réglages", 40, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_volume_row("Musique", Sfx.music_volume, func(v: float): Sfx.set_music_volume(v), false))
+	vb.add_child(_volume_row("Effets sonores", Sfx.sfx_volume, func(v: float): Sfx.set_sfx_volume(v), true))
+	vb.add_child(_button("Retour", func():
+		Sfx.save_settings()
+		show_main()))
+
+
+func _volume_row(title: String, value: float, on_change: Callable, test_sound: bool) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var name := _label(title, 22)
+	name.custom_minimum_size = Vector2(190, 0)
+	row.add_child(name)
+	var slider := HSlider.new()
+	slider.name = "Curseur"
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.value = value
+	slider.custom_minimum_size = Vector2(280, 32)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(slider)
+	var pct := _label("%d %%" % int(round(value * 100.0)), 20)
+	pct.custom_minimum_size = Vector2(60, 0)
+	row.add_child(pct)
+	slider.value_changed.connect(func(v: float):
+		pct.text = "%d %%" % int(round(v * 100.0))
+		on_change.call(v))
+	if test_sound:
+		slider.drag_ended.connect(func(_changed: bool): Sfx.play("deploy"))
+	return row
+
 
 func show_leaderboard() -> void:
 	_clear()
@@ -345,6 +387,7 @@ func show_chests() -> void:
 
 func show_chest_result(res: Dictionary) -> void:
 	_clear()
+	Sfx.play("chest")
 	var vb := _center_panel(14)
 	var stars := int(res["stars"])
 	vb.add_child(_label("Coffre %d étoile%s !" % [stars, "s" if stars > 1 else ""], 44, STAR_COLORS[stars - 1], HORIZONTAL_ALIGNMENT_CENTER))
@@ -538,6 +581,7 @@ func _fill_detail(dv: VBoxContainer) -> void:
 	dv.add_child(_label("Exemplaires : %s / %s" % [Profile.fmt(int(Profile.owned[id]["copies"])), Profile.fmt(need)], 18))
 	var up := _button("Améliorer (%s pièces)" % Profile.fmt(cost), func():
 		Profile.upgrade(id)
+		Sfx.play("upgrade")
 		show_collection(), 340.0)
 	up.disabled = not Profile.can_upgrade(id)
 	dv.add_child(up)
