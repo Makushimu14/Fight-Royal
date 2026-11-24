@@ -32,11 +32,11 @@ Commande : `blender -b -P outils/blender/fr_props.py -- --what all --out jeu/art
 |---|---|
 | `id` | identifiant de la carte |
 | `build` | `normal`, `heavy`, `slim` (humanoïdes) ou `golem` |
-| `head` | `helmet`, `hood`, `bare`, `hat` |
-| `weapon` | `sword`, `bow`, `club`, `hammer`, `none` |
+| `head` | `helmet`, `hood`, `bare`, `hat`, `goblin` (oreilles pointues), `flame` (cheveux de flammes) |
+| `weapon` | `sword`, `bow`, `crossbow`, `club`, `hammer`, `dagger`, `staff`, `none` |
 | `offhand` | `shield`, `none` |
-| `extras` | liste parmi `plume`, `shoulder_pads`, `cape`, `quiver` |
-| `skin`, `body`, `accent`, `pants`, `boots`, `hair`, `metal`, `weapon_color`, `shield_color`, `glow` | couleurs `[r, g, b]` entre 0 et 1 |
+| `extras` | liste parmi `plume`, `shoulder_pads`, `cape`, `quiver`, `flask`, `moss`, `scarf` |
+| `skin`, `body`, `accent`, `pants`, `boots`, `hair`, `metal`, `weapon_color`, `shield_color`, `glow`, `orb`, `flame`, `moss` | couleurs `[r, g, b]` entre 0 et 1 |
 | `size`, `framing` | taille du personnage et cadrage de la caméra |
 
 Pour ajouter une forme (arme, tête, accessoire), on l'ajoute dans `outils/blender/fr_char.py` et dans les listes de `jeu/tests/unit/test_art.gd`.
@@ -45,4 +45,4 @@ Pour ajouter une forme (arme, tête, accessoire), on l'ajoute dans `outils/blend
 Petits personnages à grosse tête, couleurs vives avec un peu d'auto-éclairage, contours noirs par coque inversée (la méthode Freestyle ne fonctionne pas en mode ligne de commande), éclairage de dessin animé (soleil chaud, remplissage froid, contre-jour). Les sprites sont dessinés dans le jeu avec une ombre et un anneau d'équipe bleu ou rouge sous les pieds.
 
 ## Cartes illustrées
-Sentinelle (`soldat`), Tireurs jumeaux (`archers`), Titan de pierre (`titan`). L'arène, les tours et les menus sont habillés. Les 17 autres cartes suivent dans des branches `feat/visuel-personnages-*`.
+Sentinelle, Tireurs jumeaux, Titan de pierre, Brute, Garde royale, Arbalétrier, Gardien de Mousse, Colosse de Rouille, Alchimiste, Archère du Givre, Meute frénétique et Braisillon (12 troupes), plus l'arène, les tours et les menus. Restent : Légion d'os, Roi Fantôme, Pantin Écho, les deux bâtiments et les trois sorts.
