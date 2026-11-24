@@ -3,6 +3,8 @@ extends RefCounted
 # Une carte sans illustration garde le dessin par code (draw_lib.gd).
 
 const UNIT_PATH := "res://art/units/%s/dir_%d.png"
+const WALK_PATH := "res://art/units/%s/walk_%d_%d.png"
+const WALK_FRAMES := 4  # images par cycle de marche (voir outils/blender/fr_char.py)
 const CARD_PATH := "res://art/cards/%s.png"
 const ARENA_PATH := "res://art/arena/background.png"
 const TOWER_PATH := "res://art/towers/%s_%s.png"
@@ -20,6 +22,7 @@ const FEET_Y := 0.72
 const SPRITE_PER_RADIUS := 6.0
 
 static var _units := {}
+static var _walks := {}
 static var _cards := {}
 static var _props := {}
 
@@ -45,6 +48,28 @@ static func unit_textures(id: String) -> Array:
 			break
 		list.append(load(path))
 	_units[id] = list
+	return list
+
+
+# Images de marche d'une troupe : WALK_FRAMES x 8 directions, rangées à l'indice image * 8 + direction.
+# Tableau vide si la troupe n'a pas de cycle de marche (elle garde alors l'image fixe et le rebond par code).
+static func walk_textures(id: String) -> Array:
+	if id == "":
+		return []
+	if _walks.has(id):
+		return _walks[id]
+	var list: Array = []
+	for f in WALK_FRAMES:
+		for k in DIRECTIONS:
+			var path := WALK_PATH % [id, k, f]
+			if not ResourceLoader.exists(path):
+				list = []
+				break
+			list.append(load(path))
+		if list.size() != (f + 1) * DIRECTIONS:
+			list = []
+			break
+	_walks[id] = list
 	return list
 
 
@@ -116,5 +141,6 @@ static func _prop(path: String):
 
 static func clear_cache() -> void:
 	_units = {}
+	_walks = {}
 	_cards = {}
 	_props = {}

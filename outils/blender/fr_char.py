@@ -91,6 +91,8 @@ class Rig:
     def __init__(self):
         self.root = bpy.data.objects.new("rig", None)
         bpy.context.scene.collection.objects.link(self.root)
+        self.limbs = {}  # jambes animables : (côté) -> (cylindre, pied, y de la hanche)
+        self.upper = None
 
     def add(self, obj, color, rough=0.6, metal=0.0, emit=0.0, smooth=True, bevel=0.0, outline=True):
         obj.parent = self.root
@@ -194,8 +196,9 @@ def build_humanoid(rig, spec):
 
     # jambes et pieds
     for s in (-1, 1):
-        rig.cylinder((0.0, 0.12 * s * w, 0.2), 0.075, 0.26, pants, rough=0.8)
-        rig.sphere((0.06, 0.12 * s * w, 0.07), (0.15, 0.11, 0.075), boots, rough=0.7)
+        leg = rig.cylinder((0.0, 0.12 * s * w, 0.2), 0.075, 0.26, pants, rough=0.8)
+        foot = rig.sphere((0.06, 0.12 * s * w, 0.07), (0.15, 0.11, 0.075), boots, rough=0.7)
+        rig.limbs[s] = (leg, foot, 0.12 * s * w)
     # corps
     rig.sphere((0, 0, 0.5), (0.25 * w, 0.28 * w, 0.31), body, rough=0.7)
     rig.cylinder((0, 0, 0.36), 0.27 * w, 0.06, accent if spec.get("belt", True) else body, scale_xy=(1.0, 1.05), rough=0.7)
@@ -409,6 +412,54 @@ def build_golem(rig, spec):
         rig.cube((head[0], head[1], head[2]), (0.18, 0.28, 0.06), stone, bevel=0.03, rough=0.9)
 
 
+# ---------------------------------------------------------------- cycle de marche
+
+WALK_FRAMES = 4  # images par cycle de marche (phases 0, 90, 180, 270 degrés)
+HIP_Z = 0.33
+ANKLE_Z = 0.07
+LEG_LEN = 0.26
+STRIDE = 0.22  # amplitude avant/arrière du pied
+LIFT = 0.11  # hauteur du pied pendant le balancement
+
+
+def split_upper(rig):
+    """Regroupe tout ce qui n'est pas une jambe sous un objet « haut du corps » qu'on pourra faire rebondir."""
+    legs = set()
+    for leg, foot, _y in rig.limbs.values():
+        legs.add(leg.name)
+        legs.add(foot.name)
+    rig.upper = bpy.data.objects.new("upper", None)
+    bpy.context.scene.collection.objects.link(rig.upper)
+    rig.upper.parent = rig.root
+    for o in list(rig.root.children):
+        if o is not rig.upper and o.name not in legs:
+            o.parent = rig.upper
+
+
+def pose_walk(rig, spec, phase):
+    """Pose le personnage à la phase `phase` (radians) du cycle de marche : jambes qui se croisent, corps qui rebondit."""
+    build = spec.get("build", "normal")
+    bob = 0.0
+    if build == "golem":
+        bob = 0.045 * math.cos(2.0 * phase)
+        rig.upper.rotation_euler = (0.06 * math.sin(phase), 0.0, 0.0)  # balancement d'un côté à l'autre
+    elif build == "ghost":
+        bob = 0.07 * math.sin(phase)
+    else:
+        bob = 0.03 * math.cos(2.0 * phase)
+        for s, (leg, foot, hip_y) in rig.limbs.items():
+            ph = phase + (0.0 if s < 0 else math.pi)
+            ax = 0.06 + STRIDE * math.sin(ph)
+            az = ANKLE_Z + LIFT * max(0.0, math.cos(ph))
+            foot.location = (ax, hip_y, az)
+            dx, dz = ax - 0.0, az - (HIP_Z + bob)
+            dist = math.hypot(dx, dz)
+            leg.location = (ax * 0.5, hip_y, (az + HIP_Z + bob) * 0.5)
+            leg.rotation_euler = (0.0, math.atan2(dx, dz), 0.0)
+            leg.scale = (leg.scale[0], leg.scale[1], dist / LEG_LEN)
+    rig.upper.location = (0.0, 0.0, bob)
+
+
 # ---------------------------------------------------------------- scène, caméra, rendu
 
 def setup_scene(size):
@@ -484,6 +535,7 @@ def main():
         build_humanoid(rig, spec)
     size_k = float(spec.get("size", 1.0))
     rig.root.scale = (size_k, size_k, size_k)
+    split_upper(rig)
     cid = spec["id"]
     out = opts["out"]
     framing = float(spec.get("framing", 2.5))
@@ -499,6 +551,16 @@ def main():
         aim_camera(cam, 24.0, framing * 0.95, 0.52 * size_k)
         rig.root.rotation_euler = (0, 0, math.radians(-52))
         render(os.path.join(out, "cards", "%s.png" % cid))
+    if opts["only"] in ("all", "walk"):
+        # après les autres rendus : la pose de marche déplace les jambes
+        sc.render.resolution_x = opts["size"]
+        sc.render.resolution_y = opts["size"]
+        aim_camera(cam, 52.0, framing, 0.5 * size_k)
+        for f in range(WALK_FRAMES):
+            pose_walk(rig, spec, 2.0 * math.pi * f / WALK_FRAMES)
+            for k in range(8):
+                rig.root.rotation_euler = (0, 0, math.radians(-45 * k))
+                render(os.path.join(out, "units", cid, "walk_%d_%d.png" % (k, f)))
     print("FR_CHAR_OK", cid)
 
 
