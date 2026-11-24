@@ -13,3 +13,7 @@ build/
 .DS_Store
 Thumbs.db
 *.tmp
+
+# Python (outils)
+__pycache__/
+*.pyc

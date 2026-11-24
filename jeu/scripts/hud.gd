@@ -2,6 +2,7 @@ extends Node2D
 # Interface : chrono, couronnes, élixir, main de 4 cartes, résultat.
 
 const Lib := preload("res://scripts/draw_lib.gd")
+const UiTheme := preload("res://scripts/ui_theme.gd")
 
 var main
 var font: Font
@@ -25,7 +26,8 @@ func _draw() -> void:
 	_text(Vector2(110, 28), label, 22, Color(1, 1, 1))
 	_text(Vector2(440, 28), "Vous %d  -  %d Ennemi" % [main.crowns(0), main.crowns(1)], 22, Color(1, 0.9, 0.4), 400, HORIZONTAL_ALIGNMENT_CENTER)
 	if main.ranked:
-		_text(Vector2(790, 28), "%s  (Elo %d)" % [main.opponent["name"], int(main.opponent["elo"])], 18, Color(1, 0.6, 0.55), 390, HORIZONTAL_ALIGNMENT_RIGHT)
+		var king_txt := "  -  roi niv %s" % Profile.fmt(int(main.opponent["king_level"])) if main.opponent.has("king_level") else ""
+		_text(Vector2(790, 28), "%s  (Elo %d%s)" % [main.opponent["name"], int(main.opponent["elo"]), king_txt], 18, Color(1, 0.6, 0.55), 390, HORIZONTAL_ALIGNMENT_RIGHT)
 		var lr := int(main.opponent.get("last_rank", 0))
 		if lr >= 1 and lr <= 1000:
 			_text(Vector2(790, 48), "Saison %d : n° %d" % [int(main.opponent["last_season"]), lr], 15, Color(1, 0.85, 0.3), 390, HORIZONTAL_ALIGNMENT_RIGHT)
@@ -86,30 +88,49 @@ func _draw() -> void:
 
 func _draw_card(id: String, r: Rect2, sel: bool, affordable: bool) -> void:
 	var data: Dictionary = main.cards[id]
+	var f: Dictionary = main.forms[0].get(id, {})
+	var evo: bool = f.get("evo", false) and data.has("evolution")
+	var hero: bool = f.get("hero", false) and data.has("hero")
+	var ready: bool = evo and main.evo_ready(0, id)
+	var t := Time.get_ticks_msec() / 1000.0
+	var pulse := 0.5 + 0.5 * sin(t * 4.0)
 	if sel:
 		r.position.y -= 14.0
+	# lueur extérieure de la forme spéciale
+	if evo or hero:
+		var glow: Color = UiTheme.FORM_HERO if hero and not evo else UiTheme.FORM_EVO
+		draw_rect(r.grow(4.0), Color(glow, (0.45 + 0.3 * pulse) if (ready or hero) else 0.25))
 	draw_rect(r, Color(0.15, 0.17, 0.27))
 	var inner := r.grow(-4.0)
 	draw_rect(inner, Color(data["color"]).darkened(0.35))
+	# fond teinté : violet (évolution), jaune (héros), diagonale pour les deux
+	if evo and hero:
+		draw_colored_polygon(PackedVector2Array([inner.position, Vector2(inner.end.x, inner.position.y), Vector2(inner.position.x, inner.end.y)]), Color(UiTheme.FORM_EVO, 0.45))
+		draw_colored_polygon(PackedVector2Array([Vector2(inner.end.x, inner.position.y), inner.end, Vector2(inner.position.x, inner.end.y)]), Color(UiTheme.FORM_HERO, 0.4))
+	elif evo:
+		draw_rect(inner, Color(UiTheme.FORM_EVO, 0.45 if ready else 0.22))
+	elif hero:
+		draw_rect(inner, Color(UiTheme.FORM_HERO, 0.4))
 	var art_r := minf(inner.size.x, inner.size.y) * 0.24
 	draw_set_transform(inner.get_center() + Vector2(-4, -8))
-	Lib.draw_card_art(self, data, art_r)
+	Lib.draw_card_art(self, data, art_r, ready, hero, t)
 	draw_set_transform(Vector2.ZERO)
 	if r.size.x > 80:
 		var nsize := 15 if String(data["name"]).length() <= 10 else 12
 		_text(Vector2(r.position.x, r.end.y - 8), data["name"], nsize, Color(1, 1, 1), r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 		draw_circle(r.position + Vector2(14, 14), 14, Color(0.8, 0.25, 0.9))
 		_text(Vector2(r.position.x + 4, r.position.y + 21), str(data["cost"]), 18, Color(1, 1, 1), 20, HORIZONTAL_ALIGNMENT_CENTER)
-	if r.size.x > 80:
 		_text(Vector2(r.position.x + 6, r.end.y - 26), "Niv " + Profile.fmt(int(main.levels[0].get(id, 1))), 11, Color(1, 0.9, 0.5))
-		var f: Dictionary = main.forms[0].get(id, {})
-		if f.get("evo", false) and data.has("evolution"):
-			var ready: bool = main.evo_ready(0, id)
-			draw_rect(Rect2(r.end.x - 26, r.position.y + 4, 22, 18), Color(0.3, 0.85, 0.4) if ready else Color(0.35, 0.4, 0.35))
-			_text(Vector2(r.end.x - 26, r.position.y + 18), "É", 15, Color(0, 0, 0), 22, HORIZONTAL_ALIGNMENT_CENTER)
-		if f.get("hero", false) and data.has("hero"):
-			draw_rect(Rect2(r.end.x - 26, r.position.y + 26, 22, 18), Color(1.0, 0.8, 0.2))
-			_text(Vector2(r.end.x - 26, r.position.y + 40), "H", 15, Color(0, 0, 0), 22, HORIZONTAL_ALIGNMENT_CENTER)
-	draw_rect(r, Color(1, 0.9, 0.2) if sel else Color(0, 0, 0, 0.7), false, 3.0)
+		# icônes de forme : gemme violette (allumée quand l'évolution est prête) et étoile dorée
+		var icon_y := r.position.y + 16.0
+		if evo:
+			Lib.draw_gem(self, Vector2(r.end.x - 17, icon_y), 11.0, ready)
+			icon_y += 26.0
+		if hero:
+			Lib.draw_star(self, Vector2(r.end.x - 17, icon_y), 11.0)
+		if ready or hero:
+			Lib.draw_sparkles(self, inner.get_center() + Vector2(0, 8), 26.0, ready, hero, t, int(id.hash() % 100))
+	var border: Color = Color(1, 0.95, 0.4) if sel else UiTheme.rarity_color(String(data.get("rarity", "commune")))
+	draw_rect(r, border, false, 3.0)
 	if not affordable:
 		draw_rect(r, Color(0, 0, 0, 0.5))

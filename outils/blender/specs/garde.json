@@ -1,0 +1,13 @@
+{
+	"id": "garde",
+	"build": "heavy",
+	"skin": [1.0, 0.8, 0.66],
+	"body": [0.2, 0.55, 0.58],
+	"accent": [0.95, 0.8, 0.25],
+	"pants": [0.18, 0.35, 0.4],
+	"head": "helmet",
+	"extras": ["plume", "shoulder_pads", "cape"],
+	"weapon": "sword",
+	"offhand": "shield",
+	"shield_color": [0.2, 0.6, 0.62]
+}

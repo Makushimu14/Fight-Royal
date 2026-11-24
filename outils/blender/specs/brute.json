@@ -1,0 +1,13 @@
+{
+	"id": "brute",
+	"build": "heavy",
+	"skin": [0.9, 0.68, 0.55],
+	"body": [0.72, 0.28, 0.25],
+	"accent": [0.25, 0.2, 0.18],
+	"pants": [0.3, 0.22, 0.2],
+	"hair": [0.2, 0.12, 0.08],
+	"head": "bare",
+	"extras": ["shoulder_pads"],
+	"weapon": "club",
+	"size": 1.1
+}

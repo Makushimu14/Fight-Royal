@@ -1,0 +1,16 @@
+{
+	"id": "gardien_mousse",
+	"build": "heavy",
+	"skin": [0.8, 0.65, 0.5],
+	"body": [0.3, 0.52, 0.28],
+	"accent": [0.5, 0.35, 0.18],
+	"pants": [0.28, 0.4, 0.22],
+	"hair": [0.25, 0.4, 0.2],
+	"head": "bare",
+	"extras": ["moss", "shoulder_pads"],
+	"metal": [0.5, 0.45, 0.35],
+	"weapon": "club",
+	"offhand": "shield",
+	"shield_color": [0.35, 0.5, 0.25],
+	"size": 1.05
+}

@@ -1,6 +1,9 @@
 extends RefCounted
-# Dessin procédural des personnages (provisoire, en attendant de vrais visuels).
+# Dessin procédural des personnages (repli pour les cartes qui n'ont pas encore d'illustration Blender).
 # Les fonctions dessinent autour de l'origine du CanvasItem passé en paramètre.
+
+const Art := preload("res://scripts/art.gd")
+const UiTheme := preload("res://scripts/ui_theme.gd")
 
 
 static func draw_body(ci: CanvasItem, r: float, col: Color, ring: Color, f: Vector2, icon: String, flash: float = 0.0) -> void:
@@ -27,7 +30,118 @@ static func draw_level_badge(ci: CanvasItem, right_center: Vector2, level: int, 
 	ci.draw_string(font, Vector2(rect.position.x, rect.position.y + 11.0), text, HORIZONTAL_ALIGNMENT_CENTER, w, 10, Color(1, 1, 1))
 
 
-static func draw_card_art(ci: CanvasItem, data: Dictionary, r: float) -> void:
+# ---------- Formes évolution (violet) et héros (jaune) ----------
+
+# Couleurs de l'aura, de l'extérieur vers l'intérieur : le héros est doré, l'évolution violette, les deux se cumulent.
+static func form_colors(evo: bool, hero: bool) -> Array:
+	var out: Array = []
+	if hero:
+		out.append(UiTheme.FORM_HERO)
+	if evo:
+		out.append(UiTheme.FORM_EVO)
+	return out
+
+
+# Teinte appliquée à l'image d'une troupe en forme spéciale.
+static func tint_for(evo: bool, hero: bool) -> Color:
+	var c := Color(1, 1, 1)
+	if evo:
+		c = c.lerp(UiTheme.FORM_EVO, 0.3)
+	if hero:
+		c = c.lerp(UiTheme.FORM_HERO, 0.28)
+	return c
+
+
+# Disque lumineux sous les pieds, qui pulse (origine du CanvasItem = centre de la troupe de rayon r).
+static func draw_form_ground(ci: CanvasItem, r: float, evo: bool, hero: bool, t: float) -> void:
+	var cols := form_colors(evo, hero)
+	if cols.is_empty():
+		return
+	var pulse := 0.5 + 0.5 * sin(t * 4.0)
+	ci.draw_set_transform(Vector2(0, r * 0.6), 0.0, Vector2(1.0, 0.42))
+	for k in cols.size():
+		var c: Color = cols[k]
+		var rad := r * (1.95 - 0.4 * k)
+		ci.draw_circle(Vector2.ZERO, rad, Color(c, 0.16 + 0.1 * pulse))
+		ci.draw_circle(Vector2.ZERO, rad * 0.7, Color(c, 0.2))
+		ci.draw_arc(Vector2.ZERO, rad, 0, TAU, 36, Color(c, 0.85), 2.5)
+	ci.draw_set_transform(Vector2.ZERO)
+
+
+# Halo derrière une image : copies agrandies et teintées de la même image.
+static func draw_halo_texture(ci: CanvasItem, tex: Texture2D, rect: Rect2, evo: bool, hero: bool, t: float) -> void:
+	var cols := form_colors(evo, hero)
+	var pulse := 0.5 + 0.5 * sin(t * 4.0)
+	for k in cols.size():
+		var c: Color = cols[k]
+		var spread := rect.size.x * (0.1 + 0.07 * (cols.size() - 1 - k))
+		ci.draw_texture_rect(tex, rect.grow(spread), false, Color(c.r, c.g, c.b, 0.28 + 0.18 * pulse))
+		ci.draw_texture_rect(tex, rect.grow(spread * 0.5), false, Color(c.r, c.g, c.b, 0.45))
+
+
+# Halo d'une troupe dessinée par code (sans image).
+static func draw_halo_circle(ci: CanvasItem, center: Vector2, r: float, evo: bool, hero: bool, t: float) -> void:
+	var cols := form_colors(evo, hero)
+	var pulse := 0.5 + 0.5 * sin(t * 4.0)
+	for k in cols.size():
+		var c: Color = cols[k]
+		ci.draw_circle(center, r * (1.5 - 0.15 * k), Color(c, 0.2 + 0.12 * pulse))
+		ci.draw_arc(center, r * (1.25 - 0.1 * k), 0, TAU, 28, Color(c, 0.9), 3.0)
+
+
+# Petites étincelles qui montent autour de la troupe.
+static func draw_sparkles(ci: CanvasItem, center: Vector2, radius: float, evo: bool, hero: bool, t: float, seed: int = 0) -> void:
+	var cols := form_colors(evo, hero)
+	if cols.is_empty():
+		return
+	for i in 7:
+		var c: Color = cols[i % cols.size()]
+		var ph := fmod(t * 0.7 + float((i * 37 + seed) % 100) / 100.0, 1.0)
+		var ang := float(i) * TAU / 7.0 + t * 0.8
+		var rr := radius * (0.8 + 0.35 * sin(ang * 2.0 + t))
+		var pos := center + Vector2(cos(ang) * rr, radius * 0.5 - ph * radius * 1.7)
+		var a := sin(ph * PI)
+		var s := 2.0 + radius * 0.12 * a
+		ci.draw_colored_polygon(PackedVector2Array([
+			pos + Vector2(0, -s), pos + Vector2(s * 0.3, -s * 0.3), pos + Vector2(s, 0), pos + Vector2(s * 0.3, s * 0.3),
+			pos + Vector2(0, s), pos + Vector2(-s * 0.3, s * 0.3), pos + Vector2(-s, 0), pos + Vector2(-s * 0.3, -s * 0.3)]), Color(c.lightened(0.45), a))
+
+
+# Gemme violette (évolution). lit = false : gemme éteinte (évolution pas encore prête).
+static func draw_gem(ci: CanvasItem, c: Vector2, r: float, lit: bool = true) -> void:
+	var base: Color = UiTheme.FORM_EVO if lit else Color(0.35, 0.3, 0.42)
+	var pts := PackedVector2Array([c + Vector2(0, -r), c + Vector2(r * 0.85, -r * 0.2), c + Vector2(0, r), c + Vector2(-r * 0.85, -r * 0.2)])
+	ci.draw_colored_polygon(pts, base)
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r), c + Vector2(r * 0.85, -r * 0.2), c + Vector2(0, -r * 0.2)]), base.lightened(0.4))
+	ci.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r * 0.2), c + Vector2(-r * 0.85, -r * 0.2), c + Vector2(0, r)]), base.darkened(0.25))
+	ci.draw_polyline(PackedVector2Array([pts[0], pts[1], pts[2], pts[3], pts[0]]), Color(0.1, 0.05, 0.2), 1.5)
+
+
+# Étoile dorée à cinq branches (héros).
+static func draw_star(ci: CanvasItem, c: Vector2, r: float) -> void:
+	var pts := PackedVector2Array()
+	for i in 10:
+		var rad := r if i % 2 == 0 else r * 0.45
+		var a := -PI / 2.0 + i * PI / 5.0
+		pts.append(c + Vector2(cos(a), sin(a)) * rad)
+	ci.draw_colored_polygon(pts, UiTheme.FORM_HERO)
+	var line := PackedVector2Array(pts)
+	line.append(pts[0])
+	ci.draw_polyline(line, Color(0.45, 0.3, 0.02), 1.5)
+
+
+static func draw_card_art(ci: CanvasItem, data: Dictionary, r: float, evo: bool = false, hero: bool = false, t: float = 0.0) -> void:
+	# Illustration issue de la chaîne Blender si elle existe, sinon dessin par code.
+	var tex = Art.card_texture(String(data.get("id", "")))
+	if tex != null:
+		var s := r * 4.2
+		var rect := Rect2(-s / 2.0, -s * 0.56, s, s)
+		if evo or hero:
+			draw_halo_texture(ci, tex, rect, evo, hero, t)
+		ci.draw_texture_rect(tex, rect, false, tint_for(evo, hero))
+		return
+	if evo or hero:
+		draw_halo_circle(ci, Vector2.ZERO, r, evo, hero, t)
 	match data.get("type", "troop"):
 		"spell":
 			draw_spell_icon(ci, data["spell_kind"], r * 1.3, data["color"])

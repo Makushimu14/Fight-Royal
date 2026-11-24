@@ -2,6 +2,14 @@
 
 Les tests unitaires sont dans `jeu/tests/unit/` (un fichier `test_*.gd` par domaine). Ils sont lancés par `jeu/tests/test_runner.tscn`.
 
+## Importer les images (une fois, puis après chaque nouvelle illustration)
+
+Les tests des illustrations chargent des images : Godot doit les avoir importées. Ouvrir le projet dans l'éditeur le fait, ou :
+
+```bash
+"D:/Godot/Godot_v4.7.1-stable_win64_console.exe" --headless --path "D:/projets/vibecoding/jeux vidéo/Fight Royal/jeu" --import
+```
+
 ## Lancer tous les tests
 
 ```bash

@@ -38,20 +38,40 @@ static func make_opponent(player_elo: int, king_level: int, rng: RandomNumberGen
 	return build(player_elo, king_level, random_name(rng), elo)
 
 
-# Adversaire tiré dans la ligue : un joueur dont l'Elo actuel est proche de celui du joueur.
+# Adversaire tiré dans la ligue : un joueur dont l'Elo est proche de celui du joueur (à ±MATCH_RANGE).
+# Chaque joueur fictif monte vers son objectif de fin de saison ; on le prend au moment où il avait l'Elo voulu, et au moins
+# au stade de la saison où en est le joueur. Ainsi un joueur qui progresse très vite trouve toujours des adversaires de son Elo.
+# S'il dépasse toute la ligue, il affronte les meilleurs joueurs au sommet de leur saison.
 static func pick_from_league(player_elo: int, king_level: int, games: int, targets: Array, ranks: Array, season: int, rng: RandomNumberGenerator) -> Dictionary:
-	var candidates: Array = []
-	var window := MATCH_RANGE
-	while candidates.is_empty() and window <= League.MAX_ELO + MATCH_RANGE:
-		for i in targets.size():
-			if absi(League.current_elo(int(targets[i]), games) - player_elo) <= window:
-				candidates.append(i)
-		window += MATCH_RANGE
-	if candidates.is_empty():
+	if targets.is_empty():
 		return make_opponent(player_elo, king_level, rng)
+	var want := maxi(0, player_elo + rng.randi_range(-MATCH_RANGE, MATCH_RANGE))
+	# Un adversaire ne peut pas avoir joué beaucoup plus de parties que le joueur : sa collection reste du même ordre de grandeur.
+	var max_games := 3 * games + 30
+	var reachable: Array = []
+	var candidates: Array = []
+	for i in targets.size():
+		var tt := int(targets[i])
+		if tt >= want:
+			reachable.append(i)
+			var kk := 0 if tt <= 0 else int(round(float(League.SEASON_GAMES) * float(want) / float(tt)))
+			if kk <= max_games:
+				candidates.append(i)
+	if candidates.is_empty() and not reachable.is_empty():
+		# joueur très rapide : on prend ceux qui atteignent son Elo le plus vite (les plus forts)
+		reachable.sort_custom(func(a, b): return int(targets[a]) > int(targets[b]))
+		candidates = reachable.slice(0, 50)
+	if candidates.is_empty():
+		candidates = League.top_indices(targets, 20)
 	var i: int = candidates[rng.randi() % candidates.size()]
-	var o := build(player_elo, king_level, League.name_for(i), League.current_elo(int(targets[i]), games))
+	var t := int(targets[i])
+	var opp_elo := mini(want, t)
+	var k_elo := 0
+	if t > 0:
+		k_elo = clampi(int(round(float(League.SEASON_GAMES) * float(opp_elo) / float(t))), 0, League.SEASON_GAMES)
+	var o := build(player_elo, king_level, League.name_for(i), opp_elo)
 	o["league_id"] = i
+	o["league_games"] = clampi(maxi(k_elo, games), 0, League.SEASON_GAMES)
 	var rank: int = int(ranks[i]) if i < ranks.size() else 0
 	if rank >= 1 and rank <= League.TOP_RANK and season > 1:
 		o["last_rank"] = rank

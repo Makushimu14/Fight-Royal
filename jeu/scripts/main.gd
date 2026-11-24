@@ -10,6 +10,7 @@ const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
 const Lib := preload("res://scripts/draw_lib.gd")
+const Art := preload("res://scripts/art.gd")
 
 const ARENA := Rect2(100, 40, 1080, 520)
 const CX := 640.0
@@ -55,6 +56,7 @@ var fx
 var autotest := false
 var shot_path := ""
 var shot_done := false
+var shot_time := 50.0
 var elapsed := 0.0
 
 
@@ -65,6 +67,8 @@ func _ready() -> void:
 	for a in args:
 		if a.begins_with("--shot="):
 			shot_path = a.substr(7)
+		if a.begins_with("--shotat="):
+			shot_time = float(a.substr(9))
 	if autotest:
 		Engine.time_scale = 8.0
 	cards = CardDB.load_all()
@@ -86,7 +90,16 @@ func _ready() -> void:
 	_build_towers()
 	for t in 2:
 		var deck: Array
-		if t == 0 and not autotest and Profile.deck.size() == Profile.DECK_SIZE:
+		if t == 1 and ranked and opponent.has("deck") and opponent.has("levels"):
+			# Adversaire de la ligue : son deck, les niveaux de ses cartes et ses formes viennent de sa propre collection.
+			deck = (opponent["deck"] as Array).duplicate()
+			deck.shuffle()
+			for id in deck:
+				var f: Dictionary = opponent["forms"].get(id, {})
+				forms[1][id] = {"evo": bool(f.get("evo", false)), "hero": bool(f.get("hero", false))}
+				levels[1][id] = int(opponent["levels"].get(id, 1))
+				evo_prog[1][id] = 0
+		elif t == 0 and not autotest and Profile.deck.size() == Profile.DECK_SIZE:
 			deck = Profile.deck.duplicate()
 			deck.shuffle()
 			for id in deck:
@@ -114,6 +127,19 @@ func _ready() -> void:
 	fx = FxScript.new()
 	fx.z_index = 50
 	add_child(fx)
+	# Aide de test : --spawn=id1,id2 pose ces cartes pour les deux camps (captures d'écran)
+	for a in args:
+		if a.begins_with("--spawn="):
+			var y := 130.0
+			for sid in a.substr(8).split(","):
+				if cards.has(sid):
+					# camp bleu : évolution + héros ; camp rouge : héros seul
+					forms[0][sid] = {"evo": true, "hero": true}
+					evo_prog[0][sid] = 1
+					forms[1][sid] = {"evo": false, "hero": true}
+					spawn(0, sid, Vector2(330.0, y))
+					spawn(1, sid, Vector2(950.0, y))
+					y += 90.0
 	hud = HudScript.new()
 	hud.main = self
 	hud.z_index = 100
@@ -237,6 +263,8 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 	elif kind == "troop":
 		last_troop[team] = id
 	data["level"] = int(levels[team].get(id, 1))  # affiché à côté de la barre de vie
+	if not data.has("art_id"):
+		data["art_id"] = id  # illustration à utiliser (celle de la carte copiée pour le Pantin Écho)
 	var n: int = data["count"]
 	for i in n:
 		var u = UnitScript.new()
@@ -313,6 +341,7 @@ func _echo_data(team: int, data: Dictionary) -> Dictionary:
 	src["hp"] = float(src["hp"]) * frac
 	src["dmg"] = float(src["dmg"]) * frac
 	src["name"] = "Écho"
+	src["art_id"] = last
 	if data.has("hero_ability"):
 		src["hero_ability"] = data["hero_ability"]
 	if data.get("evolved", false):
@@ -580,7 +609,7 @@ func _physics_process(delta: float) -> void:
 	_cleanup()
 	_check_towers()
 	hud.queue_redraw()
-	if shot_path != "" and not shot_done and elapsed >= 50.0:
+	if shot_path != "" and not shot_done and elapsed >= shot_time:
 		shot_done = true
 		get_viewport().get_texture().get_image().save_png(shot_path)
 		get_tree().quit()
@@ -769,6 +798,12 @@ func _input(event: InputEvent) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(0, 0, 1280, 720), Color(0.09, 0.11, 0.17))
+	var bg = Art.arena_texture()
+	if bg != null:
+		# Fond illustré (chaîne Blender) : herbe, rivière, ponts, chemins et arbres.
+		draw_texture_rect(bg, ARENA, false)
+		draw_rect(ARENA, Color(0.2, 0.12, 0.05), false, 5.0)
+		return
 	var cols := 32
 	var rows := 15
 	var tw := ARENA.size.x / cols

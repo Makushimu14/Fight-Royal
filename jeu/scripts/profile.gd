@@ -4,6 +4,8 @@ extends Node
 
 const CardDB := preload("res://scripts/card_db.gd")
 const League := preload("res://scripts/league.gd")
+const ChestRules := preload("res://scripts/chest_rules.gd")
+const LeagueSim := preload("res://scripts/league_sim.gd")
 const Opponents := preload("res://scripts/opponents.gd")
 const SAVE_PATH := "user://profile.json"
 const MAX_LEVEL := 2147483647
@@ -13,12 +15,10 @@ const KING_CARDS_NEEDED := 10
 # Cartes de départ (niveau 1, sans évolution ni héros).
 const STARTER_CARDS := ["soldat", "archers", "gobelins", "gardien_mousse", "alchimiste", "braisillon", "eclair_chaine", "phare_sombre"]
 
-# Coffres : chance qu'une victoire donne un coffre de 1, 2, 3, 4 ou 5 étoiles.
-const CHEST_STAR_WEIGHTS := [70.0, 20.0, 7.0, 2.5, 0.5]
-# Poids de tirage des cartes selon leur rareté.
-const RARITY_WEIGHTS := {"commune": 60.0, "rare": 25.0, "épique": 12.0, "légendaire": 3.0}
-# Chance, par tirage de carte, de débloquer une évolution ou un héros (coffres 3 étoiles et plus).
-const UNLOCK_CHANCE := {3: 0.10, 4: 0.15, 5: 0.25}
+# Règles des coffres (étoiles, rareté, déblocages) : communes au joueur et aux joueurs fictifs, voir chest_rules.gd.
+const CHEST_STAR_WEIGHTS := ChestRules.STAR_WEIGHTS
+const RARITY_WEIGHTS := ChestRules.RARITY_WEIGHTS
+const UNLOCK_CHANCE := ChestRules.UNLOCK_CHANCE
 
 const RANKED_SEASON_GAMES := 500  # parties classées par saison : l'Elo repart à 0 ensuite
 const BALANCE_COUNT := 3  # cartes les plus (moins) utilisées nerfées (buffées) à chaque fin de saison
@@ -30,8 +30,11 @@ var coins := 0
 var king_level := 1
 var owned := {}  # id -> {"level": int, "copies": int, "evo": bool, "hero": bool}
 var chests: Array = []  # étoiles de chaque coffre non ouvert
-var deck: Array = []
-var deck_forms := {}  # id -> {"evo": bool, "hero": bool}
+const DECK_COUNT := 5
+var decks: Array = []  # 5 decks préparés : {"name", "cards", "forms"}
+var active_deck := 0  # numéro du deck utilisé en match
+var deck: Array = []  # cartes du deck actif (même tableau que decks[active_deck]["cards"])
+var deck_forms := {}  # formes du deck actif : id -> {"evo": bool, "hero": bool}
 var elo := 0
 var ranked_games := 0
 var season := 1
@@ -40,6 +43,9 @@ var dmg_mult := {}  # id -> multiplicateur de dégâts cumulé par l'équilibrag
 var season_history: Array = []  # une entrée par saison terminée : {"season", "elo", "rank", "games", "players"}
 var league_targets: Array = []  # Elo de fin de saison de chaque joueur fictif
 var league_ranks: Array = []  # place de chaque joueur fictif à la saison précédente (0 = aucune)
+var league_prev_targets: Array = []  # objectifs d'Elo de la saison précédente (sert à rattraper la progression des joueurs fictifs)
+var league_states := {}  # numéro du joueur fictif -> collection en début de saison (absent : joueur jamais rencontré, état de départ)
+var league_dirty := false  # les états de la ligue ont changé et doivent être sauvegardés
 var pending_summary := {}  # résumé de la dernière fin de saison, affiché une fois dans le menu
 var rng := RandomNumberGenerator.new()
 var save_path := SAVE_PATH  # modifiable par les tests pour ne pas toucher au vrai profil
@@ -63,11 +69,11 @@ static func stat_mult(level: int) -> float:
 
 
 static func upgrade_copies_needed(level: int) -> int:
-	return 2 + int(floor(pow(float(level), 1.5) / 4.0))
+	return ChestRules.copies_needed(level)
 
 
 static func upgrade_coins_cost(level: int) -> int:
-	return upgrade_copies_needed(level) * 50
+	return ChestRules.coins_cost(level)
 
 
 func level_of(id: String) -> int:
@@ -169,10 +175,25 @@ func _balance_cards() -> Dictionary:
 
 
 # Place actuelle du joueur parmi les joueurs fictifs (qui progressent avec la saison).
+# « Horloge » de la ligue : stade de la saison utilisé pour afficher l'Elo des joueurs fictifs. Elle suit les parties du joueur,
+# mais avance plus vite s'il monte plus vite que la ligue (l'Elo médian des joueurs fictifs doit pouvoir rejoindre le sien).
+func league_clock() -> int:
+	if league_targets.is_empty():
+		return ranked_games
+	var sorted: Array = league_targets.duplicate()
+	sorted.sort()
+	var median := int(sorted[sorted.size() / 2])
+	if median <= 0:
+		return ranked_games
+	var needed := int(round(float(League.SEASON_GAMES) * float(elo) / float(median)))
+	return clampi(maxi(ranked_games, needed), 0, League.SEASON_GAMES)
+
+
 func current_rank() -> int:
+	var clock := league_clock()
 	var values: Array = []
 	for t in league_targets:
-		values.append(League.current_elo(int(t), ranked_games))
+		values.append(League.current_elo(int(t), clock))
 	return League.rank_of(elo, values)
 
 
@@ -184,6 +205,7 @@ func end_season() -> Dictionary:
 	var balance := _balance_cards()
 	season_history.append({"season": season, "elo": final_elo, "rank": rank, "games": final_games, "players": league_targets.size() + 1})
 	league_ranks = League.assign_ranks(league_targets)
+	league_prev_targets = league_targets.duplicate()
 	league_targets = League.next_season_targets(league_targets, rng)
 	var summary := {"season": season, "elo": final_elo, "rank": rank, "players": league_targets.size() + 1, "nerfed": balance["nerfed"], "buffed": balance["buffed"]}
 	season += 1
@@ -204,26 +226,52 @@ func take_season_summary() -> Dictionary:
 
 # Adversaire du prochain match classé, tiré dans la ligue.
 func pick_opponent() -> Dictionary:
-	return Opponents.pick_from_league(elo, king_level, ranked_games, league_targets, league_ranks, season, rng)
+	var o := Opponents.pick_from_league(elo, king_level, ranked_games, league_targets, league_ranks, season, rng)
+	if o.has("league_id"):
+		_attach_progression(o)
+	return o
+
+
+# Collection d'un joueur fictif en début de saison : rattrape les saisons qu'il a « jouées » depuis le dernier calcul.
+func league_state(index: int) -> Dictionary:
+	var st: Dictionary = league_states.get(index, {})
+	if st.is_empty():
+		st = LeagueSim.new_state(STARTER_CARDS, cards)
+	if int(st["season"]) < season:
+		var target := int(league_prev_targets[index]) if index < league_prev_targets.size() else int(league_targets[index])
+		LeagueSim.advance_seasons(st, season, target, index, cards)
+		league_states[index] = st
+		league_dirty = true
+	return st
+
+
+# Donne à un adversaire de la ligue sa propre collection : niveaux de cartes, deck, formes et niveau de roi.
+func _attach_progression(o: Dictionary) -> void:
+	var index := int(o["league_id"])
+	var start := league_state(index)
+	# stade de la saison de l'adversaire : celui où il avait l'Elo affiché (voir Opponents.pick_from_league)
+	var games := int(o.get("league_games", ranked_games))
+	var now := LeagueSim.state_after(start, int(league_targets[index]), games, index, cards)
+	var adapt := int(o["elo"]) >= Opponents.ADAPT_MIN_ELO
+	var deck_rng := LeagueSim.make_rng(index, season + 1000 + ranked_games)
+	var deck_ids := LeagueSim.build_deck(now, dmg_mult, adapt, deck_rng)
+	o["king_level"] = int(now["king"])
+	o["level"] = int(now["king"])
+	o["levels"] = LeagueSim.levels_of(now)
+	o["deck"] = deck_ids
+	o["forms"] = LeagueSim.forms_of(now, deck_ids, cards)
+	o["cards_owned"] = (now["owned"] as Dictionary).size()
 
 
 # ---------- Coffres et récompenses ----------
 
 func _weighted_index(weights: Array) -> int:
-	var total := 0.0
-	for w in weights:
-		total += float(w)
-	var r := rng.randf() * total
-	for i in weights.size():
-		r -= float(weights[i])
-		if r < 0.0:
-			return i
-	return weights.size() - 1
+	return ChestRules.weighted_index(weights, rng)
 
 
 # Un coffre 1 étoile peut devenir un coffre de 2 à 5 étoiles.
 func roll_chest_stars() -> int:
-	return _weighted_index(CHEST_STAR_WEIGHTS) + 1
+	return ChestRules.roll_stars(rng)
 
 
 # Récompense d'une victoire : un coffre et la moitié du coût d'amélioration d'une carte au niveau du roi.
@@ -237,24 +285,11 @@ func award_victory() -> Dictionary:
 
 
 func _pick_card() -> String:
-	var ids: Array = cards.keys()
-	ids.sort()
-	var weights: Array = []
-	for id in ids:
-		weights.append(RARITY_WEIGHTS.get(String(cards[id].get("rarity", "commune")), 10.0))
-	return ids[_weighted_index(weights)]
+	return ChestRules.pick_card(cards, rng)
 
 
 func _unlock_candidates() -> Array:
-	var out: Array = []
-	for id in owned:
-		var c: Dictionary = cards[id]
-		if c.has("evolution") and not bool(owned[id]["evo"]):
-			out.append([id, "evo"])
-		if c.has("hero") and not bool(owned[id]["hero"]):
-			out.append([id, "hero"])
-	out.sort()
-	return out
+	return ChestRules.unlock_candidates(owned, cards)
 
 
 # Ouvre le premier coffre : n tirages de cartes, des pièces et, dès 3 étoiles, une chance de débloquer évolution ou héros.
@@ -295,6 +330,66 @@ func grant_dev_pack() -> void:
 
 
 # ---------- Deck ----------
+
+# Recopie le deck de travail dans la liste des decks (avant de changer de deck ou de sauvegarder).
+func _sync_active() -> void:
+	if decks.is_empty():
+		return
+	decks[active_deck]["cards"] = deck
+	decks[active_deck]["forms"] = deck_forms
+
+
+func _empty_decks() -> void:
+	decks = []
+	for i in DECK_COUNT:
+		decks.append({"name": "Deck %d" % (i + 1), "cards": [], "forms": {}})
+	active_deck = 0
+	deck = decks[0]["cards"]
+	deck_forms = decks[0]["forms"]
+
+
+# Choisit le deck utilisé en match (et modifié dans l'écran de collection).
+func select_deck(index: int) -> void:
+	if index < 0 or index >= decks.size():
+		return
+	_sync_active()
+	active_deck = index
+	deck = decks[index]["cards"]
+	deck_forms = decks[index]["forms"]
+	save_profile()
+
+
+func deck_name(index: int) -> String:
+	return String(decks[index]["name"]) if index >= 0 and index < decks.size() else ""
+
+
+func deck_size_of(index: int) -> int:
+	if index < 0 or index >= decks.size():
+		return 0
+	_sync_active()
+	return (decks[index]["cards"] as Array).size()
+
+
+func rename_deck(index: int, new_name: String) -> void:
+	var n := new_name.strip_edges().left(14)
+	if index < 0 or index >= decks.size() or n == "":
+		return
+	decks[index]["name"] = n
+	save_profile()
+
+
+# Copie le contenu d'un deck dans un autre (cartes et formes).
+func copy_deck(from_index: int, to_index: int) -> void:
+	if from_index == to_index or from_index < 0 or to_index < 0 or from_index >= decks.size() or to_index >= decks.size():
+		return
+	_sync_active()
+	decks[to_index]["cards"] = (decks[from_index]["cards"] as Array).duplicate()
+	decks[to_index]["forms"] = (decks[from_index]["forms"] as Dictionary).duplicate(true)
+	if to_index == active_deck:
+		deck = decks[to_index]["cards"]
+		deck_forms = decks[to_index]["forms"]
+	save_profile()
+
 
 func in_deck(id: String) -> bool:
 	return deck.has(id)
@@ -347,8 +442,7 @@ func _default_profile(dev: bool = false) -> void:
 	king_level = 1
 	owned = {}
 	chests = []
-	deck = []
-	deck_forms = {}
+	_empty_decks()
 	var ids: Array = cards.keys() if dev else STARTER_CARDS
 	for id in ids:
 		if cards.has(id):
@@ -367,18 +461,22 @@ func _default_profile(dev: bool = false) -> void:
 	league_ranks = []
 	league_ranks.resize(League.PLAYER_COUNT)
 	league_ranks.fill(0)
+	league_prev_targets = []
+	league_states = {}
+	league_dirty = true
 	pending_summary = {}
 
 
 func save_profile() -> void:
+	_sync_active()
 	var data := {
 		"version": 2,
 		"coins": coins,
 		"king_level": king_level,
 		"owned": owned,
 		"chests": chests,
-		"deck": deck,
-		"deck_forms": deck_forms,
+		"decks": decks,
+		"active_deck": active_deck,
 		"elo": elo,
 		"ranked_games": ranked_games,
 		"season": season,
@@ -387,6 +485,7 @@ func save_profile() -> void:
 		"season_history": season_history,
 		"league_targets": league_targets,
 		"league_ranks": league_ranks,
+		"league_prev_targets": league_prev_targets,
 		"pending_summary": pending_summary,
 	}
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
@@ -394,6 +493,45 @@ func save_profile() -> void:
 		push_error("Impossible d'écrire " + save_path)
 		return
 	f.store_string(JSON.stringify(data))
+	f.close()
+	if league_dirty:
+		save_league()
+
+
+# Les collections des joueurs fictifs sont dans un fichier à part (elles sont volumineuses) : <profil>_league.json.
+func league_path() -> String:
+	return save_path.get_basename() + "_league.json"
+
+
+func save_league() -> void:
+	var f := FileAccess.open(league_path(), FileAccess.WRITE)
+	if f == null:
+		push_error("Impossible d'écrire " + league_path())
+		return
+	f.store_string(JSON.stringify({"version": 1, "states": league_states}))
+	f.close()
+	league_dirty = false
+
+
+func _load_league() -> void:
+	league_states = {}
+	league_dirty = false
+	if not FileAccess.file_exists(league_path()):
+		return
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(league_path()))
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return
+	var raw: Dictionary = parsed.get("states", {})
+	for key in raw:
+		var st: Dictionary = raw[key]
+		var owned_in: Dictionary = st.get("owned", {})
+		var clean := {}
+		for id in owned_in:
+			if cards.has(id):
+				clean[id] = {"level": maxi(1, int(owned_in[id].get("level", 1))), "copies": int(owned_in[id].get("copies", 0)), "evo": bool(owned_in[id].get("evo", false)), "hero": bool(owned_in[id].get("hero", false))}
+		if clean.is_empty():
+			continue
+		league_states[int(key)] = {"king": maxi(1, int(st.get("king", 1))), "owned": clean, "coins": int(st.get("coins", 0)), "season": maxi(1, int(st.get("season", 1)))}
 
 
 func load_profile() -> void:
@@ -434,7 +572,11 @@ func load_profile() -> void:
 		league_ranks = []
 	while league_ranks.size() < league_targets.size():
 		league_ranks.append(0)
+	league_prev_targets = []
+	for t in parsed.get("league_prev_targets", []):
+		league_prev_targets.append(clampi(int(t), 0, League.MAX_ELO))
 	pending_summary = parsed.get("pending_summary", {})
+	_load_league()
 	owned = {}
 	var raw: Dictionary = parsed.get("owned", {})
 	for id in raw:
@@ -448,8 +590,27 @@ func load_profile() -> void:
 	chests = []
 	for s in parsed.get("chests", []):
 		chests.append(clampi(int(s), 1, 5))
-	deck = []
-	for id in parsed.get("deck", []):
-		if owned.has(id) and not deck.has(id) and deck.size() < DECK_SIZE:
-			deck.append(id)
-	deck_forms = parsed.get("deck_forms", {})
+	_load_decks(parsed)
+
+
+# Lit les decks d'une sauvegarde ; une ancienne sauvegarde (un seul deck) devient le deck 1.
+func _load_decks(parsed: Dictionary) -> void:
+	var raw: Array = parsed.get("decks", [])
+	if raw.is_empty():
+		raw = [{"name": "Deck 1", "cards": parsed.get("deck", []), "forms": parsed.get("deck_forms", {})}]
+	decks = []
+	for i in DECK_COUNT:
+		var src: Dictionary = raw[i] if i < raw.size() else {}
+		var cards_in: Array = []
+		for id in src.get("cards", []):
+			if owned.has(id) and not cards_in.has(id) and cards_in.size() < DECK_SIZE:
+				cards_in.append(id)
+		var forms_in := {}
+		var raw_forms: Dictionary = src.get("forms", {})
+		for id in raw_forms:
+			if cards.has(id):
+				forms_in[id] = {"evo": bool(raw_forms[id].get("evo", false)), "hero": bool(raw_forms[id].get("hero", false))}
+		decks.append({"name": String(src.get("name", "Deck %d" % (i + 1))), "cards": cards_in, "forms": forms_in})
+	active_deck = clampi(int(parsed.get("active_deck", 0)), 0, DECK_COUNT - 1)
+	deck = decks[active_deck]["cards"]
+	deck_forms = decks[active_deck]["forms"]

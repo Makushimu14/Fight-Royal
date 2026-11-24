@@ -2,6 +2,7 @@ extends Node2D
 # Tour du roi ou de princesse, dessinée en château vu du dessus.
 
 const Lib := preload("res://scripts/draw_lib.gd")
+const Art := preload("res://scripts/art.gd")
 # Les tours de princesse atteignent la fin du pont : de la tour (x=260) au bord du pont (x=610), 350 pixels.
 const PRINCESS_RANGE := 365.0
 const KING_RANGE := 250.0
@@ -77,10 +78,33 @@ func tick(delta: float) -> void:
 	queue_redraw()
 
 
+# Tour illustrée (chaîne Blender) : ombre, image de la tour ou des ruines, puis barre de vie.
+func _draw_sprite(h: float, col: Color) -> bool:
+	var tex = Art.ruins_texture() if hp <= 0.0 else Art.tower_texture(kind, team)
+	if tex == null:
+		return false
+	if hp <= 0.0:
+		var s := h * 4.0
+		draw_texture_rect(tex, Rect2(-s / 2.0, -s * 0.62, s, s), false)
+		return true
+	draw_set_transform(Vector2(0, h * 0.5), 0.0, Vector2(1.0, 0.45))
+	draw_circle(Vector2(3, 3), h * 1.25, Color(0, 0, 0, 0.25))
+	draw_set_transform(Vector2.ZERO)
+	draw_texture_rect(tex, Art.tower_rect(h), false)
+	if hit_t > 0.0:
+		draw_circle(Vector2(0, -h * 0.5), h * 0.9, Color(1, 1, 1, 0.35 * clampf(hit_t / 0.1, 0.0, 1.0)))
+	if kind == "king" and not active:
+		draw_string(ThemeDB.fallback_font, Vector2(-8, -h * 2.4), "zZ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.85))
+	_draw_bar(h, col)
+	return true
+
+
 func _draw() -> void:
 	var h := radius_hit()
 	var col := Color(0.25, 0.55, 1.0) if team == 0 else Color(0.95, 0.3, 0.3)
 	var stone := Color(0.66, 0.64, 0.62)
+	if _draw_sprite(h, col):
+		return
 	if hp <= 0.0:
 		draw_rect(Rect2(-h, -h, h * 2.0, h * 2.0), Color(0.35, 0.33, 0.3, 0.9))
 		for i in 5:
@@ -107,6 +131,11 @@ func _draw() -> void:
 	else:
 		draw_circle(Vector2.ZERO, 9.0, Color(0.2, 0.2, 0.22))
 		draw_line(Vector2.ZERO, aim * 19.0, Color(0.15, 0.15, 0.17), 6.0)
+	_draw_bar(h, col)
+
+
+# Barre de vie, niveau du roi et points de vie sous la tour.
+func _draw_bar(h: float, col: Color) -> void:
 	var w := h * 2.0
 	var y := h + 6.0
 	draw_rect(Rect2(-w / 2.0, y, w, 6.0), Color(0, 0, 0, 0.6))
