@@ -1,0 +1,13 @@
+{
+	"id": "soldat",
+	"build": "normal",
+	"skin": [1.0, 0.8, 0.66],
+	"body": [0.42, 0.5, 0.72],
+	"accent": [0.85, 0.2, 0.22],
+	"pants": [0.28, 0.3, 0.42],
+	"head": "helmet",
+	"extras": ["plume", "shoulder_pads"],
+	"weapon": "sword",
+	"offhand": "shield",
+	"shield_color": [0.3, 0.45, 0.8]
+}

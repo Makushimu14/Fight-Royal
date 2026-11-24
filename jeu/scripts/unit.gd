@@ -5,6 +5,7 @@ extends Node2D
 # hero_ability (capacité active du héros), evolved (forme évolution active).
 
 const Lib := preload("res://scripts/draw_lib.gd")
+const Art := preload("res://scripts/art.gd")
 
 var team := 0
 var face := Vector2.RIGHT
@@ -282,6 +283,23 @@ func tick(delta: float) -> void:
 	queue_redraw()
 
 
+func has_art() -> bool:
+	return not is_building and Art.has_unit_art(String(d.get("art_id", "")))
+
+
+# Troupe illustrée : ombre, anneau d'équipe sous les pieds, puis l'image de la direction regardée.
+func _draw_sprite(r: float, ring: Color) -> void:
+	var feet := Vector2(0.0, r * 0.6)
+	draw_set_transform(feet, 0.0, Vector2(1.0, 0.42))
+	draw_circle(Vector2(2, 2), r * 1.05, Color(0, 0, 0, 0.28))
+	draw_arc(Vector2.ZERO, r * 1.1, 0, TAU, 28, ring, 3.0)
+	draw_set_transform(Vector2.ZERO)
+	var tex: Texture2D = Art.unit_textures(String(d["art_id"]))[Art.dir_index(face)]
+	draw_texture_rect(tex, Art.sprite_rect(r), false)
+	if hit_t > 0.0:
+		draw_circle(Vector2(0, -r * 0.4), r * 0.9, Color(1, 1, 1, 0.35 * clampf(hit_t / 0.1, 0.0, 1.0)))
+
+
 func _draw() -> void:
 	var r: float = d["radius"]
 	var ring := Color(0.2, 0.5, 1.0) if team == 0 else Color(0.95, 0.25, 0.25)
@@ -289,6 +307,8 @@ func _draw() -> void:
 		Lib.draw_building(self, r, d["color"], ring)
 		if life_total > 0.0:
 			draw_arc(Vector2.ZERO, r + 4.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(life_t / life_total, 0.0, 1.0), 24, Color(1, 1, 1, 0.7), 2.0)
+	elif has_art():
+		_draw_sprite(r, ring)
 	else:
 		Lib.draw_body(self, r, d["color"], ring, face, d.get("icon", ""), hit_t / 0.1)
 	if int(d["count"]) == 1:

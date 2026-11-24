@@ -55,5 +55,6 @@ static func load_all() -> Dictionary:
 		for key in ["cost", "count"]:
 			if parsed.has(key):
 				parsed[key] = int(parsed[key])
+		parsed["id"] = f.get_basename()
 		cards[f.get_basename()] = parsed
 	return cards

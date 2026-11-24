@@ -1,6 +1,8 @@
 extends RefCounted
-# Dessin procédural des personnages (provisoire, en attendant de vrais visuels).
+# Dessin procédural des personnages (repli pour les cartes qui n'ont pas encore d'illustration Blender).
 # Les fonctions dessinent autour de l'origine du CanvasItem passé en paramètre.
+
+const Art := preload("res://scripts/art.gd")
 
 
 static func draw_body(ci: CanvasItem, r: float, col: Color, ring: Color, f: Vector2, icon: String, flash: float = 0.0) -> void:
@@ -28,6 +30,12 @@ static func draw_level_badge(ci: CanvasItem, right_center: Vector2, level: int, 
 
 
 static func draw_card_art(ci: CanvasItem, data: Dictionary, r: float) -> void:
+	# Illustration issue de la chaîne Blender si elle existe, sinon dessin par code.
+	var tex = Art.card_texture(String(data.get("id", "")))
+	if tex != null:
+		var s := r * 4.2
+		ci.draw_texture_rect(tex, Rect2(-s / 2.0, -s * 0.56, s, s), false)
+		return
 	match data.get("type", "troop"):
 		"spell":
 			draw_spell_icon(ci, data["spell_kind"], r * 1.3, data["color"])
