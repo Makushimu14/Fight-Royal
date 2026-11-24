@@ -33,6 +33,11 @@ static func draw_spell_icon(ci: CanvasItem, kind: String, r: float, col: Color) 
 		"chain_bolt":
 			var pts := PackedVector2Array([Vector2(0.25, -0.95) * r, Vector2(-0.35, -0.1) * r, Vector2(0.2, -0.05) * r, Vector2(-0.3, 0.95) * r])
 			ci.draw_polyline(pts, Color(1.0, 0.95, 0.4), 4.0)
+		"fire_zone":
+			var flame := PackedVector2Array([Vector2(0.0, -0.9) * r, Vector2(0.45, -0.2) * r, Vector2(0.55, 0.35) * r, Vector2(0.2, 0.8) * r, Vector2(-0.2, 0.8) * r, Vector2(-0.55, 0.35) * r, Vector2(-0.4, -0.15) * r, Vector2(-0.1, -0.35) * r])
+			ci.draw_colored_polygon(flame, Color(1.0, 0.55, 0.1))
+			var core := PackedVector2Array([Vector2(0.0, -0.3) * r, Vector2(0.25, 0.25) * r, Vector2(0.1, 0.6) * r, Vector2(-0.1, 0.6) * r, Vector2(-0.25, 0.25) * r])
+			ci.draw_colored_polygon(core, Color(1.0, 0.9, 0.4))
 		"time_zone":
 			ci.draw_arc(Vector2.ZERO, r * 0.6, 0, TAU, 20, Color(1, 1, 1, 0.9), 2.5)
 			ci.draw_line(Vector2.ZERO, Vector2(0, -r * 0.45), Color(1, 1, 1), 2.5)

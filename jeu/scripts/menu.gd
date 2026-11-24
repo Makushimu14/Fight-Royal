@@ -28,7 +28,7 @@ func _ready() -> void:
 	# Profil temporaire pour les captures d'écran (--tmpprofile) : le vrai profil n'est pas touché.
 	if "--tmpprofile" in OS.get_cmdline_user_args():
 		Profile.save_path = "user://tmp_profile.json"
-		Profile._default_profile(false)
+		Profile._default_profile("--devprofile" in OS.get_cmdline_user_args())
 		Profile.elo = 2345
 		Profile.ranked_games = 500
 		Profile.end_season()
@@ -396,6 +396,8 @@ func _stat_line(data: Dictionary, level: int, id: String = "") -> String:
 		parts.append("Dégâts %s" % Profile.fmt(int(float(data["dmg"]) * m * balance)))
 	if data.has("bolt_dmg"):
 		parts.append("Dégâts %s" % Profile.fmt(int(float(data["bolt_dmg"]) * m * balance)))
+	if data.has("zone_dps"):
+		parts.append("Dégâts %s par seconde" % Profile.fmt(int(float(data["zone_dps"]) * m)))
 	return "   ".join(parts)
 
 
@@ -442,7 +444,7 @@ func _fill_detail(dv: VBoxContainer) -> void:
 	if data.has("hero"):
 		var h: Dictionary = data["hero"]
 		var hb := CheckButton.new()
-		hb.text = "Héros : %s" % HERO_NAMES.get(h["ability"], h["ability"])
+		hb.text = "Héros : %s" % h.get("name", HERO_NAMES.get(h["ability"], h["ability"]))
 		hb.disabled = not bool(Profile.owned[id].get("hero", false))
 		hb.button_pressed = Profile.form_on(id, "hero")
 		hb.add_theme_font_size_override("font_size", 17)

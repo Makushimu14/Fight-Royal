@@ -7,11 +7,12 @@ const Menu := preload("res://scripts/menu.gd")
 const RARITIES := ["commune", "rare", "épique", "légendaire"]
 const TYPES := ["troop", "building", "spell"]
 const ICONS := ["", "sword", "bow", "crossbow", "club", "hammer", "shield", "dagger", "staff"]
-const TROOP_HEROES := ["roots", "blizzard", "acid", "quake", "terror", "inferno", "impulse", "clone"]
-const SPELL_HEROES := ["burst", "stasis"]
-const PLACEHOLDER_CARDS := ["soldat", "archers", "titan", "gobelins", "squelettes", "arbaletrier", "garde", "brute"]
+const TROOP_HEROES := ["roots", "blizzard", "acid", "quake", "terror", "inferno", "impulse", "clone", "buff_allies", "summon", "snipe", "volley"]
+const SPELL_HEROES := ["burst", "stasis", "fire_burst"]
+const SPELL_KINDS := ["chain_bolt", "time_zone", "fire_zone"]
+const BUFF_STATUSES := ["shield", "guard", "haste", "rage"]
 # Champs qu'une évolution peut ajouter en plus de ceux de la carte de base.
-const EVOLUTION_NEW_FIELDS := ["puddle", "slow_splash", "regen_share", "aura_slow"]
+const EVOLUTION_NEW_FIELDS := ["puddle", "slow_splash", "regen_share", "aura_slow", "shield_regen", "death_zone"]
 
 var cards := {}
 
@@ -67,16 +68,16 @@ func test_spell_fields() -> void:
 				check(int(c["bolt_targets"]) >= 1 and float(c["bolt_dmg"]) > 0.0 and float(c["bolt_reach"]) > 0.0, "paramètres de l'éclair : " + id)
 			"time_zone":
 				check(float(c["zone_radius"]) > 0.0 and float(c["zone_time"]) > 0.0 and float(c["zone_slow"]) < 1.0, "paramètres de la zone : " + id)
+			"fire_zone":
+				check(float(c["zone_radius"]) > 0.0 and float(c["zone_time"]) > 0.0 and float(c["zone_dps"]) > 0.0, "paramètres de la zone de feu : " + id)
 			_:
 				check(false, "type de sort inconnu : " + id)
+		check(SPELL_KINDS.has(c["spell_kind"]), "type de sort connu : " + id)
 
 
 func test_every_card_has_evolution_and_hero() -> void:
 	# Règle de conception : chaque carte a une évolution et un héros.
-	# Les 8 cartes de test du prototype n'ont pas encore leurs formes : à retirer de la liste au fur et à mesure.
 	for id in cards:
-		if PLACEHOLDER_CARDS.has(id):
-			continue
 		check(cards[id].has("evolution"), "évolution : " + id)
 		check(cards[id].has("hero"), "héros : " + id)
 
@@ -102,7 +103,18 @@ func test_heroes_are_valid() -> void:
 		var h: Dictionary = c["hero"]
 		var spell: bool = c.get("type", "troop") == "spell"
 		check((SPELL_HEROES if spell else TROOP_HEROES).has(h["ability"]), "capacité connue (%s) : %s" % [h["ability"], id])
-		check(Menu.HERO_NAMES.has(h["ability"]), "nom d'affichage de la capacité : " + id)
+		check(Menu.HERO_NAMES.has(h["ability"]) or String(h.get("name", "")) != "", "nom d'affichage de la capacité : " + id)
+		match h["ability"]:
+			"buff_allies":
+				check(h.has("statuses") and not h["statuses"].is_empty(), "statuts à appliquer : " + id)
+				for st in h["statuses"]:
+					check(BUFF_STATUSES.has(st[0]) and float(st[2]) > 0.0, "statut valide %s : %s" % [str(st), id])
+			"summon":
+				check(int(h["count"]) >= 1 and h.has("token"), "invocation : " + id)
+				for k in ["name", "hp", "dmg", "range", "speed", "atk_speed", "count", "radius", "targets", "color"]:
+					check(h["token"].has(k), "champ %s du jeton invoqué : %s" % [k, id])
+			"snipe", "volley":
+				check(float(h["dmg"]) > 0.0, "dégâts de la capacité : " + id)
 		check(int(h["cost"]) >= 1, "coût de la capacité : " + id)
 		check(float(h["radius"]) > 0.0, "rayon de la capacité : " + id)
 		if spell:

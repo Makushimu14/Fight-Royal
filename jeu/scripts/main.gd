@@ -280,6 +280,12 @@ func status_area(team: int, pos: Vector2, radius: float, kind: String, dur: floa
 			u.apply_status(kind, dur, val)
 
 
+func ally_status_area(team: int, pos: Vector2, radius: float, kind: String, dur: float, val: float) -> void:
+	for u in units:
+		if u.team == team and u.hp > 0.0 and pos.distance_to(u.position) - u.radius_hit() <= radius:
+			u.apply_status(kind, dur, val)
+
+
 func heal_area(team: int, pos: Vector2, radius: float, amount: float) -> void:
 	for u in units:
 		if u.team == team and u.hp > 0.0 and u.hp < u.max_hp and pos.distance_to(u.position) <= radius:
@@ -314,6 +320,8 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 	match data["spell_kind"]:
 		"chain_bolt":
 			_chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]))
+		"fire_zone":
+			add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data["zone_dps"]), Color(1.0, 0.4, 0.1, 0.35))
 		"time_zone":
 			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.55, 0.45, 0.95, 0.3))
 			z.slow = float(data["zone_slow"])
@@ -361,6 +369,10 @@ func _trigger_mark(z) -> void:
 		"stasis":
 			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
 			fx.ring(z.position, r, Color(0.7, 0.6, 1.0), 0.6)
+		"fire_burst":
+			damage_area(z.team, z.position, r, float(c["dmg"]))
+			fx.ring(z.position, r, Color(1.0, 0.5, 0.15), 0.5)
+			add_zone(z.team, z.position, r, 0.5, 0.0, Color(1.0, 0.45, 0.1, 0.4))
 	z.time_left = 0.0
 
 
@@ -390,6 +402,31 @@ func activate_hero(u) -> void:
 			cd["hp"] = u.max_hp * 0.5
 			cd["name"] = "Clone"
 			spawn_token(u.team, cd, u.position + Vector2(0, 26))
+		"buff_allies":
+			# Applique une liste de statuts [type, durée, valeur] aux alliés proches (y compris le héros).
+			for st in h["statuses"]:
+				ally_status_area(u.team, u.position, r, String(st[0]), float(st[1]), float(st[2]))
+			fx.ring(u.position, maxf(r, 30.0), Color(0.5, 0.9, 1.0), 0.5)
+		"summon":
+			var n := int(h["count"])
+			for i in n:
+				var ang := TAU * float(i) / float(n)
+				spawn_token(u.team, h["token"], u.position + Vector2(cos(ang), sin(ang)) * 26.0)
+			fx.ring(u.position, 40.0, Color(0.7, 1.0, 0.7), 0.5)
+		"snipe":
+			var best = null
+			for o in units:
+				if o.team != u.team and o.hp > 0.0 and u.position.distance_to(o.position) <= r:
+					if best == null or o.hp > best.hp:
+						best = o
+			if best != null:
+				best.take_damage(float(h["dmg"]))
+				fx.bolt(u.position, best.position)
+				fx.text(best.position, str(int(h["dmg"])), Color(1, 0.9, 0.4))
+		"volley":
+			damage_area(u.team, u.position, r, float(h["dmg"]))
+			fx.ring(u.position, r, Color(1.0, 0.9, 0.5), 0.5)
+			add_zone(u.team, u.position, r, 0.5, 0.0, Color(1.0, 0.9, 0.5, 0.25))
 		"quake":
 			damage_area(u.team, u.position, r, float(h["dmg"]))
 			status_area(u.team, u.position, r, "stun", float(h["time"]), 1.0)
@@ -434,7 +471,7 @@ func ai_heroes(team: int) -> void:
 			continue
 		var n := 0
 		for o in units:
-			if o.team != team and o.hp > 0.0 and u.position.distance_to(o.position) <= float(h["radius"]):
+			if o.team != team and o.hp > 0.0 and u.position.distance_to(o.position) <= float(h.get("trigger_radius", h["radius"])):
 				n += 1
 		if n >= 1:
 			elixir[team] -= float(h["cost"])
@@ -575,6 +612,14 @@ func _cleanup() -> void:
 				fx.text(u.position + Vector2(0, -10), "Renaît !", Color(0.9, 0.95, 1.0))
 				continue
 			fx.ring(u.position, u.radius_hit() * 2.2, Color(u.d["color"]).lightened(0.3), 0.4)
+			if u.d.has("death_blast"):
+				var b: Dictionary = u.d["death_blast"]
+				damage_area(u.team, u.position, float(b["radius"]), float(b["dmg"]))
+				fx.ring(u.position, float(b["radius"]), Color(1.0, 0.85, 0.5), 0.3)
+			if u.d.has("death_zone"):
+				var dz: Dictionary = u.d["death_zone"]
+				var zone = add_zone(u.team, u.position, float(dz["radius"]), float(dz["time"]), 0.0, Color(0.6, 0.55, 0.5, 0.35))
+				zone.slow = float(dz["slow"])
 			if u.d.has("death_token"):
 				var n := int(u.d.get("death_count", 1))
 				for i in n:

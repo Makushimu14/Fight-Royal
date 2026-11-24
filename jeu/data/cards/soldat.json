@@ -1,1 +1,9 @@
-{"icon": "sword", "name": "Soldat", "cost": 3, "hp": 700, "dmg": 90, "range": 8, "speed": 36, "atk_speed": 1.2, "count": 1, "radius": 16, "targets": "all", "color": [0.75, 0.75, 0.85]}
+{
+	"icon": "sword",
+	"name": "Sentinelle", "rarity": "commune", "type": "troop",
+	"cost": 3, "hp": 700, "dmg": 90, "range": 8, "speed": 36, "atk_speed": 1.2,
+	"count": 1, "radius": 16, "targets": "all", "color": [0.75, 0.75, 0.85],
+	"shield": 250,
+	"evolution": {"cycles": 1, "shield": 500, "shield_regen": 6.0},
+	"hero": {"ability": "buff_allies", "name": "Rempart", "cost": 2, "cooldown": 15, "radius": 120, "trigger_radius": 200, "statuses": [["shield", 0, 300]]}
+}
