@@ -321,13 +321,20 @@ func test_opponent_comes_from_the_league_with_close_elo() -> void:
 		eq(o["name"], League.name_for(int(o["league_id"])), "nom stable du joueur")
 
 
-func test_opponent_window_widens_when_nobody_is_close() -> void:
-	Profile.league_targets = [100, 200, 300]
-	Profile.league_ranks = [0, 0, 0]
+func test_player_above_the_league_faces_its_best_players() -> void:
+	Profile.league_targets = []
+	for i in 40:
+		Profile.league_targets.append(100 + i * 50)
+	Profile.league_ranks = []
+	Profile.league_ranks.resize(40)
+	Profile.league_ranks.fill(0)
 	Profile.ranked_games = 500
 	Profile.elo = 4000
-	var o := Profile.pick_opponent()
-	eq(int(o["elo"]), 300, "le plus proche disponible")
+	var best := League.top_indices(Profile.league_targets, 20)
+	for k in 30:
+		var o := Profile.pick_opponent()
+		check(best.has(int(o["league_id"])), "adversaire parmi les 20 meilleurs")
+		eq(int(o["elo"]), int(Profile.league_targets[int(o["league_id"])]), "il est au sommet de sa saison")
 
 
 func test_opponent_without_league_falls_back_to_generated() -> void:

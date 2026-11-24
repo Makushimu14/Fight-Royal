@@ -175,10 +175,25 @@ func _balance_cards() -> Dictionary:
 
 
 # Place actuelle du joueur parmi les joueurs fictifs (qui progressent avec la saison).
+# « Horloge » de la ligue : stade de la saison utilisé pour afficher l'Elo des joueurs fictifs. Elle suit les parties du joueur,
+# mais avance plus vite s'il monte plus vite que la ligue (l'Elo médian des joueurs fictifs doit pouvoir rejoindre le sien).
+func league_clock() -> int:
+	if league_targets.is_empty():
+		return ranked_games
+	var sorted: Array = league_targets.duplicate()
+	sorted.sort()
+	var median := int(sorted[sorted.size() / 2])
+	if median <= 0:
+		return ranked_games
+	var needed := int(round(float(League.SEASON_GAMES) * float(elo) / float(median)))
+	return clampi(maxi(ranked_games, needed), 0, League.SEASON_GAMES)
+
+
 func current_rank() -> int:
+	var clock := league_clock()
 	var values: Array = []
 	for t in league_targets:
-		values.append(League.current_elo(int(t), ranked_games))
+		values.append(League.current_elo(int(t), clock))
 	return League.rank_of(elo, values)
 
 
@@ -234,7 +249,9 @@ func league_state(index: int) -> Dictionary:
 func _attach_progression(o: Dictionary) -> void:
 	var index := int(o["league_id"])
 	var start := league_state(index)
-	var now := LeagueSim.state_after(start, int(league_targets[index]), ranked_games, index, cards)
+	# stade de la saison de l'adversaire : celui où il avait l'Elo affiché (voir Opponents.pick_from_league)
+	var games := int(o.get("league_games", ranked_games))
+	var now := LeagueSim.state_after(start, int(league_targets[index]), games, index, cards)
 	var adapt := int(o["elo"]) >= Opponents.ADAPT_MIN_ELO
 	var deck_rng := LeagueSim.make_rng(index, season + 1000 + ranked_games)
 	var deck_ids := LeagueSim.build_deck(now, dmg_mult, adapt, deck_rng)
