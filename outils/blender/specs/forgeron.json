@@ -1,0 +1,41 @@
+{
+	"id": "forgeron",
+	"build": "heavy",
+	"skin": [
+		1.0,
+		0.78,
+		0.62
+	],
+	"body": [
+		0.78,
+		0.45,
+		0.2
+	],
+	"accent": [
+		0.95,
+		0.75,
+		0.25
+	],
+	"pants": [
+		0.3,
+		0.22,
+		0.16
+	],
+	"hair": [
+		0.25,
+		0.15,
+		0.08
+	],
+	"head": "bare",
+	"extras": [
+		"shoulder_pads",
+		"scarf"
+	],
+	"weapon": "hammer",
+	"offhand": "shield",
+	"shield_color": [
+		0.5,
+		0.52,
+		0.58
+	]
+}

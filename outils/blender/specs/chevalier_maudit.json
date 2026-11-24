@@ -1,0 +1,47 @@
+{
+	"id": "chevalier_maudit",
+	"build": "heavy",
+	"skin": [
+		0.8,
+		0.8,
+		0.85
+	],
+	"body": [
+		0.28,
+		0.24,
+		0.35
+	],
+	"accent": [
+		0.5,
+		0.95,
+		0.8
+	],
+	"pants": [
+		0.18,
+		0.16,
+		0.24
+	],
+	"metal": [
+		0.3,
+		0.3,
+		0.38
+	],
+	"head": "helmet",
+	"extras": [
+		"shoulder_pads",
+		"cape"
+	],
+	"weapon": "sword",
+	"weapon_color": [
+		0.45,
+		0.5,
+		0.6
+	],
+	"offhand": "shield",
+	"shield_color": [
+		0.3,
+		0.26,
+		0.42
+	],
+	"size": 1.15
+}

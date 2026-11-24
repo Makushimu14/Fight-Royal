@@ -371,6 +371,9 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 		"time_zone":
 			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.55, 0.45, 0.95, 0.3))
 			z.slow = float(data["zone_slow"])
+		"heal_zone":
+			var hz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.35, 0.9, 0.5, 0.3))
+			hz.hps = float(data["zone_hps"])
 	if data.has("hero_ability"):
 		var h: Dictionary = data["hero_ability"]
 		var m = add_zone(team, pos, 45.0, float(h["mark_time"]), 0.0, Color(1.0, 0.85, 0.2, 0.12))
@@ -414,6 +417,10 @@ func _trigger_mark(z) -> void:
 			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
 			fx.bolt(z.position + Vector2(0, -150), z.position)
 			fx.ring(z.position, r, Color(1, 0.9, 0.3), 0.5)
+		"heal_burst":
+			heal_area(z.team, z.position, r, float(c["heal"]))
+			fx.ring(z.position, r, Color(0.4, 1.0, 0.6), 0.6)
+			fx.burst(z.position, Color(0.5, 1.0, 0.65), 12, 50.0, 0.7)
 		"stasis":
 			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
 			fx.ring(z.position, r, Color(0.7, 0.6, 1.0), 0.6)

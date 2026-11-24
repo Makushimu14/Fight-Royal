@@ -1,0 +1,45 @@
+{
+	"icon": "staff",
+	"name": "Faucheuse des Marais",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 4,
+	"hp": 900,
+	"dmg": 130,
+	"range": 8,
+	"speed": 40,
+	"atk_speed": 1.4,
+	"count": 1,
+	"radius": 15,
+	"targets": "all",
+	"color": [
+		0.35,
+		0.55,
+		0.4
+	],
+	"slow_on_hit": {
+		"mult": 0.7,
+		"time": 1.2
+	},
+	"death_zone": {
+		"radius": 70,
+		"time": 3.0,
+		"slow": 0.55
+	},
+	"evolution": {
+		"cycles": 1,
+		"death_zone": {
+			"radius": 100,
+			"time": 5.0,
+			"slow": 0.5
+		}
+	},
+	"hero": {
+		"ability": "roots",
+		"name": "Marais mouvant",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 120,
+		"time": 2.0
+	}
+}

@@ -132,3 +132,19 @@ func test_menu_screens_fade_in() -> void:
 	eq(menu.content.modulate.a, 0.0, "l'écran démarre transparent")
 	host.remove_child(menu)
 	menu.free()
+
+
+# Sélectionner une carte rafraîchit la collection : l'écran ne doit pas clignoter (pas de nouveau fondu).
+func test_collection_refresh_does_not_fade_again() -> void:
+	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	host.add_child(menu)
+	menu.show_collection()
+	eq(menu.content.modulate.a, 0.0, "fondu à l'arrivée sur l'écran")
+	menu.content.modulate.a = 1.0
+	menu.selected_id = "soldat"
+	menu.show_collection()
+	eq(menu.content.modulate.a, 1.0, "pas de nouveau fondu quand on sélectionne une carte")
+	menu.show_settings()
+	eq(menu.content.modulate.a, 0.0, "fondu quand on change d'écran")
+	host.remove_child(menu)
+	menu.free()

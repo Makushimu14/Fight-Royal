@@ -247,6 +247,9 @@ func tick(delta: float) -> void:
 			hp = 0.0
 			return
 	if is_building:
+		if d.has("guard_aura"):
+			var bg: Dictionary = d["guard_aura"]
+			main.ally_status_area(team, position, float(bg["radius"]), "guard", 0.3, float(bg["mult"]))
 		if d.has("aura_slow"):
 			var a: Dictionary = d["aura_slow"]
 			main.status_area(team, position, float(a["radius"]), "slow", 0.3, float(a["mult"]))
