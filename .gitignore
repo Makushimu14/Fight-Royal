@@ -1,0 +1,15 @@
+# Godot 4
+jeu/.godot/
+jeu/.import/
+*.translation
+
+# Exports du jeu
+exports/
+build/
+*.exe
+*.pck
+
+# Divers
+.DS_Store
+Thumbs.db
+*.tmp

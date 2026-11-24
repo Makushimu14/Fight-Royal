@@ -1,0 +1,116 @@
+# Fight Royal — Document de conception (v0.1)
+
+Jeu PC de stratégie en temps réel, 100 % solo contre IA, inspiré du fonctionnement de Clash Royale (Supercell). Aucun code n'est écrit à ce stade : ce document sert à valider les règles avant de commencer.
+
+## 1. Choix techniques
+- **Moteur : Godot 4** (gratuit, open source, licence MIT). Langage : GDScript.
+- Entiers GDScript = **64 bits signés** (équivalent du `long` C#, max ≈ 9,2 × 10^18). Tous les niveaux, PV, dégâts, pièces et Elo sont stockés en `int`.
+- Les stats chiffrées (PV, dégâts, vitesse) de chaque carte sont choisies par Claude, puis ajustées après les tests du joueur.
+- Les cartes sont décrites par des **fichiers de données** (une ressource par carte), séparés du code, pour pouvoir en ajouter 50 à 100 sans toucher au moteur.
+- Plateforme : Windows, **format paysage**, souris. Export `.exe` en un clic.
+- Style graphique : proche de Clash Royale (dessin cartoon, vue 3/4). Les visuels sont produits **au fur et à mesure** ; au début, formes colorées provisoires.
+
+## 2. Règles de base (reprises de Clash Royale)
+- Arène à 2 voies séparées par une rivière avec 2 ponts. Chaque camp a 2 tours de princesse et 1 tour du roi.
+- Match de 3 minutes, puis prolongation (mort subite) en cas d'égalité ; départage par PV des tours si l'égalité persiste.
+- **Élixir** : 10 maximum, régénération normale puis x2 (dernière minute) puis x3 (prolongation). Départ à 5.
+- **Deck de 8 cartes**, main de 4 cartes, file de cycle : la carte jouée est remplacée par la suivante.
+- Types de cartes : troupe, bâtiment, sort.
+- Rareté : commune, rare, épique, légendaire (toutes débloquées au niveau 1 quand obtenues).
+- **Aucun champion.**
+
+## 3. Évolutions et héros
+- **Chaque carte possède une version évolution et une version héros** (en plus de sa version normale). Chaque fiche de carte décrit donc trois formes.
+- **Aucune limite dans le deck** : les 8 cartes peuvent toutes être des évolutions ou des héros.
+- **Cumul possible** : une même carte peut être à la fois évolution et héros, et profite alors des deux effets.
+- **Déblocage** : les évolutions et les héros se débloquent **dans les coffres** (contenu précis des coffres à définir).
+- **Coût en élixir** : comme dans Clash Royale, la carte évolution et la carte héros coûtent le même élixir que la carte normale. L'activation de la capacité du héros coûte en plus de l'élixir, avec un temps de recharge.
+- **Évolution** : s'active après un nombre de cycles de la carte défini sur sa fiche (comme dans Clash Royale) et lui donne un effet permanent.
+- **Héros** : capacité active qui se déclenche **en cliquant directement sur le héros dans l'arène**. Coût en élixir **et** temps de recharge. L'effet se produit **à la position du héros**.
+
+## 4. Cartes et niveaux
+- Objectif : **100 cartes** (minimum 50), toutes originales, avec des pouvoirs nouveaux. Catalogue détaillé dans un fichier séparé, par lots de 10.
+- **Niveau maximal d'une carte et de la tour du roi : 2 147 483 647** (maximum d'un `int` 32 bits).
+- Les stats dépendent du niveau avec une formule **linéaire** (pour ne jamais dépasser les 64 bits) :
+  `stat(niveau) = base × (1 + 0,10 × (niveau − 1))`
+  À valider par simulation.
+- Coût d'amélioration d'une carte du niveau `n` au niveau `n+1` (propositions à ajuster) :
+  - Exemplaires : `2 + floor(n^1,5 / 4)`
+  - Pièces : `exemplaires × 50`
+- Affichage des grands nombres abrégé (12 k, 3,4 M, 1,2 Md).
+
+## 5. Tour du roi
+- La tour du roi a un niveau propre au joueur, qui définit le niveau de référence des récompenses.
+- **Montée de niveau** : la tour du roi passe au niveau suivant dès que le joueur possède **10 cartes d'un niveau au moins égal à celui de la tour du roi**.
+
+## 6. Récompenses et coffres
+Chaque **victoire** donne :
+- **1 coffre 1 étoile** ;
+- des **pièces** : la moitié de la somme nécessaire pour améliorer une carte du niveau de la tour du roi (ex. 50 pièces nécessaires → 25 gagnées).
+
+Contenu des coffres :
+- Chaque coffre donne des exemplaires d'une carte **tirée au hasard, y compris une carte non possédée** (elle se débloque alors au niveau 1).
+- Le nombre d'exemplaires est celui requis pour améliorer une carte **du niveau de la tour du roi**. Ex. : carte niveau 1, tour niveau 3 → le nombre d'exemplaires obtenu est celui nécessaire pour passer de 3 à 4.
+- **Coffres de 1 à 5 étoiles** : comme dans Clash Royale, le coffre 1 étoile obtenu après une victoire a une **probabilité de passer à 2, 3, 4 ou 5 étoiles** (tirage à l'ouverture ou à l'obtention).
+  Proposition de probabilités à ajuster : 1 étoile 70 %, 2 étoiles 20 %, 3 étoiles 7 %, 4 étoiles 2,5 %, 5 étoiles 0,5 %.
+- Contenu précis de chaque palier d'étoiles : à définir plus tard (plus d'étoiles = plus d'exemplaires et plus de pièces).
+
+## 7. Classement (Elo)
+- Pas de trophées, pas de récompenses de paliers. Seul compte l'**Elo**.
+- Tout le monde commence à **0**. L'Elo ne peut pas descendre sous 0.
+- **Après chaque victoire** : `+20 + 4 × (tours ennemies détruites) + 3 × (tes tours encore en vie)`
+- **Après chaque défaite** : `−(30 − 2 × (tours ennemies détruites) − 2 × (tes tours encore en vie))`
+- La tour du roi détruite compte pour 3 tours.
+- Objectif d'équilibrage : un joueur à 60 % de victoires gagne environ 10 Elo par partie en moyenne et atteint **5 000 Elo en environ 500 parties**.
+- **Réinitialisation** : tous les **500 parties compétitives**, l'Elo repart à 0.
+- Aucun multiplicateur de difficulté en compétitif : l'adversaire est choisi selon l'Elo.
+
+### Équilibrage à chaque nouvelle saison
+Lors de la réinitialisation de saison :
+- Les **3 cartes les plus utilisées** de la saison subissent un **nerf de 10 % sur leurs dégâts**.
+- Les **3 cartes les moins utilisées** reçoivent un **buff de 10 % sur leurs dégâts**.
+- L'**usage** est le nombre de déploiements pendant la saison, **joueur et IA confondus**. Une carte, son évolution et son héros comptent ensemble. En cas d'égalité pour la 3e ou la 4e place, on départage au hasard.
+- Les effets se **cumulent d'une saison à l'autre, sans bornes** : chaque saison multiplie les dégâts de la carte par 0,9 (nerf) ou 1,1 (buff). La multiplication évite que les dégâts passent sous zéro.
+- **Adaptation des IA** : les IA de niveau normal et difficile analysent les cartes devenues fortes et ajustent leurs decks en conséquence (par exemple en jouant davantage une carte buffée). L'IA facile ne s'adapte pas.
+
+### Classement de saison
+- Population fictive : **5 000 profils**. Sauvegarde : **un seul profil local**.
+- Une **saison** correspond à une série de 500 parties compétitives (jusqu'au reset de l'Elo).
+- Un **écran de classement** est consultable en permanence, avec l'historique de chaque saison : Elo final et place obtenue.
+- Le jeu étant 100 % solo, le classement compare le joueur à une **population de joueurs fictifs** (profils générés avec nom, Elo et résultats de saison) : ils sont à la fois les adversaires du matchmaking et les autres entrées du classement.
+- **Début de partie** : si l'adversaire a fini une saison précédente dans le **top 1000**, on affiche la place qu'il a obtenue. Sinon rien n'est affiché.
+
+## 8. Modes de jeu
+- **Compétitif** : adversaire IA de **même niveau d'Elo** (pas de triche de matchmaking). Son deck, ses niveaux de cartes et sa force dépendent de cet Elo. Compte pour l'Elo, donne coffre et pièces.
+- **Entraînement** : le joueur choisit la difficulté (**facile, normal, difficile**). Ne modifie pas l'Elo.
+
+## 9. IA
+- Chaque IA a **son propre deck et ses propres niveaux de cartes**.
+- Comportement : choisit la voie à attaquer, se défend par contre-attaque, gère l'élixir, utilise les capacités de héros.
+- En compétitif, la force augmente avec l'Elo (réactivité, qualité du deck, niveaux).
+
+## 10. Architecture prévue (Godot)
+- `data/cards/` : une ressource par carte (nom, coût, rareté, type, stats de base, évolution ou héros, capacités).
+- `scenes/arena/` : arène, tours, ponts, pathfinding.
+- `scenes/units/` : troupes, bâtiments, sorts, projectiles.
+- `scripts/core/` : élixir, deck et cycle, règles de match, résolution des dégâts.
+- `scripts/ai/` : IA adverse.
+- `scripts/meta/` : collection, coffres, pièces, Elo, sauvegarde.
+- `ui/` : menus, combat, collection, constructeur de deck.
+
+## 11. Plan de développement
+1. Prototype d'arène : carte, tours, ponts, élixir, 1 troupe.
+2. Système de cartes basé sur les données, deck, main et cycle.
+3. Combat complet (ciblage, projectiles, sorts, bâtiments).
+4. IA de base (3 niveaux d'entraînement).
+5. Évolutions et héros (clic sur le personnage).
+6. Méta-jeu : collection, niveaux, pièces, coffres 1 étoile.
+7. Mode compétitif : Elo, matchmaking IA, réinitialisation.
+8. Contenu : 50 puis 100 cartes, par lots de 10.
+9. Habillage visuel et audio, équilibrage par simulation.
+
+## 12. Points ouverts
+- Équilibrage de saison : comment l'IA choisit concrètement ses decks selon la force des cartes (à concevoir avec l'IA).
+- Classement : quand un profil fictif « finit » sa saison (règle de simulation à définir).
+- Formules de stats et de coûts, probabilités des coffres : à valider par simulation.
+- Le reset à 500 parties : que fait-il d'autre que remettre l'Elo à 0 ?
