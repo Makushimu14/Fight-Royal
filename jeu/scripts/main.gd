@@ -6,6 +6,7 @@ const CardDB := preload("res://scripts/card_db.gd")
 const UnitScript := preload("res://scripts/unit.gd")
 const TowerScript := preload("res://scripts/tower.gd")
 const HudScript := preload("res://scripts/hud.gd")
+const PauseScript := preload("res://scripts/pause_menu.gd")
 const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
@@ -52,6 +53,7 @@ var opponent := {}
 var levels := [{}, {}]  # par équipe : id -> niveau de la carte
 var king_levels := [1, 1]
 var hud
+var pause_menu
 var fx
 var autotest := false
 var shot_path := ""
@@ -72,6 +74,7 @@ func _ready() -> void:
 	if autotest:
 		Engine.time_scale = 8.0
 	cards = CardDB.load_all()
+	Sfx.play_music("battle")
 	var diff: int = 1 if autotest else Profile.match_difficulty
 	king_levels[0] = 1 if autotest else Profile.king_level
 	king_levels[1] = maxi(1, int(king_levels[0]) + [-2, 0, 2][diff])
@@ -144,6 +147,12 @@ func _ready() -> void:
 	hud.main = self
 	hud.z_index = 100
 	add_child(hud)
+	if not autotest:
+		pause_menu = PauseScript.new()
+		pause_menu.main = self
+		add_child(pause_menu)
+		if "--paused" in args:  # aide de test : capture d'écran du menu pause
+			pause_game.call_deferred()
 
 
 func _build_towers() -> void:
@@ -209,11 +218,13 @@ func find_target(u):
 		return best
 	bd = INF
 	if u.d["targets"] == "all":
+		# Une troupe à longue portée voit au moins aussi loin qu'elle tire (sinon elle ignore des ennemis qu'elle pourrait frapper).
+		var aggro := maxf(AGGRO, float(u.d["range"]) + float(u.d["radius"]))
 		for o in units:
 			if o.team == u.team or o.hp <= 0.0:
 				continue
 			var dd: float = u.position.distance_to(o.position)
-			if dd <= AGGRO and dd < bd:
+			if dd - o.radius_hit() <= aggro and dd < bd:
 				bd = dd
 				best = o
 		if best != null:
@@ -250,6 +261,7 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 					data[k] = evo[k]
 			data["evolved"] = true
 			stat_evo += 1
+			Sfx.play("evo")
 		else:
 			evo_prog[team][id] = int(evo_prog[team].get(id, 0)) + 1
 	if f.get("hero", false) and data.has("hero"):
@@ -265,6 +277,7 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 	data["level"] = int(levels[team].get(id, 1))  # affiché à côté de la barre de vie
 	if not data.has("art_id"):
 		data["art_id"] = id  # illustration à utiliser (celle de la carte copiée pour le Pantin Écho)
+	Sfx.play("deploy")
 	var n: int = data["count"]
 	for i in n:
 		var u = UnitScript.new()
@@ -276,6 +289,7 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 		u.setup(team, data, self)
 		add_child(u)
 		units.append(u)
+		fx.burst(u.position, Color(0.8, 0.72, 0.6), 4, 26.0, 0.35)
 
 
 func spawn_token(team: int, token: Dictionary, pos: Vector2, lvl: int = 0) -> void:
@@ -350,6 +364,7 @@ func _echo_data(team: int, data: Dictionary) -> Dictionary:
 
 
 func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
+	Sfx.play("bolt" if data["spell_kind"] == "chain_bolt" else "spell")
 	match data["spell_kind"]:
 		"chain_bolt":
 			_chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]))
@@ -358,6 +373,9 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 		"time_zone":
 			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.55, 0.45, 0.95, 0.3))
 			z.slow = float(data["zone_slow"])
+		"heal_zone":
+			var hz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.35, 0.9, 0.5, 0.3))
+			hz.hps = float(data["zone_hps"])
 	if data.has("hero_ability"):
 		var h: Dictionary = data["hero_ability"]
 		var m = add_zone(team, pos, 45.0, float(h["mark_time"]), 0.0, Color(1.0, 0.85, 0.2, 0.12))
@@ -401,6 +419,10 @@ func _trigger_mark(z) -> void:
 			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
 			fx.bolt(z.position + Vector2(0, -150), z.position)
 			fx.ring(z.position, r, Color(1, 0.9, 0.3), 0.5)
+		"heal_burst":
+			heal_area(z.team, z.position, r, float(c["heal"]))
+			fx.ring(z.position, r, Color(0.4, 1.0, 0.6), 0.6)
+			fx.burst(z.position, Color(0.5, 1.0, 0.65), 12, 50.0, 0.7)
 		"stasis":
 			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
 			fx.ring(z.position, r, Color(0.7, 0.6, 1.0), 0.6)
@@ -412,6 +434,7 @@ func _trigger_mark(z) -> void:
 
 
 func activate_hero(u) -> void:
+	Sfx.play("hero")
 	stat_hero += 1
 	var h: Dictionary = u.d["hero_ability"]
 	var r := float(h["radius"])
@@ -539,6 +562,7 @@ func try_deploy(mp: Vector2) -> void:
 	if cards[id].get("type", "troop") != "spell" and mp.x > CX - BAND - 10.0:
 		return
 	if elixir[0] < cards[id]["cost"]:
+		Sfx.play("error")
 		return
 	play_slot(0, selected, mp)
 	selected = -1
@@ -575,6 +599,16 @@ func ai_tick(team: int, dt: float) -> void:
 
 # ---------- Boucle ----------
 
+# Aide de test : capture d'écran (--shot=chemin --shotat=secondes de match), aussi pendant la pause.
+func _process(delta: float) -> void:
+	if state == "paused":
+		elapsed += delta
+	if shot_path != "" and not shot_done and elapsed >= shot_time:
+		shot_done = true
+		get_viewport().get_texture().get_image().save_png(shot_path)
+		get_tree().quit()
+
+
 func _physics_process(delta: float) -> void:
 	if state != "playing":
 		return
@@ -609,10 +643,6 @@ func _physics_process(delta: float) -> void:
 	_cleanup()
 	_check_towers()
 	hud.queue_redraw()
-	if shot_path != "" and not shot_done and elapsed >= shot_time:
-		shot_done = true
-		get_viewport().get_texture().get_image().save_png(shot_path)
-		get_tree().quit()
 
 
 func _separate() -> void:
@@ -646,6 +676,8 @@ func _cleanup() -> void:
 				fx.ring(u.position, u.radius_hit() * 3.5, Color(0.9, 0.95, 1.0), 0.6)
 				fx.text(u.position + Vector2(0, -10), "Renaît !", Color(0.9, 0.95, 1.0))
 				continue
+			Sfx.play("die")
+			_death_effect(u)
 			fx.ring(u.position, u.radius_hit() * 2.2, Color(u.d["color"]).lightened(0.3), 0.4)
 			if u.d.has("death_blast"):
 				var b: Dictionary = u.d["death_blast"]
@@ -663,6 +695,16 @@ func _cleanup() -> void:
 					stat_token += 1
 			units.erase(u)
 			u.queue_free()
+
+
+# Effets de mort : silhouette qui s'efface et petits débris.
+func _death_effect(u) -> void:
+	var col := Color(u.d["color"]).lightened(0.3)
+	if u.has_art():
+		var r: float = u.d["radius"]
+		var tex: Texture2D = Art.unit_textures(String(u.d["art_id"]))[Art.dir_index(u.face)]
+		fx.ghost(u.position, tex, Art.sprite_rect(r), Vector2(0.0, r * 0.6))
+	fx.burst(u.position, col, 6 if u.is_building else 5, 36.0, 0.5)
 
 
 func crowns(team: int) -> int:
@@ -685,8 +727,11 @@ func _check_towers() -> void:
 	for t in towers:
 		if t.hp <= 0.0 and not t.counted:
 			t.counted = true
+			Sfx.play("tower_fall")
 			fx.ring(t.position, 90.0, Color(1.0, 0.7, 0.2), 0.7)
 			fx.ring(t.position, 55.0, Color(1.0, 1.0, 0.8), 0.5)
+			fx.burst(t.position, Color(0.75, 0.65, 0.55), 22, 110.0, 0.9)
+			fx.burst(t.position, Color(1.0, 0.7, 0.2), 14, 80.0, 0.6)
 			if t.kind == "king":
 				_end_game(1 - t.team, "Tour du roi détruite")
 				return
@@ -729,6 +774,8 @@ func _end_by_time() -> void:
 
 func _end_game(winner: int, reason: String) -> void:
 	state = "over"
+	if pause_menu != null:
+		pause_menu.button.visible = false
 	result_sub = "%s  (%d - %d)" % [reason, crowns(0), crowns(1)]
 	reward_text = ""
 	if ranked and not autotest:
@@ -751,6 +798,8 @@ func _end_game(winner: int, reason: String) -> void:
 		result_text = "DÉFAITE"
 	else:
 		result_text = "ÉGALITÉ"
+	Sfx.stop_music()
+	Sfx.play(["win", "lose", "draw"][winner] if winner >= 0 and winner <= 1 else "draw")
 	if autotest:
 		print("AUTOTEST fin: %s | %s | durée simulée %.0fs | capacités héros %d | évolutions %d | résurrections %d | ferrailleurs %d" % [result_text, result_sub, elapsed, stat_hero, stat_evo, stat_revive, stat_token])
 		get_tree().quit()
@@ -759,7 +808,43 @@ func _end_game(winner: int, reason: String) -> void:
 
 # ---------- Entrées ----------
 
+# ---------- Pause ----------
+
+func pause_game() -> void:
+	if state != "playing":
+		return
+	state = "paused"
+	selected = -1
+	dragging = false
+	if pause_menu != null:
+		pause_menu.open()
+	hud.queue_redraw()
+
+
+func resume_game() -> void:
+	if state != "paused":
+		return
+	state = "playing"
+	if pause_menu != null:
+		pause_menu.close()
+	Sfx.save_settings()
+	hud.queue_redraw()
+
+
+# Abandon : défaite immédiate (compte comme une défaite en compétitif).
+func forfeit() -> void:
+	if state != "playing" and state != "paused":
+		return
+	if pause_menu != null:
+		pause_menu.close()
+	_end_game(1, "Abandon")
+
+
 func _input(event: InputEvent) -> void:
+	if state == "paused":
+		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+			resume_game()
+		return
 	if event is InputEventMouseButton:
 		var mp := get_global_mouse_position()
 		if state == "over":
@@ -790,8 +875,11 @@ func _input(event: InputEvent) -> void:
 				if ARENA.has_point(mp):
 					try_deploy(mp)
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		selected = -1
-		dragging = false
+		if selected >= 0:
+			selected = -1
+			dragging = false
+		else:
+			pause_game()
 
 
 # ---------- Décor ----------

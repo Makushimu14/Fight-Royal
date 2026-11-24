@@ -123,3 +123,7 @@ Lors de la réinitialisation de saison :
 - Classement : quand un profil fictif « finit » sa saison (règle de simulation à définir).
 - Formules de stats et de coûts, probabilités des coffres : à valider par simulation.
 - Le reset à 500 parties : que fait-il d'autre que remettre l'Elo à 0 ?
+
+## Pause
+
+Bouton « Pause » en haut à gauche pendant un match, ou touche Échap (qui annule d'abord la carte sélectionnée, puis ouvre la pause). Le match est figé (chrono, élixir, troupes, IA) et les clics sont ignorés derrière le panneau. Le panneau propose : Reprendre (ou Échap), réglage des volumes Musique et Effets, Abandonner. L'abandon demande une confirmation, puis donne une défaite : en compétitif elle compte comme une partie perdue (Elo en baisse) ; en entraînement, rien ne change.

@@ -1,0 +1,30 @@
+{
+	"icon": "",
+	"name": "Source de Vie",
+	"rarity": "rare",
+	"type": "spell",
+	"cost": 3,
+	"color": [
+		0.4,
+		0.9,
+		0.55
+	],
+	"area": 120,
+	"spell_kind": "heal_zone",
+	"zone_radius": 120,
+	"zone_time": 5.0,
+	"zone_hps": 70,
+	"evolution": {
+		"cycles": 1,
+		"zone_radius": 160,
+		"zone_time": 7.0
+	},
+	"hero": {
+		"ability": "heal_burst",
+		"cost": 2,
+		"cooldown": 0,
+		"radius": 120,
+		"heal": 500,
+		"mark_time": 6
+	}
+}

@@ -1,4 +1,4 @@
-# Catalogue des cartes (20 cartes)
+# Catalogue des cartes (30 cartes)
 
 Chaque carte existe en trois formes : normale, évolution (après un cycle de la carte) et héros (capacité activée en cliquant sur le personnage, avec coût d'élixir et temps de recharge). Les formes se cumulent. Les fiches sont dans `jeu/data/cards/*.json`.
 
@@ -31,3 +31,21 @@ Chaque carte existe en trois formes : normale, évolution (après un cycle de la
 | Brute | troupe, rare, 4 | Rage sous 50 % de PV : attaque 50 % plus vite | Plus rapide aussi à pied | Cri de guerre : alliés attaquent 40 % plus vite pendant 4 s |
 | Pluie de braises | sort, commune, 4 | Zone de feu : 60 dégâts par seconde pendant 4 s | Zone et durée plus grandes | Zone cliquable : explosion de feu (220) |
 | Nid de ronces | bâtiment, rare, 3 | Fait apparaître un Ronceron toutes les 4 s pendant 25 s | Toutes les 2,5 s | Floraison : 4 Roncerons d'un coup |
+
+## Lot 3
+
+| Carte | Type, rareté, coût | Pouvoir | Évolution | Héros |
+|---|---|---|---|---|
+| Forgeron Vagabond | troupe, commune, 3 | Bouclier de 150 PV, coups de masse de zone | Bouclier de 350, reformé après 5 s | Coup de masse : repousse les ennemis proches |
+| Faucheuse des Marais | troupe, rare, 4 | Chaque coup ralentit la cible ; laisse une zone de marais à sa mort | Zone plus grande et plus longue | Marais mouvant : immobilise les ennemis proches |
+| Chevaucheur de Foudre | troupe, rare, 4 | Très rapide, ne vise que les tours | Vitesse encore accrue | Charge électrique : vitesse x1,6 pendant 3 s |
+| Lutins Voltigeurs | troupe, commune, 3 | Essaim de 4, rapides et fragiles | 6 lutins | Piqué général : frappe de zone (120) |
+| Mage des Cendres | troupe, épique, 5 | Tir de zone à distance, flaque de feu sous la cible | Flaque plus large et plus brûlante | Brasier infernal : zone de feu (110/s pendant 4 s) |
+| Assassin de l'Ombre | troupe, épique, 3 | Très gros coups, marque la cible (+30 % de dégâts subis) | +50 % | Coup fatal : 700 dégâts sur l'ennemi le plus résistant |
+| Chevalier Maudit | troupe, légendaire, 6 | Rage sous 50 % de PV, explose à sa mort (200 de zone) | Ressuscite une fois à 40 % | Spectre du chevalier : clone temporaire |
+| Totem Gardien | bâtiment, rare, 4 | Aura : alliés proches à -20 % de dégâts subis, dure 30 s | -30 %, aura plus large | Bénédiction : alliés protégés et plus rapides |
+| Source de Vie | sort, rare, 3 | Zone de soin : 70 PV/s aux alliés pendant 5 s | Zone et durée plus grandes | Zone cliquable : soin instantané de 500 |
+| Gel Soudain | sort, commune, 2 | Petite zone qui ralentit de 80 % pendant 3 s | Zone et durée plus grandes | Zone cliquable : fige les troupes |
+
+Nouveautés techniques du lot : zones de soin (`spell_kind: heal_zone`, capacité `heal_burst`) et aura de protection portée par un bâtiment.
+

@@ -25,6 +25,19 @@ func ring(pos: Vector2, r: float, col: Color, dur: float = 0.35) -> void:
 	items.append({"k": "ring", "a": pos, "r": r, "t": 0.0, "dur": dur, "col": col})
 
 
+# Gerbe de petites particules qui retombent (étincelles, poussière, débris).
+func burst(pos: Vector2, col: Color, n: int, speed: float, dur: float = 0.45) -> void:
+	for i in n:
+		var a := randf() * TAU
+		var v := Vector2(cos(a), sin(a) * 0.7) * speed * randf_range(0.5, 1.0)
+		items.append({"k": "dot", "a": pos, "v": v, "t": 0.0, "dur": dur * randf_range(0.7, 1.0), "col": col, "sz": randf_range(1.8, 3.4)})
+
+
+# Silhouette qui s'efface quand une troupe meurt : elle s'écrase et monte un peu.
+func ghost(pos: Vector2, tex: Texture2D, rect: Rect2, feet: Vector2) -> void:
+	items.append({"k": "ghost", "a": pos, "tex": tex, "rect": rect, "feet": feet, "t": 0.0, "dur": 0.4, "col": Color(1, 1, 1)})
+
+
 func _process(delta: float) -> void:
 	for it in items:
 		it["t"] += delta
@@ -53,6 +66,15 @@ func _draw() -> void:
 			"bolt":
 				draw_polyline(it["pts"], Color(col, 0.35 * (1.0 - k)), 9.0)
 				draw_polyline(it["pts"], Color(1.0, 1.0, 0.9, 1.0 - k), 3.0)
+			"dot":
+				var p: Vector2 = it["a"] + it["v"] * it["t"] + Vector2(0, 40.0 * it["t"] * it["t"])
+				draw_circle(p, it["sz"] * (1.0 - 0.5 * k), Color(col, 1.0 - k))
+			"ghost":
+				var rect: Rect2 = it["rect"]
+				var feet: Vector2 = it["feet"]
+				draw_set_transform(it["a"] + feet + Vector2(0, -14.0 * k), 0.0, Vector2(1.0 + 0.25 * k, 1.0 - 0.7 * k))
+				draw_texture_rect(it["tex"], Rect2(rect.position - feet, rect.size), false, Color(1, 1, 1, 0.7 * (1.0 - k)))
+				draw_set_transform(Vector2.ZERO)
 			"ring":
 				var rr: float = it["r"] * (0.35 + 0.65 * k)
 				draw_arc(it["a"], rr, 0, TAU, 28, Color(col, 1.0 - k), 3.0)

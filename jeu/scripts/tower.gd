@@ -71,6 +71,7 @@ func tick(delta: float) -> void:
 		var u = main.nearest_enemy_unit(team, position, rng)
 		if u != null:
 			u.take_damage(dmg)
+			Sfx.play("tower_shoot")
 			cd = atk
 			aim = (u.position - position).normalized()
 			main.fx.projectile(position + aim * 16.0, u.position, Color(1.0, 0.9, 0.5))
@@ -90,7 +91,11 @@ func _draw_sprite(h: float, col: Color) -> bool:
 	draw_set_transform(Vector2(0, h * 0.5), 0.0, Vector2(1.0, 0.45))
 	draw_circle(Vector2(3, 3), h * 1.25, Color(0, 0, 0, 0.25))
 	draw_set_transform(Vector2.ZERO)
+	# secousse quand la tour est touchée
+	var shake := Vector2(sin(hit_t * 260.0) * 2.5, 0.0) if hit_t > 0.0 else Vector2.ZERO
+	draw_set_transform(shake)
 	draw_texture_rect(tex, Art.tower_rect(h), false)
+	draw_set_transform(Vector2.ZERO)
 	if hit_t > 0.0:
 		draw_circle(Vector2(0, -h * 0.5), h * 0.9, Color(1, 1, 1, 0.35 * clampf(hit_t / 0.1, 0.0, 1.0)))
 	if kind == "king" and not active:

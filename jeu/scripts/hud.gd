@@ -33,7 +33,7 @@ func _draw() -> void:
 			_text(Vector2(790, 48), "Saison %d : n° %d" % [int(main.opponent["last_season"]), lr], 15, Color(1, 0.85, 0.3), 390, HORIZONTAL_ALIGNMENT_RIGHT)
 	_text(Vector2(830, 600), "Clic sur une carte puis sur ta moitié", 14, Color(1, 1, 1, 0.6))
 	_text(Vector2(830, 620), "de l'arène, ou glisser-déposer.", 14, Color(1, 1, 1, 0.6))
-	_text(Vector2(830, 640), "Clic droit ou Échap : annuler.", 14, Color(1, 1, 1, 0.6))
+	_text(Vector2(830, 640), "Clic droit : annuler. Échap : pause.", 14, Color(1, 1, 1, 0.6))
 
 	# Zone de déploiement
 	if main.selected >= 0 and main.state == "playing":

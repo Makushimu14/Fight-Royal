@@ -1,0 +1,52 @@
+{
+	"icon": "",
+	"name": "Totem Gardien",
+	"rarity": "rare",
+	"type": "building",
+	"cost": 4,
+	"hp": 800,
+	"dmg": 0,
+	"range": 0,
+	"speed": 0,
+	"atk_speed": 1.0,
+	"count": 1,
+	"radius": 20,
+	"targets": "all",
+	"color": [
+		0.6,
+		0.45,
+		0.25
+	],
+	"lifetime": 30,
+	"guard_aura": {
+		"radius": 140,
+		"mult": 0.8
+	},
+	"evolution": {
+		"cycles": 1,
+		"guard_aura": {
+			"radius": 180,
+			"mult": 0.7
+		}
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Bénédiction",
+		"cost": 2,
+		"cooldown": 18,
+		"radius": 160,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"guard",
+				4.0,
+				0.2
+			],
+			[
+				"haste",
+				4.0,
+				1.3
+			]
+		]
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"icon": "",
+	"name": "Gel Soudain",
+	"rarity": "commune",
+	"type": "spell",
+	"cost": 2,
+	"color": [
+		0.6,
+		0.85,
+		1.0
+	],
+	"area": 100,
+	"spell_kind": "time_zone",
+	"zone_radius": 100,
+	"zone_time": 3.0,
+	"zone_slow": 0.2,
+	"evolution": {
+		"cycles": 1,
+		"zone_radius": 130,
+		"zone_time": 4.5
+	},
+	"hero": {
+		"ability": "stasis",
+		"cost": 2,
+		"cooldown": 0,
+		"radius": 100,
+		"time": 1.5,
+		"mark_time": 6
+	}
+}

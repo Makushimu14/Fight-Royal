@@ -6,6 +6,7 @@ extends Node2D
 
 const Lib := preload("res://scripts/draw_lib.gd")
 const Art := preload("res://scripts/art.gd")
+const Anim := preload("res://scripts/anim.gd")
 
 var team := 0
 var face := Vector2.RIGHT
@@ -44,6 +45,11 @@ var rage_mult := 1.0
 var frenzy_hits := 0
 var attack_count := 0
 var spawn_t := 1.0
+# Animation
+var age := 0.0
+var move_amt := 0.0
+var atk_anim := 0.0
+var _last_pos := Vector2.ZERO
 # Verrouillage de cible : une troupe qui attaque ne change plus de cible tant qu'elle est vivante,
 # sauf étourdissement ou éclair (voir reset_aggro).
 var locked := false
@@ -63,6 +69,7 @@ func setup(t: int, data: Dictionary, m) -> void:
 	shield_max = float(data.get("shield", 0.0))
 	shield = shield_max
 	face = Vector2.RIGHT if team == 0 else Vector2.LEFT
+	_last_pos = position
 	if d.has("hero_ability"):
 		hero_cd = 3.0
 
@@ -155,6 +162,7 @@ func move_speed_factor() -> float:
 
 func _attack() -> void:
 	idle_t = 0.0
+	atk_anim = 1.0
 	locked = true
 	attack_count += 1
 	var tp: Vector2 = target.position
@@ -183,15 +191,23 @@ func _attack() -> void:
 	cd = d["atk_speed"]
 	var fcol := Color(0.7, 0.85, 1.0) if team == 0 else Color(1.0, 0.65, 0.55)
 	if float(d["range"]) > 30.0:
+		Sfx.play("shoot")
 		main.fx.projectile(position + face * float(d["radius"]), tp, Color(d["color"]).lightened(0.4))
 		if hits == 2:
 			main.fx.projectile(position + face * float(d["radius"]) + Vector2(0, 6), tp, Color(d["color"]).lightened(0.4))
 	else:
+		Sfx.play("hit")
 		main.fx.ring(tp, 18.0, Color(1, 1, 1), 0.18)
+		main.fx.burst(tp, Color(1.0, 0.95, 0.7), 4, 22.0, 0.25)
 	main.fx.text(tp, str(int(dmg * hits)), fcol)
 
 
 func tick(delta: float) -> void:
+	age += delta
+	atk_anim = maxf(0.0, atk_anim - delta / Anim.ATTACK_TIME)
+	var moved := position.distance_to(_last_pos) > 0.05
+	_last_pos = position
+	move_amt = move_toward(move_amt, 1.0 if moved else 0.0, delta * 8.0)
 	hit_t = maxf(0.0, hit_t - delta)
 	hero_cd = maxf(0.0, hero_cd - delta)
 	slow_t = maxf(0.0, slow_t - delta)
@@ -231,6 +247,9 @@ func tick(delta: float) -> void:
 			hp = 0.0
 			return
 	if is_building:
+		if d.has("guard_aura"):
+			var bg: Dictionary = d["guard_aura"]
+			main.ally_status_area(team, position, float(bg["radius"]), "guard", 0.3, float(bg["mult"]))
 		if d.has("aura_slow"):
 			var a: Dictionary = d["aura_slow"]
 			main.status_area(team, position, float(a["radius"]), "slow", 0.3, float(a["mult"]))
@@ -314,8 +333,15 @@ func _draw_sprite(r: float, ring: Color) -> void:
 	var t := _anim_time()
 	if evo or hero:
 		Lib.draw_form_ground(self, r, evo, hero, t)
-		Lib.draw_halo_texture(self, tex, Art.sprite_rect(r), evo, hero, t)
-	draw_texture_rect(tex, Art.sprite_rect(r), false, Lib.tint_for(evo, hero))
+	# pose animée : déformation autour des pieds
+	var pose := Anim.pose(move_amt, t, atk_anim, age, face)
+	draw_set_transform(feet + pose["offset"], 0.0, pose["scale"])
+	var rect := Art.sprite_rect(r)
+	rect.position -= feet
+	if evo or hero:
+		Lib.draw_halo_texture(self, tex, rect, evo, hero, t)
+	draw_texture_rect(tex, rect, false, Lib.tint_for(evo, hero))
+	draw_set_transform(Vector2.ZERO)
 	if evo or hero:
 		Lib.draw_sparkles(self, Vector2(0, -r * 0.5), r, evo, hero, t, get_instance_id() % 100)
 	if hit_t > 0.0:
@@ -336,8 +362,15 @@ func _draw() -> void:
 			var bt := _anim_time()
 			if bfs[0] or bfs[1]:
 				Lib.draw_form_ground(self, r, bfs[0], bfs[1], bt)
-				Lib.draw_halo_texture(self, tex, Art.building_rect(r), bfs[0], bfs[1], bt)
-			draw_texture_rect(tex, Art.building_rect(r), false, Lib.tint_for(bfs[0], bfs[1]))
+			var bfeet := Vector2(0.0, r * 0.5)
+			var bpose := Anim.pose(0.0, bt, 0.0, age, Vector2.ZERO)
+			draw_set_transform(bfeet, 0.0, bpose["scale"])
+			var brect := Art.building_rect(r)
+			brect.position -= bfeet
+			if bfs[0] or bfs[1]:
+				Lib.draw_halo_texture(self, tex, brect, bfs[0], bfs[1], bt)
+			draw_texture_rect(tex, brect, false, Lib.tint_for(bfs[0], bfs[1]))
+			draw_set_transform(Vector2.ZERO)
 			if bfs[0] or bfs[1]:
 				Lib.draw_sparkles(self, Vector2(0, -r), r, bfs[0], bfs[1], bt, get_instance_id() % 100)
 		else:

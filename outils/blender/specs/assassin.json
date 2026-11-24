@@ -1,0 +1,36 @@
+{
+	"id": "assassin",
+	"build": "slim",
+	"skin": [
+		0.95,
+		0.8,
+		0.68
+	],
+	"body": [
+		0.25,
+		0.2,
+		0.4
+	],
+	"accent": [
+		0.9,
+		0.25,
+		0.35
+	],
+	"pants": [
+		0.15,
+		0.12,
+		0.25
+	],
+	"head": "hood",
+	"extras": [
+		"scarf",
+		"cape"
+	],
+	"weapon": "dagger",
+	"weapon_color": [
+		0.85,
+		0.85,
+		0.95
+	],
+	"size": 0.95
+}

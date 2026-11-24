@@ -163,6 +163,9 @@ static func draw_spell_icon(ci: CanvasItem, kind: String, r: float, col: Color) 
 			ci.draw_colored_polygon(flame, Color(1.0, 0.55, 0.1))
 			var core := PackedVector2Array([Vector2(0.0, -0.3) * r, Vector2(0.25, 0.25) * r, Vector2(0.1, 0.6) * r, Vector2(-0.1, 0.6) * r, Vector2(-0.25, 0.25) * r])
 			ci.draw_colored_polygon(core, Color(1.0, 0.9, 0.4))
+		"heal_zone":
+			ci.draw_rect(Rect2(-r * 0.15, -r * 0.6, r * 0.3, r * 1.2), Color(1, 1, 1, 0.95))
+			ci.draw_rect(Rect2(-r * 0.6, -r * 0.15, r * 1.2, r * 0.3), Color(1, 1, 1, 0.95))
 		"time_zone":
 			ci.draw_arc(Vector2.ZERO, r * 0.6, 0, TAU, 20, Color(1, 1, 1, 0.9), 2.5)
 			ci.draw_line(Vector2.ZERO, Vector2(0, -r * 0.45), Color(1, 1, 1), 2.5)

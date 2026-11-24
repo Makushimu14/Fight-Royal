@@ -9,16 +9,18 @@ const DIFFS := ["Facile", "Normal", "Difficile"]
 const HERO_NAMES := {
 	"roots": "Racines", "blizzard": "Blizzard", "acid": "Fiole d'acide", "quake": "Séisme",
 	"terror": "Terreur", "inferno": "Embrasement", "impulse": "Impulsion", "clone": "Réplique",
-	"burst": "Frappe de zone", "stasis": "Stase",
+	"burst": "Frappe de zone", "stasis": "Stase", "heal_burst": "Soin de zone",
 }
 
 var selected_id := ""
+var _screen := ""
 var content: Control
 var overlay: ColorRect
 var message := ""
 
 
 func _ready() -> void:
+	Sfx.play_music("menu")
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	theme = UiTheme.make_theme()
 	var bg := ColorRect.new()
@@ -82,8 +84,14 @@ func _ready() -> void:
 		get_tree().quit()
 
 
-func _clear(dim: float = 0.5) -> void:
+# `screen` : nom de l'écran affiché. Le fondu d'entrée n'a lieu que quand on change d'écran, pas quand l'écran se met à jour
+# lui-même (sélection d'une carte, changement d'onglet de deck...) : sinon l'écran clignote à chaque clic.
+func _clear(dim: float = 0.5, screen: String = "") -> void:
 	overlay.color.a = dim
+	if screen == "" or screen != _screen:
+		content.modulate.a = 0.0
+		create_tween().tween_property(content, "modulate:a", 1.0, 0.18)
+	_screen = screen
 	for c in content.get_children():
 		content.remove_child(c)
 		c.queue_free()
@@ -114,6 +122,7 @@ func _button(text: String, cb: Callable, width: float = 360.0, primary: bool = f
 	b.add_theme_font_size_override("font_size", 22 if primary else 20)
 	if primary:
 		b.theme_type_variation = "PrimaryButton"
+	b.pressed.connect(func(): Sfx.play("click"))
 	b.pressed.connect(cb)
 	return b
 
@@ -192,6 +201,7 @@ func show_main() -> void:
 	vb.add_child(_button("Collection et deck", show_collection))
 	vb.add_child(_button("Coffres (%d)" % Profile.chests.size(), show_chests))
 	vb.add_child(_button("Classement et saisons", show_leaderboard))
+	vb.add_child(_button("Réglages", show_settings))
 	vb.add_child(_button("Quitter", func(): get_tree().quit()))
 	var dev := _button("Outils de test : +5 coffres, +2000 pièces", func():
 		Profile.grant_dev_pack()
@@ -240,6 +250,23 @@ func _start_ranked() -> void:
 
 
 # ---------- Classement et saisons ----------
+
+# ---------- Réglages (volumes) ----------
+
+func show_settings() -> void:
+	_clear()
+	var vb := _center_panel(16)
+	vb.add_child(_label("Réglages", 40, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_volume_row("Musique", Sfx.music_volume, func(v: float): Sfx.set_music_volume(v), false))
+	vb.add_child(_volume_row("Effets sonores", Sfx.sfx_volume, func(v: float): Sfx.set_sfx_volume(v), true))
+	vb.add_child(_button("Retour", func():
+		Sfx.save_settings()
+		show_main()))
+
+
+func _volume_row(title: String, value: float, on_change: Callable, test_sound: bool) -> HBoxContainer:
+	return UiTheme.volume_row(title, value, on_change, test_sound)
+
 
 func show_leaderboard() -> void:
 	_clear()
@@ -345,6 +372,7 @@ func show_chests() -> void:
 
 func show_chest_result(res: Dictionary) -> void:
 	_clear()
+	Sfx.play("chest")
 	var vb := _center_panel(14)
 	var stars := int(res["stars"])
 	vb.add_child(_label("Coffre %d étoile%s !" % [stars, "s" if stars > 1 else ""], 44, STAR_COLORS[stars - 1], HORIZONTAL_ALIGNMENT_CENTER))
@@ -372,7 +400,7 @@ func show_chest_result(res: Dictionary) -> void:
 # ---------- Collection et deck ----------
 
 func show_collection() -> void:
-	_clear()
+	_clear(0.5, "collection")
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	for side in ["left", "right", "top", "bottom"]:
@@ -450,7 +478,7 @@ func show_collection() -> void:
 		else:
 			var empty := ColorRect.new()
 			empty.color = Color(0.15, 0.17, 0.27, 0.6)
-			empty.custom_minimum_size = Vector2(84, 104)
+			empty.custom_minimum_size = Vector2(84, 114)
 			deck_row.add_child(empty)
 	root.add_child(deck_row)
 
@@ -495,6 +523,9 @@ func _tile(id: String, compact: bool) -> Control:
 	t.in_deck = Profile.in_deck(id)
 	t.evo_on = Profile.form_on(id, "evo")
 	t.hero_on = Profile.form_on(id, "hero")
+	if Profile.owned.has(id):
+		t.copies = int(Profile.owned[id]["copies"])
+		t.need = Profile.upgrade_copies_needed(Profile.level_of(id))
 	t.pressed.connect(func():
 		selected_id = id
 		show_collection())
@@ -538,6 +569,7 @@ func _fill_detail(dv: VBoxContainer) -> void:
 	dv.add_child(_label("Exemplaires : %s / %s" % [Profile.fmt(int(Profile.owned[id]["copies"])), Profile.fmt(need)], 18))
 	var up := _button("Améliorer (%s pièces)" % Profile.fmt(cost), func():
 		Profile.upgrade(id)
+		Sfx.play("upgrade")
 		show_collection(), 340.0)
 	up.disabled = not Profile.can_upgrade(id)
 	dv.add_child(up)

@@ -1,0 +1,39 @@
+{
+	"icon": "dagger",
+	"name": "Assassin de l'Ombre",
+	"rarity": "épique",
+	"type": "troop",
+	"cost": 3,
+	"hp": 380,
+	"dmg": 260,
+	"range": 8,
+	"speed": 75,
+	"atk_speed": 1.1,
+	"count": 1,
+	"radius": 12,
+	"targets": "all",
+	"color": [
+		0.3,
+		0.25,
+		0.45
+	],
+	"mark": {
+		"time": 4.0,
+		"bonus": 0.3
+	},
+	"evolution": {
+		"cycles": 1,
+		"mark": {
+			"time": 4.0,
+			"bonus": 0.5
+		}
+	},
+	"hero": {
+		"ability": "snipe",
+		"name": "Coup fatal",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 200,
+		"dmg": 700
+	}
+}

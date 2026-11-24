@@ -9,6 +9,7 @@ var dps := 0.0
 var col := Color(1, 1, 1, 0.3)
 var main
 var slow := 1.0
+var hps := 0.0  # soins par seconde aux alliés de la zone (Source de Vie)
 var click := {}  # capacité de héros à déclencher en cliquant sur la zone (sorts héros)
 
 
@@ -29,6 +30,8 @@ func tick(delta: float) -> void:
 		main.damage_area(team, position, radius, dps * delta)
 	if slow < 1.0:
 		main.status_area(team, position, radius, "slow", 0.3, slow)
+	if hps > 0.0:
+		main.heal_area(team, position, radius, hps * delta)
 	queue_redraw()
 
 

@@ -14,6 +14,8 @@ var in_deck := false
 var evo_on := false
 var hero_on := false
 var compact := false
+var copies := -1  # exemplaires possédés ; -1 = pas de barre de progression
+var need := 1  # exemplaires nécessaires pour la prochaine amélioration
 
 
 func setup(card_id: String, card_data: Dictionary, lvl: int, small: bool = false) -> void:
@@ -21,7 +23,7 @@ func setup(card_id: String, card_data: Dictionary, lvl: int, small: bool = false
 	data = card_data
 	level = lvl
 	compact = small
-	custom_minimum_size = Vector2(84, 104) if small else Vector2(110, 134)
+	custom_minimum_size = Vector2(84, 114) if small else Vector2(110, 144)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 
@@ -58,9 +60,10 @@ func _draw() -> void:
 	var nsize := 12 if String(data["name"]).length() > 10 else 14
 	if compact:
 		nsize = 11
-	draw_string_outline(font, Vector2(0, size.y - 20), data["name"], HORIZONTAL_ALIGNMENT_CENTER, size.x, nsize, 3, Color(0, 0, 0, 0.8))
-	draw_string(font, Vector2(0, size.y - 20), data["name"], HORIZONTAL_ALIGNMENT_CENTER, size.x, nsize, Color(1, 1, 1))
-	draw_string(font, Vector2(0, size.y - 6), "Niv " + Profile.fmt(level), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(1, 0.9, 0.5))
+	draw_string_outline(font, Vector2(0, size.y - 33), data["name"], HORIZONTAL_ALIGNMENT_CENTER, size.x, nsize, 3, Color(0, 0, 0, 0.8))
+	draw_string(font, Vector2(0, size.y - 33), data["name"], HORIZONTAL_ALIGNMENT_CENTER, size.x, nsize, Color(1, 1, 1))
+	draw_string(font, Vector2(0, size.y - 20), "Niv " + Profile.fmt(level), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(1, 0.9, 0.5))
+	_draw_copies_bar()
 	draw_circle(Vector2(14, 14), 13, Color(0.8, 0.25, 0.9))
 	draw_string(font, Vector2(1, 20), str(data["cost"]), HORIZONTAL_ALIGNMENT_CENTER, 26, 17, Color(1, 1, 1))
 	var gem_r := 8.0 if compact else 10.0
@@ -71,7 +74,7 @@ func _draw() -> void:
 	if hero_on:
 		Lib.draw_star(self, Vector2(size.x - 14, icon_y), gem_r)
 	if in_deck and not compact:
-		draw_string(font, Vector2(4, size.y - 36), "DECK", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.6, 0.9, 1.0))
+		draw_string(font, Vector2(4, size.y - 46), "DECK", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.6, 0.9, 1.0))
 	var rc := UiTheme.rarity_color(String(data.get("rarity", "commune")))
 	if evo_on or hero_on:
 		var glow: Color = UiTheme.FORM_HERO if hero_on and not evo_on else UiTheme.FORM_EVO
@@ -80,3 +83,20 @@ func _draw() -> void:
 	# pastille de rareté en bas à droite
 	draw_circle(Vector2(size.x - 11, size.y - 11), 5.0, rc)
 	draw_arc(Vector2(size.x - 11, size.y - 11), 5.0, 0, TAU, 12, Color(0, 0, 0, 0.6), 1.5)
+
+
+# Barre de progression des exemplaires vers la prochaine amélioration (verte quand l'amélioration est possible).
+func _draw_copies_bar() -> void:
+	if copies < 0:
+		return
+	var ready := copies >= need
+	var bar := Rect2(6.0, size.y - 16.0, size.x - 12.0, 10.0)
+	draw_rect(bar, Color(0.05, 0.06, 0.12, 0.9))
+	var frac := clampf(float(copies) / float(maxi(need, 1)), 0.0, 1.0)
+	var fill := Color(0.3, 0.85, 0.4) if ready else Color(0.35, 0.6, 1.0)
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * frac, bar.size.y)), fill)
+	draw_rect(bar, Color(0, 0, 0, 0.8), false, 1.0)
+	var txt := "%s/%s" % [Profile.fmt(copies), Profile.fmt(need)]
+	var font := ThemeDB.fallback_font
+	draw_string_outline(font, Vector2(bar.position.x, bar.position.y + 8.5), txt, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 9, 3, Color(0, 0, 0, 0.9))
+	draw_string(font, Vector2(bar.position.x, bar.position.y + 8.5), txt, HORIZONTAL_ALIGNMENT_CENTER, bar.size.x, 9, Color(1, 1, 1))

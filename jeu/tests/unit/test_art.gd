@@ -12,9 +12,9 @@ const OFFHANDS := ["shield", "none"]
 const EXTRAS := ["plume", "shoulder_pads", "cape", "quiver", "flask", "moss", "scarf", "ribs", "strings"]
 const COLOR_KEYS := ["skin", "body", "accent", "pants", "boots", "hair", "metal", "weapon_color", "shield_color", "glow", "orb", "flame", "moss"]
 # Troupes illustrées (8 directions), bâtiments (une image sur le plateau) et sorts (illustration de carte seulement).
-const ILLUSTRATED := ["alchimiste", "arbaletrier", "archere_givre", "archers", "braisillon", "brute", "colosse_rouille", "garde", "gardien_mousse", "gobelins", "pantin_echo", "roi_fantome", "soldat", "squelettes", "titan"]
-const BUILDINGS := ["nid_ronces", "phare_sombre"]
-const SPELLS := ["eclair_chaine", "pluie_braises", "vague_temporelle"]
+const ILLUSTRATED := ["alchimiste", "arbaletrier", "archere_givre", "archers", "assassin", "braisillon", "brute", "chevalier_maudit", "chevaucheur", "colosse_rouille", "faucheuse", "forgeron", "garde", "gardien_mousse", "gobelins", "lutins", "mage_cendres", "pantin_echo", "roi_fantome", "soldat", "squelettes", "titan"]
+const BUILDINGS := ["nid_ronces", "phare_sombre", "totem"]
+const SPELLS := ["eclair_chaine", "pluie_braises", "vague_temporelle", "source_vie", "gel_soudain"]
 
 var a: Node
 
@@ -360,8 +360,8 @@ func test_towers_fall_back_without_art() -> void:
 
 # ---------- Bâtiments et sorts ----------
 
-func test_all_twenty_cards_have_an_illustration() -> void:
-	eq(Profile.cards.size(), 20)
+func test_all_thirty_cards_have_an_illustration() -> void:
+	eq(Profile.cards.size(), 30)
 	for id in Profile.cards:
 		check(Art.card_texture(id) != null, "illustration de carte : " + id)
 
