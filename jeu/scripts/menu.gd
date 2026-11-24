@@ -400,6 +400,7 @@ func show_chest_result(res: Dictionary) -> void:
 # ---------- Collection et deck ----------
 
 func show_collection() -> void:
+	var keep_scroll := _grid_scroll()
 	_clear(0.5, "collection")
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -487,8 +488,11 @@ func show_collection() -> void:
 	body.add_theme_constant_override("separation", 16)
 	root.add_child(body)
 	var scroll := ScrollContainer.new()
+	scroll.name = "GridScroll"
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(scroll)
+	if keep_scroll > 0:
+		_restore_scroll(scroll, keep_scroll)
 	var grid := GridContainer.new()
 	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 8)
@@ -514,6 +518,26 @@ func show_collection() -> void:
 	dv.add_theme_constant_override("separation", 8)
 	panel.add_child(dv)
 	_fill_detail(dv)
+
+
+# Position de défilement de la grille de cartes actuellement affichée (0 si l'écran n'est pas la collection).
+func _grid_scroll() -> int:
+	if _screen != "collection":
+		return 0
+	var stack: Array = [content]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is ScrollContainer and n.name == "GridScroll":
+			return (n as ScrollContainer).scroll_vertical
+		stack.append_array(n.get_children())
+	return 0
+
+
+# La taille du contenu n'est connue qu'après la mise en page : on rétablit le défilement à l'image suivante.
+func _restore_scroll(scroll: ScrollContainer, value: int) -> void:
+	await get_tree().process_frame
+	if is_instance_valid(scroll):
+		scroll.scroll_vertical = value
 
 
 func _tile(id: String, compact: bool) -> Control:

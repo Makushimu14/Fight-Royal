@@ -26,5 +26,6 @@
 		"radius": 100,
 		"time": 1.5,
 		"mark_time": 6
-	}
+	},
+	"zone_dps": 40
 }

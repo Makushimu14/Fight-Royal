@@ -79,7 +79,8 @@ func radius_hit() -> float:
 	return d["radius"]
 
 
-func take_damage(a: float) -> void:
+# `src` : l'unité qui frappe (pour qu'une troupe occupée à attaquer une tour réponde à une troupe qui l'attaque).
+func take_damage(a: float, src = null) -> void:
 	var dmg := a
 	if vuln_t > 0.0:
 		dmg *= 1.0 + vuln_mult
@@ -93,6 +94,18 @@ func take_damage(a: float) -> void:
 	hp -= dmg
 	idle_t = 0.0
 	hit_t = 0.1
+	_answer_attacker(src)
+
+
+# Une troupe verrouillée sur une tour ne change pas de cible quand un ennemi passe à côté, mais se défend contre une troupe qui la frappe.
+# (Les cartes qui ne visent que les tours, comme le Titan, ignorent toujours les troupes.)
+func _answer_attacker(src) -> void:
+	if src == null or not is_instance_valid(src) or src.team == team or src.hp <= 0.0:
+		return
+	if d["targets"] != "all" or not locked or target == null or not is_instance_valid(target):
+		return
+	if "kind" in target:  # la cible actuelle est une tour
+		target = src
 
 
 # Annule le verrouillage : la troupe choisira à nouveau sa cible (étourdissement, éclair).
@@ -176,7 +189,7 @@ func _attack() -> void:
 		if d.has("splash"):
 			main.damage_area(team, tp, float(d["splash"]), dmg)
 		else:
-			target.take_damage(dmg)
+			target.take_damage(dmg, self)
 	if d.has("lifesteal"):
 		hp = minf(max_hp, hp + dmg * hits * float(d["lifesteal"]))
 	if d.has("slow_on_hit"):

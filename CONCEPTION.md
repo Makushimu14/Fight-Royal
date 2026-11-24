@@ -127,3 +127,8 @@ Lors de la réinitialisation de saison :
 ## Pause
 
 Bouton « Pause » en haut à gauche pendant un match, ou touche Échap (qui annule d'abord la carte sélectionnée, puis ouvre la pause). Le match est figé (chrono, élixir, troupes, IA) et les clics sont ignorés derrière le panneau. Le panneau propose : Reprendre (ou Échap), réglage des volumes Musique et Effets, Abandonner. L'abandon demande une confirmation, puis donne une défaite : en compétitif elle compte comme une partie perdue (Elo en baisse) ; en entraînement, rien ne change.
+
+## Ciblage : troupe occupée sur une tour
+
+Une troupe qui attaque une tour reste verrouillée dessus : un ennemi qui passe à côté ne la détourne pas (seul l'éclair ennemi la fait changer de cible). En revanche, si une troupe ennemie la frappe, elle se retourne contre elle. Les cartes qui ne visent que les tours (Titan, Colosse de Rouille, Chevaucheur de Foudre, Géant de Glace) ignorent toujours les troupes : c'est leur rôle. Une troupe à distance voit au moins aussi loin qu'elle tire.
+

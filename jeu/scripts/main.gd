@@ -251,6 +251,9 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 		data["hp"] = float(data["hp"]) * lvl_mult
 	if data.has("bolt_dmg"):
 		data["bolt_dmg"] = float(data["bolt_dmg"]) * lvl_mult * float(dmg_mult.get(id, 1.0))
+	for k in ["zone_dps", "zone_hps"]:
+		if data.has(k):
+			data[k] = float(data[k]) * lvl_mult * float(dmg_mult.get(id, 1.0))
 	if data.has("blast_dmg"):
 		data["blast_dmg"] = float(data["blast_dmg"]) * lvl_mult * float(dmg_mult.get(id, 1.0))
 	var f: Dictionary = forms[team].get(id, {})
@@ -381,7 +384,7 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 			fx.burst(pos, Color(1.0, 0.95, 0.5), 18, 90.0, 0.5)
 			fx.ring(pos, float(data["blast_radius"]), Color(1.0, 0.9, 0.4), 0.45)
 		"time_zone":
-			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.55, 0.45, 0.95, 0.3))
+			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data.get("zone_dps", 0.0)), Color(0.55, 0.45, 0.95, 0.3))
 			z.slow = float(data["zone_slow"])
 		"heal_zone":
 			var hz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.35, 0.9, 0.5, 0.3))
