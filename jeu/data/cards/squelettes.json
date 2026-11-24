@@ -1,0 +1,1 @@
+{"icon": "dagger", "name": "Squelettes", "cost": 1, "hp": 70, "dmg": 40, "range": 8, "speed": 50, "atk_speed": 1.0, "count": 3, "radius": 9, "targets": "all", "color": [0.92, 0.92, 0.85]}

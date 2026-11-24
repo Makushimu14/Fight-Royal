@@ -1,0 +1,1 @@
+{"icon": "sword", "name": "Soldat", "cost": 3, "hp": 700, "dmg": 90, "range": 8, "speed": 36, "atk_speed": 1.2, "count": 1, "radius": 16, "targets": "all", "color": [0.75, 0.75, 0.85]}

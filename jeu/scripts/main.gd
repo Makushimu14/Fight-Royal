@@ -1,0 +1,702 @@
+extends Node2D
+# Arène : règles du match, élixir, decks, IA adverse de test, entrées souris.
+# Joueur (équipe 0) à gauche, ennemi (équipe 1) à droite.
+
+const CardDB := preload("res://scripts/card_db.gd")
+const UnitScript := preload("res://scripts/unit.gd")
+const TowerScript := preload("res://scripts/tower.gd")
+const HudScript := preload("res://scripts/hud.gd")
+const ZoneScript := preload("res://scripts/zone.gd")
+const FxScript := preload("res://scripts/fx.gd")
+const Lib := preload("res://scripts/draw_lib.gd")
+
+const ARENA := Rect2(100, 40, 1080, 520)
+const CX := 640.0
+const BAND := 30.0
+const BRIDGES := [170.0, 410.0]
+const AGGRO := 170.0
+const MATCH_TIME := 180.0
+const OT_TIME := 60.0
+const ELIXIR_BASE := 2.8
+
+var cards := {}
+var dmg_mult := {}  # multiplicateur de dégâts par carte (équilibrage de saison), 1.0 par défaut
+var forms := [{}, {}]  # par équipe : id -> {"evo": bool, "hero": bool}
+var evo_prog := [{}, {}]  # par équipe : id -> déploiements normaux depuis la dernière évolution
+var zones: Array = []
+var last_troop := ["", ""]
+var stat_hero := 0
+var stat_evo := 0
+var stat_revive := 0
+var stat_token := 0
+var units: Array = []
+var towers: Array = []
+var elixir := [5.0, 5.0]
+var hands := [[], []]
+var queues := [[], []]
+var selected := -1
+var dragging := false
+var time_left := MATCH_TIME
+var overtime := false
+var state := "playing"
+var result_text := ""
+var result_sub := ""
+var ai_t := [2.0, 3.0]
+var hud
+var fx
+var autotest := false
+var shot_path := ""
+var shot_done := false
+var elapsed := 0.0
+
+
+func _ready() -> void:
+	randomize()
+	var args := OS.get_cmdline_user_args()
+	autotest = "--autotest" in args
+	for a in args:
+		if a.begins_with("--shot="):
+			shot_path = a.substr(7)
+	if autotest:
+		Engine.time_scale = 8.0
+	cards = CardDB.load_all()
+	_build_towers()
+	for t in 2:
+		var ids: Array = cards.keys()
+		ids.shuffle()
+		if t == 0:
+			# Pour les tests, les cartes à évolution/héros sont dans le deck du joueur.
+			ids.sort_custom(func(a, b): return cards[a].has("hero") and not cards[b].has("hero"))
+		var deck: Array = ids.slice(0, 8)
+		deck.shuffle()
+		for id in deck:
+			forms[t][id] = {"evo": randf() < 0.6, "hero": randf() < 0.6}
+			evo_prog[t][id] = 0
+		hands[t] = deck.slice(0, 4)
+		queues[t] = deck.slice(4, 8)
+	fx = FxScript.new()
+	fx.z_index = 50
+	add_child(fx)
+	hud = HudScript.new()
+	hud.main = self
+	hud.z_index = 100
+	add_child(hud)
+
+
+func _build_towers() -> void:
+	var defs := [["king", 150.0, 290.0], ["princess", 260.0, 170.0], ["princess", 260.0, 410.0]]
+	for t in 2:
+		for def in defs:
+			var tw = TowerScript.new()
+			var x: float = def[1] if t == 0 else 1280.0 - def[1]
+			tw.position = Vector2(x, def[2])
+			tw.setup(t, def[0], self)
+			add_child(tw)
+			towers.append(tw)
+
+
+# ---------- Géométrie ----------
+
+func card_rect(i: int) -> Rect2:
+	return Rect2(330 + i * 118, 572, 108, 118)
+
+
+func waypoint(p: Vector2, dest: Vector2) -> Vector2:
+	var side := signf(p.x - CX)
+	var dside := signf(dest.x - CX)
+	if absf(dest.x - CX) <= BAND:
+		dside = 0.0
+	if absf(p.x - CX) <= BAND:
+		side = 0.0
+	var by: float = BRIDGES[0] if absf(p.y - BRIDGES[0]) <= absf(p.y - BRIDGES[1]) else BRIDGES[1]
+	if side == 0.0:
+		if dside == 0.0:
+			return dest
+		return Vector2(CX + dside * (BAND + 25.0), by)
+	if dside != 0.0 and dside != side:
+		return Vector2(CX + side * (BAND - 8.0), by)
+	return dest
+
+
+# ---------- Cibles ----------
+
+func nearest_enemy_unit(team: int, pos: Vector2, rng: float):
+	var best = null
+	var bd := INF
+	for u in units:
+		if u.team == team or u.hp <= 0.0:
+			continue
+		var dd: float = pos.distance_to(u.position) - u.radius_hit()
+		if dd <= rng and dd < bd:
+			bd = dd
+			best = u
+	return best
+
+
+func find_target(u):
+	var best = null
+	var bd := INF
+	for o in units:
+		if o.team != u.team and o.hp > 0.0 and o.d.has("taunt"):
+			var dt: float = u.position.distance_to(o.position)
+			if dt <= float(o.d["taunt"]) and dt < bd:
+				bd = dt
+				best = o
+	if best != null:
+		return best
+	bd = INF
+	if u.d["targets"] == "all":
+		for o in units:
+			if o.team == u.team or o.hp <= 0.0:
+				continue
+			var dd: float = u.position.distance_to(o.position)
+			if dd <= AGGRO and dd < bd:
+				bd = dd
+				best = o
+		if best != null:
+			return best
+	bd = INF
+	for t in towers:
+		if t.team == u.team or t.hp <= 0.0:
+			continue
+		var dd: float = u.position.distance_to(t.position)
+		if dd < bd:
+			bd = dd
+			best = t
+	return best
+
+
+# ---------- Cartes ----------
+
+func spawn(team: int, id: String, pos: Vector2) -> void:
+	var data: Dictionary = cards[id].duplicate(true)
+	if data.has("dmg"):
+		data["dmg"] = float(data["dmg"]) * float(dmg_mult.get(id, 1.0))
+	var f: Dictionary = forms[team].get(id, {})
+	if f.get("evo", false) and data.has("evolution"):
+		if evo_ready(team, id):
+			evo_prog[team][id] = 0
+			var evo: Dictionary = data["evolution"]
+			for k in evo:
+				if k != "cycles":
+					data[k] = evo[k]
+			data["evolved"] = true
+			stat_evo += 1
+		else:
+			evo_prog[team][id] = int(evo_prog[team].get(id, 0)) + 1
+	if f.get("hero", false) and data.has("hero"):
+		data["hero_ability"] = data["hero"]
+	var kind: String = data.get("type", "troop")
+	if kind == "spell":
+		cast_spell(team, data, pos)
+		return
+	if data.has("echo_frac"):
+		data = _echo_data(team, data)
+	elif kind == "troop":
+		last_troop[team] = id
+	var n: int = data["count"]
+	for i in n:
+		var u = UnitScript.new()
+		var off := Vector2.ZERO
+		if n > 1:
+			var a := TAU * float(i) / float(n)
+			off = Vector2(cos(a), sin(a)) * 16.0
+		u.position = pos + off
+		u.setup(team, data, self)
+		add_child(u)
+		units.append(u)
+
+
+func spawn_token(team: int, token: Dictionary, pos: Vector2) -> void:
+	var u = UnitScript.new()
+	u.position = pos
+	u.setup(team, token.duplicate(true), self)
+	add_child(u)
+	units.append(u)
+
+
+func evo_ready(team: int, id: String) -> bool:
+	var f: Dictionary = forms[team].get(id, {})
+	if not f.get("evo", false) or not cards[id].has("evolution"):
+		return false
+	var need := int(cards[id]["evolution"].get("cycles", 1))
+	return int(evo_prog[team].get(id, 0)) >= need
+
+
+func damage_area(team: int, pos: Vector2, radius: float, dmg: float) -> void:
+	for u in units:
+		if u.team != team and u.hp > 0.0 and pos.distance_to(u.position) - u.radius_hit() <= radius:
+			u.take_damage(dmg)
+	for t in towers:
+		if t.team != team and t.hp > 0.0 and pos.distance_to(t.position) - t.radius_hit() <= radius:
+			t.take_damage(dmg)
+
+
+func status_area(team: int, pos: Vector2, radius: float, kind: String, dur: float, val: float) -> void:
+	for u in units:
+		if u.team != team and u.hp > 0.0 and pos.distance_to(u.position) - u.radius_hit() <= radius:
+			u.apply_status(kind, dur, val)
+
+
+func heal_area(team: int, pos: Vector2, radius: float, amount: float) -> void:
+	for u in units:
+		if u.team == team and u.hp > 0.0 and u.hp < u.max_hp and pos.distance_to(u.position) <= radius:
+			u.hp = minf(u.max_hp, u.hp + amount)
+
+
+func add_zone(team: int, pos: Vector2, radius: float, dur: float, dps: float, col: Color):
+	var z = ZoneScript.new()
+	z.setup(team, pos, radius, dur, dps, col, self)
+	add_child(z)
+	zones.append(z)
+	return z
+
+
+func _echo_data(team: int, data: Dictionary) -> Dictionary:
+	var last: String = last_troop[team]
+	if last == "" or not cards.has(last):
+		return data
+	var frac := float(data["echo_frac"])
+	var src: Dictionary = cards[last].duplicate(true)
+	src["hp"] = float(src["hp"]) * frac
+	src["dmg"] = float(src["dmg"]) * frac
+	src["name"] = "Écho"
+	if data.has("hero_ability"):
+		src["hero_ability"] = data["hero_ability"]
+	if data.get("evolved", false):
+		src["evolved"] = true
+	return src
+
+
+func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
+	match data["spell_kind"]:
+		"chain_bolt":
+			_chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]))
+		"time_zone":
+			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.55, 0.45, 0.95, 0.3))
+			z.slow = float(data["zone_slow"])
+	if data.has("hero_ability"):
+		var h: Dictionary = data["hero_ability"]
+		var m = add_zone(team, pos, 45.0, float(h["mark_time"]), 0.0, Color(1.0, 0.85, 0.2, 0.12))
+		m.click = h
+	fx.ring(pos, float(data.get("area", 100.0)), Color(data["color"]).lightened(0.2), 0.4)
+
+
+func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> void:
+	var hit: Array = []
+	var cur := pos
+	var dd := dmg
+	for i in n:
+		var best = null
+		var bd := INF
+		var lim := reach * 1.4 if i == 0 else reach
+		for e in units + towers:
+			if e.team == team or e.hp <= 0.0 or hit.has(e):
+				continue
+			var dist: float = cur.distance_to(e.position)
+			if dist <= lim and dist < bd:
+				bd = dist
+				best = e
+		if best == null:
+			break
+		best.take_damage(dd)
+		fx.bolt(best.position + Vector2(0, -150) if i == 0 else cur, best.position)
+		fx.text(best.position, str(int(dd)), Color(1, 0.95, 0.4))
+		hit.append(best)
+		cur = best.position
+		dd *= 0.85
+
+
+func _trigger_mark(z) -> void:
+	var c: Dictionary = z.click
+	var r := float(c["radius"])
+	match c["ability"]:
+		"burst":
+			damage_area(z.team, z.position, r, float(c["dmg"]))
+			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
+			fx.bolt(z.position + Vector2(0, -150), z.position)
+			fx.ring(z.position, r, Color(1, 0.9, 0.3), 0.5)
+		"stasis":
+			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
+			fx.ring(z.position, r, Color(0.7, 0.6, 1.0), 0.6)
+	z.time_left = 0.0
+
+
+func activate_hero(u) -> void:
+	stat_hero += 1
+	var h: Dictionary = u.d["hero_ability"]
+	var r := float(h["radius"])
+	match h["ability"]:
+		"roots":
+			status_area(u.team, u.position, r, "root", float(h["time"]), 1.0)
+			add_zone(u.team, u.position, r, 0.6, 0.0, Color(0.35, 0.6, 0.2, 0.4))
+		"blizzard":
+			status_area(u.team, u.position, r, "stun", float(h["time"]), 1.0)
+			add_zone(u.team, u.position, r, 0.8, 0.0, Color(0.6, 0.9, 1.0, 0.4))
+		"inferno":
+			add_zone(u.team, u.position, r, float(h["time"]), float(h["dps"]), Color(1.0, 0.45, 0.1, 0.4))
+		"impulse":
+			for o in units:
+				if o.team != u.team and o.hp > 0.0 and not o.is_building and u.position.distance_to(o.position) <= r:
+					var dir: Vector2 = (o.position - u.position).normalized()
+					o.position = (o.position + dir * float(h["push"])).clamp(ARENA.position + Vector2(10, 10), ARENA.end - Vector2(10, 10))
+			fx.ring(u.position, r, Color(0.7, 0.5, 1.0), 0.5)
+		"clone":
+			var cd: Dictionary = u.d.duplicate(true)
+			cd.erase("hero_ability")
+			cd["expire"] = float(h["time"])
+			cd["hp"] = u.max_hp * 0.5
+			cd["name"] = "Clone"
+			spawn_token(u.team, cd, u.position + Vector2(0, 26))
+		"quake":
+			damage_area(u.team, u.position, r, float(h["dmg"]))
+			status_area(u.team, u.position, r, "stun", float(h["time"]), 1.0)
+			add_zone(u.team, u.position, r, 0.7, 0.0, Color(0.6, 0.4, 0.2, 0.45))
+			fx.ring(u.position, r * 1.2, Color(0.8, 0.6, 0.3), 0.5)
+		"terror":
+			status_area(u.team, u.position, r, "stun", float(h["time"]), 1.0)
+			add_zone(u.team, u.position, r, 0.8, 0.0, Color(0.7, 0.55, 0.9, 0.4))
+		"acid":
+			add_zone(u.team, u.position, r, float(h["time"]), float(h["dps"]), Color(0.6, 0.9, 0.2, 0.35))
+	u.hero_cd = float(h["cooldown"])
+
+
+func _try_hero_click(mp: Vector2) -> bool:
+	for u in units:
+		if u.team != 0 or u.hp <= 0.0 or not u.d.has("hero_ability"):
+			continue
+		if mp.distance_to(u.position) > u.radius_hit() + 10.0:
+			continue
+		var h: Dictionary = u.d["hero_ability"]
+		if u.hero_cd <= 0.0 and elixir[0] >= float(h["cost"]):
+			elixir[0] -= float(h["cost"])
+			activate_hero(u)
+		return true
+	for z in zones:
+		if z.team == 0 and not z.click.is_empty() and mp.distance_to(z.position) <= 50.0:
+			var cost := float(z.click["cost"])
+			if elixir[0] >= cost:
+				elixir[0] -= cost
+				stat_hero += 1
+				_trigger_mark(z)
+			return true
+	return false
+
+
+func ai_heroes(team: int) -> void:
+	for u in units:
+		if u.team != team or u.hp <= 0.0 or u.hero_cd > 0.0 or not u.d.has("hero_ability"):
+			continue
+		var h: Dictionary = u.d["hero_ability"]
+		if elixir[team] < float(h["cost"]):
+			continue
+		var n := 0
+		for o in units:
+			if o.team != team and o.hp > 0.0 and u.position.distance_to(o.position) <= float(h["radius"]):
+				n += 1
+		if n >= 1:
+			elixir[team] -= float(h["cost"])
+			activate_hero(u)
+	for z in zones.duplicate():
+		if z.team != team or z.click.is_empty() or elixir[team] < float(z.click["cost"]):
+			continue
+		for o in units:
+			if o.team != team and o.hp > 0.0 and z.position.distance_to(o.position) <= float(z.click["radius"]):
+				elixir[team] -= float(z.click["cost"])
+				stat_hero += 1
+				_trigger_mark(z)
+				break
+
+
+func play_slot(team: int, slot: int, pos: Vector2) -> void:
+	var id: String = hands[team][slot]
+	elixir[team] -= cards[id]["cost"]
+	spawn(team, id, pos)
+	hands[team][slot] = queues[team].pop_front()
+	queues[team].append(id)
+
+
+func try_deploy(mp: Vector2) -> void:
+	if selected < 0 or not ARENA.has_point(mp):
+		return
+	var id: String = hands[0][selected]
+	if cards[id].get("type", "troop") != "spell" and mp.x > CX - BAND - 10.0:
+		return
+	if elixir[0] < cards[id]["cost"]:
+		return
+	play_slot(0, selected, mp)
+	selected = -1
+	dragging = false
+
+
+func ai_tick(team: int, dt: float) -> void:
+	ai_t[team] -= dt
+	if ai_t[team] > 0.0:
+		return
+	var slot := randi() % 4
+	var id: String = hands[team][slot]
+	if elixir[team] >= cards[id]["cost"]:
+		if cards[id].get("type", "troop") == "spell":
+			var foes: Array = []
+			for e in units:
+				if e.team != team and e.hp > 0.0:
+					foes.append(e)
+			if foes.is_empty():
+				ai_t[team] = 1.0
+				return
+			play_slot(team, slot, foes.pick_random().position)
+			ai_t[team] = randf_range(2.0, 5.0)
+			return
+		var x := randf_range(700.0, 1050.0)
+		if team == 0:
+			x = 1280.0 - x
+		var y: float = BRIDGES[randi() % 2] + randf_range(-30.0, 30.0)
+		play_slot(team, slot, Vector2(x, y))
+		ai_t[team] = randf_range(2.0, 5.0)
+	else:
+		ai_t[team] = 0.5
+
+
+# ---------- Boucle ----------
+
+func _physics_process(delta: float) -> void:
+	if state != "playing":
+		return
+	elapsed += delta
+	time_left -= delta
+	if time_left <= 0.0:
+		_end_by_time()
+		if state != "playing":
+			return
+	var rate := 1.0 / ELIXIR_BASE
+	if overtime:
+		rate *= 3.0
+	elif time_left <= 60.0:
+		rate *= 2.0
+	for t in 2:
+		elixir[t] = minf(10.0, elixir[t] + rate * delta)
+	ai_tick(1, delta)
+	ai_heroes(1)
+	if autotest:
+		ai_tick(0, delta)
+		ai_heroes(0)
+	for u in units:
+		u.tick(delta)
+	for z in zones.duplicate():
+		z.tick(delta)
+		if z.time_left <= 0.0:
+			zones.erase(z)
+			z.queue_free()
+	for t in towers:
+		t.tick(delta)
+	_separate()
+	_cleanup()
+	_check_towers()
+	hud.queue_redraw()
+	if shot_path != "" and not shot_done and elapsed >= 50.0:
+		shot_done = true
+		get_viewport().get_texture().get_image().save_png(shot_path)
+		get_tree().quit()
+
+
+func _separate() -> void:
+	var n := units.size()
+	for i in n:
+		var a = units[i]
+		for j in range(i + 1, n):
+			var b = units[j]
+			var diff: Vector2 = b.position - a.position
+			var dd := diff.length()
+			var minr: float = a.radius_hit() + b.radius_hit()
+			if dd < minr and dd > 0.01:
+				var push := diff / dd * (minr - dd) * 0.25
+				if a.is_building:
+					b.position += push * 2.0
+				elif b.is_building:
+					a.position -= push * 2.0
+				else:
+					a.position -= push
+					b.position += push
+
+
+func _cleanup() -> void:
+	for u in units.duplicate():
+		if u.hp <= 0.0:
+			if u.revives_left > 0:
+				u.revives_left -= 1
+				stat_revive += 1
+				u.hp = u.max_hp * float(u.d.get("revive_hp", 0.5))
+				u.stun_t = 0.8
+				fx.ring(u.position, u.radius_hit() * 3.5, Color(0.9, 0.95, 1.0), 0.6)
+				fx.text(u.position + Vector2(0, -10), "Renaît !", Color(0.9, 0.95, 1.0))
+				continue
+			fx.ring(u.position, u.radius_hit() * 2.2, Color(u.d["color"]).lightened(0.3), 0.4)
+			if u.d.has("death_token"):
+				var n := int(u.d.get("death_count", 1))
+				for i in n:
+					var a := TAU * float(i) / float(n)
+					spawn_token(u.team, u.d["death_token"], u.position + Vector2(cos(a), sin(a)) * 18.0)
+					stat_token += 1
+			units.erase(u)
+			u.queue_free()
+
+
+func crowns(team: int) -> int:
+	var c := 0
+	for t in towers:
+		if t.team != team and t.hp <= 0.0:
+			c += 3 if t.kind == "king" else 1
+	return mini(c, 3)
+
+
+func _tower_hp_sum(team: int) -> float:
+	var s := 0.0
+	for t in towers:
+		if t.team == team:
+			s += maxf(0.0, t.hp)
+	return s
+
+
+func _check_towers() -> void:
+	for t in towers:
+		if t.hp <= 0.0 and not t.counted:
+			t.counted = true
+			fx.ring(t.position, 90.0, Color(1.0, 0.7, 0.2), 0.7)
+			fx.ring(t.position, 55.0, Color(1.0, 1.0, 0.8), 0.5)
+			if t.kind == "king":
+				_end_game(1 - t.team, "Tour du roi détruite")
+				return
+			for k in towers:
+				if k.team == t.team and k.kind == "king":
+					k.active = true
+			if overtime:
+				_end_by_crowns("Mort subite")
+				return
+
+
+func _end_by_crowns(reason: String) -> void:
+	var c0 := crowns(0)
+	var c1 := crowns(1)
+	if c0 > c1:
+		_end_game(0, reason)
+	elif c1 > c0:
+		_end_game(1, reason)
+
+
+func _end_by_time() -> void:
+	var c0 := crowns(0)
+	var c1 := crowns(1)
+	if c0 != c1:
+		_end_by_crowns("Temps écoulé")
+		return
+	if not overtime:
+		overtime = true
+		time_left = OT_TIME
+		return
+	var h0 := _tower_hp_sum(0)
+	var h1 := _tower_hp_sum(1)
+	if h0 > h1:
+		_end_game(0, "Départage aux PV des tours")
+	elif h1 > h0:
+		_end_game(1, "Départage aux PV des tours")
+	else:
+		_end_game(-1, "Égalité parfaite")
+
+
+func _end_game(winner: int, reason: String) -> void:
+	state = "over"
+	result_sub = "%s  (%d - %d)" % [reason, crowns(0), crowns(1)]
+	if winner == 0:
+		result_text = "VICTOIRE"
+	elif winner == 1:
+		result_text = "DÉFAITE"
+	else:
+		result_text = "ÉGALITÉ"
+	if autotest:
+		print("AUTOTEST fin: %s | %s | durée simulée %.0fs | capacités héros %d | évolutions %d | résurrections %d | ferrailleurs %d" % [result_text, result_sub, elapsed, stat_hero, stat_evo, stat_revive, stat_token])
+		get_tree().quit()
+	hud.queue_redraw()
+
+
+# ---------- Entrées ----------
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mp := get_global_mouse_position()
+		if state == "over":
+			if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+				get_tree().reload_current_scene()
+			return
+		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
+			selected = -1
+			dragging = false
+			return
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				if _try_hero_click(mp):
+					return
+				for i in 4:
+					if card_rect(i).has_point(mp):
+						if selected == i:
+							selected = -1
+							dragging = false
+						else:
+							selected = i
+							dragging = true
+						return
+				if selected >= 0:
+					try_deploy(mp)
+			elif dragging:
+				dragging = false
+				if ARENA.has_point(mp):
+					try_deploy(mp)
+	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+		selected = -1
+		dragging = false
+
+
+# ---------- Décor ----------
+
+func _draw() -> void:
+	draw_rect(Rect2(0, 0, 1280, 720), Color(0.09, 0.11, 0.17))
+	var cols := 32
+	var rows := 15
+	var tw := ARENA.size.x / cols
+	var th := ARENA.size.y / rows
+	for cx in cols:
+		for cy in rows:
+			var c := Color(0.36, 0.62, 0.27) if (cx + cy) % 2 == 0 else Color(0.33, 0.58, 0.25)
+			draw_rect(Rect2(ARENA.position.x + cx * tw, ARENA.position.y + cy * th, tw + 0.5, th + 0.5), c)
+	# Chemins de pierre entre les tours et les ponts
+	var stone := Color(0.78, 0.7, 0.52)
+	for by in BRIDGES:
+		draw_rect(Rect2(ARENA.position.x + 120, by - 24, ARENA.size.x - 240, 48), Color(stone, 0.55))
+		draw_rect(Rect2(ARENA.position.x + 120, by - 24, ARENA.size.x - 240, 48), Color(0.5, 0.42, 0.28, 0.5), false, 2.0)
+	for kx in [150.0, 1130.0]:
+		draw_circle(Vector2(kx, 290), 48, Color(stone, 0.5))
+		draw_arc(Vector2(kx, 290), 48, 0, TAU, 32, Color(0.5, 0.42, 0.28, 0.5), 2.0)
+	# Rivière avec reflets
+	draw_rect(Rect2(CX - BAND, ARENA.position.y, BAND * 2.0, ARENA.size.y), Color(0.25, 0.55, 0.85))
+	draw_rect(Rect2(CX - BAND, ARENA.position.y, 5, ARENA.size.y), Color(0.15, 0.4, 0.7))
+	draw_rect(Rect2(CX + BAND - 5, ARENA.position.y, 5, ARENA.size.y), Color(0.15, 0.4, 0.7))
+	for i in 14:
+		var wy := ARENA.position.y + 18.0 + i * 37.0
+		var wx := CX - 14.0 + (i % 3) * 9.0
+		draw_line(Vector2(wx, wy), Vector2(wx + 18.0, wy), Color(1, 1, 1, 0.4), 2.0)
+	# Ponts en planches
+	for by in BRIDGES:
+		var br := Rect2(CX - BAND - 8, by - 30, BAND * 2.0 + 16, 60)
+		draw_rect(br, Color(0.58, 0.4, 0.22))
+		for k in 7:
+			draw_line(Vector2(br.position.x + 6 + k * 10.0, br.position.y), Vector2(br.position.x + 6 + k * 10.0, br.end.y), Color(0.38, 0.25, 0.12), 1.5)
+		draw_line(br.position, Vector2(br.end.x, br.position.y), Color(0.3, 0.2, 0.1), 4.0)
+		draw_line(Vector2(br.position.x, br.end.y), br.end, Color(0.3, 0.2, 0.1), 4.0)
+	# Arbres décoratifs sur les bords
+	for tx in range(125, 1180, 62):
+		if absf(tx - CX) < 55.0:
+			continue
+		for ty in [58.0, 543.0]:
+			draw_circle(Vector2(tx, ty) + Vector2(2, 3), 14.0, Color(0, 0, 0, 0.2))
+			draw_circle(Vector2(tx, ty), 14.0, Color(0.16, 0.4, 0.17))
+			draw_circle(Vector2(tx - 3, ty - 3), 8.0, Color(0.24, 0.52, 0.25))
+	draw_rect(ARENA, Color(0.2, 0.12, 0.05), false, 5.0)

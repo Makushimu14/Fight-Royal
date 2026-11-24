@@ -1,0 +1,1 @@
+{"icon": "club", "name": "Brute", "cost": 4, "hp": 900, "dmg": 250, "range": 8, "speed": 30, "atk_speed": 1.8, "count": 1, "radius": 19, "targets": "all", "color": [0.7, 0.3, 0.3]}

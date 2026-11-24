@@ -1,0 +1,8 @@
+{
+	"icon": "",
+	"name": "Éclair en Chaîne", "rarity": "commune", "type": "spell",
+	"cost": 3, "color": [1.0, 0.9, 0.3], "area": 130,
+	"spell_kind": "chain_bolt", "bolt_targets": 4, "bolt_dmg": 240, "bolt_reach": 130,
+	"evolution": {"cycles": 1, "bolt_targets": 6},
+	"hero": {"ability": "burst", "cost": 2, "cooldown": 0, "radius": 130, "dmg": 200, "time": 0.8, "mark_time": 6}
+}
