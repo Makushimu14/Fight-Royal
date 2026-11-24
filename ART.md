@@ -22,6 +22,11 @@ Blender est cherché dans `D:\SteamLibrary\steamapps\common\Blender\blender.exe`
 
 Commande : `blender -b -P outils/blender/fr_props.py -- --what all --out jeu/art` (`--what arena` ou `--what towers` pour une partie). Si on déplace une tour, un pont ou la rivière dans `main.gd`, il faut adapter les constantes en tête de `fr_props.py` et refaire le rendu.
 
+## Menus
+- `outils/blender/fr_menu.py` rend `jeu/art/ui/menu_bg.png` (l'arène en perspective avec ses tours et quelques personnages, 1280 x 720) et `jeu/art/ui/logo.png` (logo « FIGHT ROYAL » en lettres dorées, 900 x 240). Commande : `blender -b -P outils/blender/fr_menu.py -- --what all --out jeu/art`.
+- `jeu/scripts/ui_theme.gd` définit le thème d'interface (boutons bleus, bouton principal doré, panneaux sombres à bordure dorée, pastilles) et les couleurs de rareté des cartes (commune gris-bleu, rare orange, épique violet, légendaire or). Il est appliqué à tout le menu ; un bouton principal se déclare avec `theme_type_variation = "PrimaryButton"`.
+- Les cartes (menu et main de match) ont un cadre de la couleur de leur rareté, avec une pastille dans les menus.
+
 ## Fiche de personnage (JSON)
 | Champ | Valeurs |
 |---|---|
@@ -40,4 +45,4 @@ Pour ajouter une forme (arme, tête, accessoire), on l'ajoute dans `outils/blend
 Petits personnages à grosse tête, couleurs vives avec un peu d'auto-éclairage, contours noirs par coque inversée (la méthode Freestyle ne fonctionne pas en mode ligne de commande), éclairage de dessin animé (soleil chaud, remplissage froid, contre-jour). Les sprites sont dessinés dans le jeu avec une ombre et un anneau d'équipe bleu ou rouge sous les pieds.
 
 ## Cartes illustrées
-Sentinelle (`soldat`), Tireurs jumeaux (`archers`), Titan de pierre (`titan`). L'arène et les tours sont illustrées. Les 17 autres cartes et les menus suivent dans les branches `feat/visuel-*`.
+Sentinelle (`soldat`), Tireurs jumeaux (`archers`), Titan de pierre (`titan`). L'arène, les tours et les menus sont habillés. Les 17 autres cartes suivent dans des branches `feat/visuel-personnages-*`.

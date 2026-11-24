@@ -4,6 +4,7 @@ extends Control
 signal pressed
 
 const Lib := preload("res://scripts/draw_lib.gd")
+const UiTheme := preload("res://scripts/ui_theme.gd")
 
 var id := ""
 var data := {}
@@ -53,4 +54,8 @@ func _draw() -> void:
 		draw_string(font, Vector2(size.x - 24, 38), "H", HORIZONTAL_ALIGNMENT_CENTER, 20, 14, Color(0, 0, 0))
 	if in_deck and not compact:
 		draw_string(font, Vector2(4, size.y - 36), "DECK", HORIZONTAL_ALIGNMENT_LEFT, -1, 11, Color(0.6, 0.9, 1.0))
-	draw_rect(r, Color(1, 0.9, 0.2) if selected else Color(0, 0, 0, 0.7), false, 3.0)
+	var rc := UiTheme.rarity_color(String(data.get("rarity", "commune")))
+	draw_rect(r, Color(1, 0.95, 0.4) if selected else rc, false, 4.0 if selected else 3.0)
+	# pastille de rareté en bas à droite
+	draw_circle(Vector2(size.x - 11, size.y - 11), 5.0, rc)
+	draw_arc(Vector2(size.x - 11, size.y - 11), 5.0, 0, TAU, 12, Color(0, 0, 0, 0.6), 1.5)
