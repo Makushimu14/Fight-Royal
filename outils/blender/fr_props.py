@@ -307,6 +307,49 @@ def build_rain(rig):
         rig.sphere((x, 0.0, z), 0.05, (1.0, 0.7, 0.2), emit=1.0, outline=False)
 
 
+def build_totem(rig):
+    """Totem Gardien : pilier de bois sculpté, visage protecteur, ailes et gemme bleue."""
+    wood = (0.6, 0.42, 0.24)
+    dark = (0.4, 0.27, 0.15)
+    rig.cylinder((0, 0, 0.1), 0.4, 0.2, (0.5, 0.48, 0.45), rough=0.95)
+    rig.cylinder((0, 0, 0.75), 0.24, 1.2, wood, rough=0.85)
+    for z, w in ((0.45, 0.3), (0.85, 0.28), (1.2, 0.26)):
+        rig.cylinder((0, 0, z), w, 0.07, dark, rough=0.9)
+    for sd in (-1, 1):
+        rig.cube((0.2, 0.09 * sd, 1.0), (0.03, 0.06, 0.05), (0.15, 0.1, 0.05), outline=False, bevel=0.0)
+        rig.sphere((0.22, 0.09 * sd, 1.0), 0.02, (1.0, 0.9, 0.4), emit=1.0, outline=False)
+        rig.cube((0.0, 0.42 * sd, 0.85), (0.04, 0.2, 0.3), (0.3, 0.55, 0.85), rot=(math.radians(25 * sd), 0, 0), rough=0.7, bevel=0.02)
+    rig.cube((0.22, 0.0, 0.88), (0.03, 0.05, 0.05), dark, outline=False, bevel=0.0)
+    rig.cone((0, 0, 1.5), 0.24, 0.35, dark, rough=0.85)
+    rig.sphere((0, 0, 1.78), 0.13, (0.35, 0.7, 1.0), emit=1.2, rough=0.25)
+
+
+def build_fountain(rig):
+    """Source de Vie : vasque de pierre, eau verte lumineuse et croix de soin."""
+    stone = (0.7, 0.68, 0.62)
+    glow = (0.4, 1.0, 0.55)
+    rig.cylinder((0, 0, 0.12), 0.55, 0.24, stone, rough=0.9)
+    rig.cylinder((0, 0, 0.3), 0.45, 0.06, glow, emit=0.9, rough=0.2, outline=False)
+    rig.cylinder((0, 0, 0.55), 0.09, 0.5, stone, rough=0.9)
+    rig.sphere((0, 0, 0.85), 0.2, glow, emit=1.1, rough=0.2)
+    rig.cube((0, 0, 1.2), (0.05, 0.05, 0.2), (1.0, 1.0, 1.0), emit=1.0, bevel=0.02)
+    rig.cube((0, 0, 1.2), (0.2, 0.05, 0.05), (1.0, 1.0, 1.0), emit=1.0, bevel=0.02)
+    for k in range(6):
+        a = k * math.pi / 3.0
+        rig.sphere((0.3 * math.cos(a), 0.3 * math.sin(a), 0.5 + 0.1 * (k % 2)), 0.05, glow, emit=1.0, outline=False)
+
+
+def build_ice(rig):
+    """Gel Soudain : un amas de cristaux de glace sur un sol givré."""
+    ice = (0.6, 0.85, 1.0)
+    pale = (0.85, 0.95, 1.0)
+    rig.cylinder((0, 0, 0.05), 0.6, 0.1, pale, rough=0.3, outline=False)
+    for (x, y, h, r, tilt) in ((0.0, 0.0, 1.1, 0.16, 0.0), (0.28, 0.1, 0.7, 0.12, 0.25), (-0.3, 0.05, 0.8, 0.13, -0.3), (0.05, -0.28, 0.55, 0.1, 0.15), (-0.12, 0.3, 0.5, 0.09, -0.1)):
+        rig.cone((x, y, 0.1 + h / 2.0), r, h, ice, rot=(tilt, 0.0, 0.0), rough=0.15, emit=0.35)
+    for (x, z) in ((0.45, 0.6), (-0.5, 0.45), (0.1, 1.3)):
+        rig.sphere((x, 0.0, z), 0.04, (1, 1, 1), emit=1.0, outline=False)
+
+
 def render_prop(out, pid, builder, sprite, framing=2.6, target_z=0.8, card_framing=None, card_tz=None):
     """Rend un bâtiment (image du plateau + carte) ou un sort (carte seulement)."""
     sc, cam = fc.setup_scene(192)
@@ -327,12 +370,15 @@ def render_prop(out, pid, builder, sprite, framing=2.6, target_z=0.8, card_frami
 def render_buildings(out):
     render_prop(out, "phare_sombre", build_phare, True, framing=3.0, target_z=0.95)
     render_prop(out, "nid_ronces", build_nest, True, framing=2.4, target_z=0.35)
+    render_prop(out, "totem", build_totem, True, framing=2.8, target_z=0.85)
 
 
 def render_spells(out):
     render_prop(out, "eclair_chaine", build_bolt, False, framing=2.4, target_z=0.55)
     render_prop(out, "vague_temporelle", build_clock, False, framing=2.3, target_z=0.7)
     render_prop(out, "pluie_braises", build_rain, False, framing=2.4, target_z=0.55)
+    render_prop(out, "source_vie", build_fountain, False, framing=2.4, target_z=0.6)
+    render_prop(out, "gel_soudain", build_ice, False, framing=2.3, target_z=0.6)
 
 
 def main():

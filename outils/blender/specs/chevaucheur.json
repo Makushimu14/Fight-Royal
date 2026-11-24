@@ -1,0 +1,31 @@
+{
+	"id": "chevaucheur",
+	"build": "normal",
+	"skin": [
+		1.0,
+		0.8,
+		0.65
+	],
+	"body": [
+		0.95,
+		0.8,
+		0.25
+	],
+	"accent": [
+		0.25,
+		0.45,
+		0.95
+	],
+	"pants": [
+		0.2,
+		0.25,
+		0.5
+	],
+	"head": "helmet",
+	"extras": [
+		"plume",
+		"cape"
+	],
+	"weapon": "club",
+	"offhand": "none"
+}

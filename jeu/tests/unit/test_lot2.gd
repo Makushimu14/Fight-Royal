@@ -557,7 +557,7 @@ func test_ai_does_not_use_hero_without_enemies() -> void:
 func test_hero_names_are_displayed() -> void:
 	for id in Profile.cards:
 		var h: Dictionary = Profile.cards[id]["hero"]
-		check(h.has("name") or ["roots", "blizzard", "acid", "quake", "terror", "inferno", "impulse", "clone", "burst", "stasis"].has(h["ability"]), "nom du héros : " + id)
+		check(h.has("name") or ["roots", "blizzard", "acid", "quake", "terror", "inferno", "impulse", "clone", "burst", "stasis", "heal_burst"].has(h["ability"]), "nom du héros : " + id)
 
 
 func test_every_card_deploys_and_survives_a_simulation() -> void:

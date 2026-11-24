@@ -1,0 +1,32 @@
+{
+	"icon": "dagger",
+	"name": "Lutins Voltigeurs",
+	"rarity": "commune",
+	"type": "troop",
+	"cost": 3,
+	"hp": 110,
+	"dmg": 55,
+	"range": 8,
+	"speed": 75,
+	"atk_speed": 0.9,
+	"count": 4,
+	"radius": 8,
+	"targets": "all",
+	"color": [
+		0.55,
+		0.8,
+		0.35
+	],
+	"evolution": {
+		"cycles": 1,
+		"count": 6
+	},
+	"hero": {
+		"ability": "volley",
+		"name": "Piqué général",
+		"cost": 2,
+		"cooldown": 14,
+		"radius": 110,
+		"dmg": 120
+	}
+}

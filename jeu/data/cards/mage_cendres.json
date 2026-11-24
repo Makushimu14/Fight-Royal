@@ -1,0 +1,43 @@
+{
+	"icon": "staff",
+	"name": "Mage des Cendres",
+	"rarity": "épique",
+	"type": "troop",
+	"cost": 5,
+	"hp": 480,
+	"dmg": 140,
+	"range": 130,
+	"speed": 30,
+	"atk_speed": 1.8,
+	"count": 1,
+	"radius": 13,
+	"targets": "all",
+	"color": [
+		0.85,
+		0.35,
+		0.25
+	],
+	"splash": 70,
+	"puddle": {
+		"radius": 55,
+		"time": 3.0,
+		"dps": 40
+	},
+	"evolution": {
+		"cycles": 1,
+		"puddle": {
+			"radius": 75,
+			"time": 4.0,
+			"dps": 60
+		}
+	},
+	"hero": {
+		"ability": "inferno",
+		"name": "Brasier infernal",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 120,
+		"time": 4.0,
+		"dps": 110
+	}
+}

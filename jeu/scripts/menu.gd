@@ -9,7 +9,7 @@ const DIFFS := ["Facile", "Normal", "Difficile"]
 const HERO_NAMES := {
 	"roots": "Racines", "blizzard": "Blizzard", "acid": "Fiole d'acide", "quake": "Séisme",
 	"terror": "Terreur", "inferno": "Embrasement", "impulse": "Impulsion", "clone": "Réplique",
-	"burst": "Frappe de zone", "stasis": "Stase",
+	"burst": "Frappe de zone", "stasis": "Stase", "heal_burst": "Soin de zone",
 }
 
 var selected_id := ""
