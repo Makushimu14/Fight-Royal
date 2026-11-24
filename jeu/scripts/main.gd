@@ -77,11 +77,12 @@ func _ready() -> void:
 	if ranked:
 		# Mode compétitif : l'adversaire est un joueur fictif d'Elo proche, sa force dépend de son Elo.
 		if Profile.opponent.is_empty():
-			Profile.opponent = Opponents.make_opponent(Profile.elo, Profile.king_level, Profile.rng)
+			Profile.opponent = Profile.pick_opponent()
 		opponent = Profile.opponent
 		king_levels[1] = int(opponent["level"])
 		ai_gap = opponent["gap"]
 		ai_form_chance = float(opponent["form_chance"])
+	dmg_mult = Profile.dmg_mult
 	_build_towers()
 	for t in 2:
 		var deck: Array
@@ -94,11 +95,15 @@ func _ready() -> void:
 				evo_prog[0][id] = 0
 		else:
 			var ids: Array = cards.keys()
-			ids.shuffle()
-			if t == 0:
+			if t == 1:
+				# L'IA normale et difficile joue plus souvent les cartes dont les dégâts ont été augmentés.
+				var adapt: bool = (int(opponent["elo"]) >= Opponents.ADAPT_MIN_ELO) if ranked else diff >= 1
+				deck = Opponents.pick_deck(ids, dmg_mult, adapt, Profile.rng)
+			else:
+				ids.shuffle()
 				# Sans profil (tests automatiques), les cartes à évolution/héros sont dans le deck du joueur.
 				ids.sort_custom(func(a, b): return cards[a].has("hero") and not cards[b].has("hero"))
-			deck = ids.slice(0, 8)
+				deck = ids.slice(0, 8)
 			deck.shuffle()
 			for id in deck:
 				forms[t][id] = {"evo": randf() < ai_form_chance, "hero": randf() < ai_form_chance}
@@ -208,7 +213,7 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 	if data.has("hp"):
 		data["hp"] = float(data["hp"]) * lvl_mult
 	if data.has("bolt_dmg"):
-		data["bolt_dmg"] = float(data["bolt_dmg"]) * lvl_mult
+		data["bolt_dmg"] = float(data["bolt_dmg"]) * lvl_mult * float(dmg_mult.get(id, 1.0))
 	var f: Dictionary = forms[team].get(id, {})
 	if f.get("evo", false) and data.has("evolution"):
 		if evo_ready(team, id):
@@ -449,6 +454,8 @@ func play_slot(team: int, slot: int, pos: Vector2) -> void:
 	var id: String = hands[team][slot]
 	elixir[team] -= cards[id]["cost"]
 	spawn(team, id, pos)
+	if ranked:
+		Profile.record_card_use(id)
 	hands[team][slot] = queues[team].pop_front()
 	queues[team].append(id)
 
@@ -655,6 +662,9 @@ func _end_game(winner: int, reason: String) -> void:
 		if not res["reward"].is_empty():
 			var rw: Dictionary = res["reward"]
 			reward_text += "   |   coffre %d étoile%s  +  %s pièces" % [rw["stars"], "s" if rw["stars"] > 1 else "", Profile.fmt(rw["coins"])]
+		if res.has("season_end"):
+			var se: Dictionary = res["season_end"]
+			reward_text += "\nFin de saison %d : Elo %d, place %d sur %d" % [se["season"], se["elo"], se["rank"], se["players"]]
 	if winner == 0:
 		result_text = "VICTOIRE"
 	elif winner == 1:

@@ -58,6 +58,7 @@ func test_opponent_is_generated_when_missing() -> void:
 	free_arena(a)
 	Profile.opponent = {}
 	Profile.elo = 500
+	Profile.ranked_games = 250
 	a = new_arena()
 	check(not a.opponent.is_empty(), "adversaire généré")
 	check(absi(int(a.opponent["elo"]) - 500) <= 100, "Elo proche")
