@@ -403,6 +403,43 @@ func show_collection() -> void:
 		tab.add_theme_font_size_override("font_size", 16)
 		tabs.add_child(tab)
 	root.add_child(tabs)
+	# Nom du deck actif et copie vers un autre deck
+	var tools := HBoxContainer.new()
+	tools.add_theme_constant_override("separation", 8)
+	tools.add_child(_label("Nom du deck :", 16, Color(0.7, 0.85, 1.0)))
+	var name_edit := LineEdit.new()
+	name_edit.text = Profile.deck_name(Profile.active_deck)
+	name_edit.max_length = 14
+	name_edit.custom_minimum_size = Vector2(190, 36)
+	name_edit.name = "NameEdit"
+	name_edit.text_submitted.connect(func(t: String):
+		Profile.rename_deck(Profile.active_deck, t)
+		show_collection())
+	tools.add_child(name_edit)
+	tools.add_child(_button("Renommer", func():
+		Profile.rename_deck(Profile.active_deck, name_edit.text)
+		show_collection(), 120.0))
+	var spacer := Control.new()
+	spacer.custom_minimum_size = Vector2(24, 0)
+	tools.add_child(spacer)
+	tools.add_child(_label("Copier ce deck vers :", 16, Color(0.7, 0.85, 1.0)))
+	var target := OptionButton.new()
+	target.name = "CopyTarget"
+	var targets: Array = []
+	for i in Profile.DECK_COUNT:
+		if i != Profile.active_deck:
+			target.add_item(Profile.deck_name(i))
+			targets.append(i)
+	target.custom_minimum_size = Vector2(150, 36)
+	tools.add_child(target)
+	tools.add_child(_button("Copier", func():
+		Profile.copy_deck(Profile.active_deck, targets[target.selected])
+		show_collection(), 100.0))
+	for b in tools.get_children():
+		if b is Button and not b is OptionButton:
+			b.custom_minimum_size.y = 36
+			b.add_theme_font_size_override("font_size", 16)
+	root.add_child(tools)
 	root.add_child(_label("%s (%d/%d)  -  deck utilisé en match" % [Profile.deck_name(Profile.active_deck), Profile.deck.size(), Profile.DECK_SIZE], 18, Color(0.7, 0.85, 1.0)))
 	var deck_row := HBoxContainer.new()
 	deck_row.add_theme_constant_override("separation", 8)

@@ -108,3 +108,52 @@ func test_selected_card_detail_labels_wrap() -> void:
 			wrapped += 1
 			check(n.custom_minimum_size.x <= 380.0, "largeur bornée : " + n.text)
 	check(wrapped >= 3, "plusieurs étiquettes à retour à la ligne : %d" % wrapped)
+
+
+func line_edit() -> LineEdit:
+	for n in all_nodes(menu.content):
+		if n is LineEdit:
+			return n
+	return null
+
+
+func copy_target() -> OptionButton:
+	for n in all_nodes(menu.content):
+		if n is OptionButton:
+			return n
+	return null
+
+
+func test_rename_the_active_deck_from_the_collection() -> void:
+	menu.show_collection()
+	var e := line_edit()
+	check(e != null, "champ de nom")
+	eq(e.text, "Deck 1")
+	eq(e.max_length, 14)
+	e.text = "Attaque"
+	button_with("Renommer").pressed.emit()
+	eq(Profile.deck_name(0), "Attaque")
+	check(button_with("Attaque  (8/8)") != null, "l'onglet porte le nouveau nom")
+	e = line_edit()
+	e.text = "Défense"
+	e.text_submitted.emit("Défense")
+	eq(Profile.deck_name(0), "Défense", "validation par la touche Entrée")
+
+
+func test_copy_the_active_deck_to_another() -> void:
+	menu.show_collection()
+	var t := copy_target()
+	eq(t.item_count, 4, "les 4 autres decks")
+	t.select(1)
+	button_with("Copier").pressed.emit()
+	eq(Profile.deck_size_of(2), 8, "copié dans le deck 3")
+	eq(Profile.deck_size_of(1), 0)
+	check(button_with("Deck 3  (8/8)") != null)
+
+
+func test_copy_targets_exclude_the_active_deck() -> void:
+	Profile.select_deck(2)
+	menu.show_collection()
+	var t := copy_target()
+	for i in t.item_count:
+		check(t.get_item_text(i) != "Deck 3", "le deck actif n'est pas une destination")
