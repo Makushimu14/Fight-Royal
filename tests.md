@@ -1,0 +1,29 @@
+# Tests
+
+Les tests unitaires sont dans `jeu/tests/unit/` (un fichier `test_*.gd` par domaine). Ils sont lancés par `jeu/tests/test_runner.tscn`.
+
+## Lancer tous les tests
+
+```bash
+"D:/Godot/Godot_v4.7.1-stable_win64_console.exe" --headless --path "D:/projets/vibecoding/jeux vidéo/Fight Royal/jeu" res://tests/test_runner.tscn
+```
+
+- Sortie : une ligne `TESTS : N tests, M vérifications, F échec(s)`, avec le détail des échecs.
+- Code de sortie : 0 si tout passe, 1 sinon.
+- Un seul fichier : ajouter `-- --only=profile` (filtre sur le nom du fichier).
+- Le profil de test est écrit dans `user://test_profile.json` : le vrai profil du joueur n'est jamais modifié.
+- Les erreurs « Parse JSON failed » et « Profil illisible » affichées pendant `test_load_corrupted_file_creates_default` sont attendues.
+
+## Écrire un test
+
+Créer `jeu/tests/unit/test_<domaine>.gd` avec `extends "res://tests/test_case.gd"` et des méthodes `test_*`.
+Assertions : `check(condition, message)`, `eq(obtenu, attendu, message)`, `near(obtenu, attendu, marge, message)`.
+`new_arena()` crée un match isolé (sans boucle physique) et `free_arena()` le détruit : à utiliser dans `before_each` / `after_each`.
+
+## Tests de match simulé
+
+`Godot --headless --path jeu res://scenes/main.tscn -- --autotest` joue un match complet entre deux IA, en accéléré.
+
+## Règle de travail
+
+Tests lancés avant chaque commit ; toute nouvelle fonctionnalité ajoute ses tests unitaires.
