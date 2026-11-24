@@ -19,6 +19,7 @@ config/windows_native_icon="res://art/ui/icon.ico"
 [autoload]
 
 Profile="*res://scripts/profile.gd"
+Sfx="*res://scripts/sfx.gd"
 
 [display]
 

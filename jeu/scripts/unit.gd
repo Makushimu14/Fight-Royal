@@ -183,10 +183,12 @@ func _attack() -> void:
 	cd = d["atk_speed"]
 	var fcol := Color(0.7, 0.85, 1.0) if team == 0 else Color(1.0, 0.65, 0.55)
 	if float(d["range"]) > 30.0:
+		Sfx.play("shoot")
 		main.fx.projectile(position + face * float(d["radius"]), tp, Color(d["color"]).lightened(0.4))
 		if hits == 2:
 			main.fx.projectile(position + face * float(d["radius"]) + Vector2(0, 6), tp, Color(d["color"]).lightened(0.4))
 	else:
+		Sfx.play("hit")
 		main.fx.ring(tp, 18.0, Color(1, 1, 1), 0.18)
 	main.fx.text(tp, str(int(dmg * hits)), fcol)
 

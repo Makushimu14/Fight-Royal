@@ -72,6 +72,7 @@ func _ready() -> void:
 	if autotest:
 		Engine.time_scale = 8.0
 	cards = CardDB.load_all()
+	Sfx.play_music("battle")
 	var diff: int = 1 if autotest else Profile.match_difficulty
 	king_levels[0] = 1 if autotest else Profile.king_level
 	king_levels[1] = maxi(1, int(king_levels[0]) + [-2, 0, 2][diff])
@@ -250,6 +251,7 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 					data[k] = evo[k]
 			data["evolved"] = true
 			stat_evo += 1
+			Sfx.play("evo")
 		else:
 			evo_prog[team][id] = int(evo_prog[team].get(id, 0)) + 1
 	if f.get("hero", false) and data.has("hero"):
@@ -265,6 +267,7 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 	data["level"] = int(levels[team].get(id, 1))  # affiché à côté de la barre de vie
 	if not data.has("art_id"):
 		data["art_id"] = id  # illustration à utiliser (celle de la carte copiée pour le Pantin Écho)
+	Sfx.play("deploy")
 	var n: int = data["count"]
 	for i in n:
 		var u = UnitScript.new()
@@ -350,6 +353,7 @@ func _echo_data(team: int, data: Dictionary) -> Dictionary:
 
 
 func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
+	Sfx.play("bolt" if data["spell_kind"] == "chain_bolt" else "spell")
 	match data["spell_kind"]:
 		"chain_bolt":
 			_chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]))
@@ -412,6 +416,7 @@ func _trigger_mark(z) -> void:
 
 
 func activate_hero(u) -> void:
+	Sfx.play("hero")
 	stat_hero += 1
 	var h: Dictionary = u.d["hero_ability"]
 	var r := float(h["radius"])
@@ -539,6 +544,7 @@ func try_deploy(mp: Vector2) -> void:
 	if cards[id].get("type", "troop") != "spell" and mp.x > CX - BAND - 10.0:
 		return
 	if elixir[0] < cards[id]["cost"]:
+		Sfx.play("error")
 		return
 	play_slot(0, selected, mp)
 	selected = -1
@@ -646,6 +652,7 @@ func _cleanup() -> void:
 				fx.ring(u.position, u.radius_hit() * 3.5, Color(0.9, 0.95, 1.0), 0.6)
 				fx.text(u.position + Vector2(0, -10), "Renaît !", Color(0.9, 0.95, 1.0))
 				continue
+			Sfx.play("die")
 			fx.ring(u.position, u.radius_hit() * 2.2, Color(u.d["color"]).lightened(0.3), 0.4)
 			if u.d.has("death_blast"):
 				var b: Dictionary = u.d["death_blast"]
@@ -685,6 +692,7 @@ func _check_towers() -> void:
 	for t in towers:
 		if t.hp <= 0.0 and not t.counted:
 			t.counted = true
+			Sfx.play("tower_fall")
 			fx.ring(t.position, 90.0, Color(1.0, 0.7, 0.2), 0.7)
 			fx.ring(t.position, 55.0, Color(1.0, 1.0, 0.8), 0.5)
 			if t.kind == "king":
@@ -751,6 +759,8 @@ func _end_game(winner: int, reason: String) -> void:
 		result_text = "DÉFAITE"
 	else:
 		result_text = "ÉGALITÉ"
+	Sfx.stop_music()
+	Sfx.play(["win", "lose", "draw"][winner] if winner >= 0 and winner <= 1 else "draw")
 	if autotest:
 		print("AUTOTEST fin: %s | %s | durée simulée %.0fs | capacités héros %d | évolutions %d | résurrections %d | ferrailleurs %d" % [result_text, result_sub, elapsed, stat_hero, stat_evo, stat_revive, stat_token])
 		get_tree().quit()
