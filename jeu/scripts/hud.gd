@@ -2,6 +2,7 @@ extends Node2D
 # Interface : chrono, couronnes, élixir, main de 4 cartes, résultat.
 
 const Lib := preload("res://scripts/draw_lib.gd")
+const UiTheme := preload("res://scripts/ui_theme.gd")
 
 var main
 var font: Font
@@ -110,6 +111,6 @@ func _draw_card(id: String, r: Rect2, sel: bool, affordable: bool) -> void:
 		if f.get("hero", false) and data.has("hero"):
 			draw_rect(Rect2(r.end.x - 26, r.position.y + 26, 22, 18), Color(1.0, 0.8, 0.2))
 			_text(Vector2(r.end.x - 26, r.position.y + 40), "H", 15, Color(0, 0, 0), 22, HORIZONTAL_ALIGNMENT_CENTER)
-	draw_rect(r, Color(1, 0.9, 0.2) if sel else Color(0, 0, 0, 0.7), false, 3.0)
+	draw_rect(r, Color(1, 0.95, 0.4) if sel else UiTheme.rarity_color(String(data.get("rarity", "commune"))), false, 3.0)
 	if not affordable:
 		draw_rect(r, Color(0, 0, 0, 0.5))

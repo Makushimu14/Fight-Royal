@@ -3,6 +3,7 @@ extends Control
 
 const CardTile := preload("res://scripts/card_tile.gd")
 const Opponents := preload("res://scripts/opponents.gd")
+const UiTheme := preload("res://scripts/ui_theme.gd")
 const League := preload("res://scripts/league.gd")
 const DIFFS := ["Facile", "Normal", "Difficile"]
 const HERO_NAMES := {
@@ -13,15 +14,30 @@ const HERO_NAMES := {
 
 var selected_id := ""
 var content: Control
+var overlay: ColorRect
 var message := ""
 
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	theme = UiTheme.make_theme()
 	var bg := ColorRect.new()
 	bg.color = Color(0.09, 0.11, 0.17)
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(bg)
+	var bg_tex = load("res://art/ui/menu_bg.png") if ResourceLoader.exists("res://art/ui/menu_bg.png") else null
+	if bg_tex != null:
+		var pic := TextureRect.new()
+		pic.texture = bg_tex
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		add_child(pic)
+	overlay = ColorRect.new()
+	overlay.color = Color(0.03, 0.05, 0.12, 0.5)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(overlay)
 	content = Control.new()
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(content)
@@ -45,6 +61,8 @@ func _ready() -> void:
 			selected_id = a.substr(9)
 		if a.begins_with("--shot="):
 			shot = a.substr(7)
+	if "--main" in args:
+		show_main()
 	if "--collection" in args:
 		show_collection()
 	if "--ranked" in args:
@@ -64,7 +82,8 @@ func _ready() -> void:
 		get_tree().quit()
 
 
-func _clear() -> void:
+func _clear(dim: float = 0.5) -> void:
+	overlay.color.a = dim
 	for c in content.get_children():
 		content.remove_child(c)
 		c.queue_free()
@@ -79,48 +98,95 @@ func _label(text: String, size: int, col: Color = Color(1, 1, 1), align := HORIZ
 	return l
 
 
-func _button(text: String, cb: Callable, width: float = 360.0) -> Button:
+func _button(text: String, cb: Callable, width: float = 360.0, primary: bool = false) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(width, 48)
-	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_font_size_override("font_size", 22 if primary else 20)
+	if primary:
+		b.theme_type_variation = "PrimaryButton"
 	b.pressed.connect(cb)
 	return b
+
+
+# Écran centré : panneau sombre au milieu de l'écran ; renvoie la colonne où ajouter les éléments.
+func _center_panel(separation: int = 14) -> VBoxContainer:
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.add_child(center)
+	var panel := PanelContainer.new()
+	center.add_child(panel)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", separation)
+	panel.add_child(vb)
+	return vb
+
+
+# Petite pastille d'information (niveau du roi, pièces, Elo).
+func _pill(text: String, col: Color) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.theme_type_variation = "PillPanel"
+	p.add_child(_label(text, 20, col))
+	return p
 
 
 # ---------- Menu principal ----------
 
 func show_main() -> void:
-	_clear()
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	content.add_child(center)
+	_clear(0.0)
+	# Pastilles d'information en haut à gauche
+	var bar := HBoxContainer.new()
+	bar.position = Vector2(24, 20)
+	bar.add_theme_constant_override("separation", 10)
+	bar.add_child(_pill("Roi niveau %s" % Profile.fmt(Profile.king_level), Color(1.0, 0.9, 0.5)))
+	bar.add_child(_pill("%s pièces" % Profile.fmt(Profile.coins), Color(1.0, 0.82, 0.25)))
+	bar.add_child(_pill("Elo %d" % Profile.elo, Color(0.6, 0.85, 1.0)))
+	content.add_child(bar)
+	# Logo
+	if ResourceLoader.exists("res://art/ui/logo.png"):
+		var logo := TextureRect.new()
+		logo.texture = load("res://art/ui/logo.png")
+		logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		logo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		logo.position = Vector2(340, 40)
+		logo.size = Vector2(600, 160)
+		content.add_child(logo)
+	else:
+		var title := _label("FIGHT ROYAL", 64, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER)
+		title.position = Vector2(340, 60)
+		title.size = Vector2(600, 100)
+		content.add_child(title)
+	# Boutons
+	var row_center := HBoxContainer.new()
+	row_center.alignment = BoxContainer.ALIGNMENT_CENTER
+	row_center.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	row_center.offset_top = 215.0
+	content.add_child(row_center)
+	var panel := PanelContainer.new()
+	row_center.add_child(panel)
 	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 14)
-	center.add_child(vb)
-	vb.add_child(_label("FIGHT ROYAL", 64, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
-	vb.add_child(_label("Niveau du roi %s   |   Pièces %s   |   Elo %d" % [Profile.fmt(Profile.king_level), Profile.fmt(Profile.coins), Profile.elo], 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 10)
-	row.add_child(_label("Difficulté :", 20))
+	vb.add_theme_constant_override("separation", 9)
+	panel.add_child(vb)
+	vb.add_child(_button("Compétitif", show_ranked, 360.0, true))
+	var train := HBoxContainer.new()
+	train.add_theme_constant_override("separation", 8)
+	train.add_child(_button("Entraînement", _start_training, 224.0))
 	var opt := OptionButton.new()
 	for d in DIFFS:
 		opt.add_item(d)
 	opt.select(Profile.match_difficulty)
-	opt.add_theme_font_size_override("font_size", 20)
+	opt.custom_minimum_size = Vector2(128, 48)
+	opt.add_theme_font_size_override("font_size", 18)
 	opt.item_selected.connect(func(i: int): Profile.match_difficulty = i)
-	row.add_child(opt)
-	vb.add_child(row)
-	vb.add_child(_button("Compétitif", show_ranked))
-	vb.add_child(_button("Classement et saisons", show_leaderboard))
-	vb.add_child(_button("Entraînement (sans Elo ni récompense)", _start_training))
+	train.add_child(opt)
+	vb.add_child(train)
 	vb.add_child(_button("Collection et deck", show_collection))
 	vb.add_child(_button("Coffres (%d)" % Profile.chests.size(), show_chests))
+	vb.add_child(_button("Classement et saisons", show_leaderboard))
 	vb.add_child(_button("Quitter", func(): get_tree().quit()))
 	var dev := _button("Outils de test : +5 coffres, +2000 pièces", func():
 		Profile.grant_dev_pack()
-		show_main())
+		show_main(), 360.0)
 	dev.modulate = Color(1, 1, 1, 0.55)
 	vb.add_child(dev)
 	if message != "":
@@ -141,12 +207,7 @@ func _start_training() -> void:
 
 func show_ranked() -> void:
 	_clear()
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	content.add_child(center)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 16)
-	center.add_child(vb)
+	var vb := _center_panel(16)
 	vb.add_child(_label("Compétitif", 44, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
 	vb.add_child(_label("Elo %d" % Profile.elo, 56, Color(0.6, 0.85, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
 	vb.add_child(_label("Saison %d  -  parties : %d / %d" % [Profile.season, Profile.ranked_games, Profile.RANKED_SEASON_GAMES], 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
@@ -180,7 +241,9 @@ func show_leaderboard() -> void:
 	content.add_child(margin)
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 10)
-	margin.add_child(root)
+	var frame := PanelContainer.new()
+	margin.add_child(frame)
+	frame.add_child(root)
 	var head := HBoxContainer.new()
 	head.add_child(_label("Classement et saisons", 32, Color(1, 0.9, 0.4)))
 	var sp := Control.new()
@@ -229,12 +292,7 @@ func show_leaderboard() -> void:
 func show_season_summary() -> void:
 	var s := Profile.take_season_summary()
 	_clear()
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	content.add_child(center)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 14)
-	center.add_child(vb)
+	var vb := _center_panel(14)
 	vb.add_child(_label("Saison %d terminée !" % int(s["season"]), 48, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
 	vb.add_child(_label("Elo final %d  -  place %d sur %d" % [int(s["elo"]), int(s["rank"]), int(s["players"])], 26, Color(0.6, 0.85, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
 	var names_n: Array = []
@@ -257,12 +315,7 @@ const STAR_COLORS := [Color(0.75, 0.75, 0.8), Color(0.45, 0.85, 0.5), Color(0.4,
 
 func show_chests() -> void:
 	_clear()
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	content.add_child(center)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 16)
-	center.add_child(vb)
+	var vb := _center_panel(16)
 	vb.add_child(_label("Coffres", 44, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
 	if Profile.chests.is_empty():
 		vb.add_child(_label("Aucun coffre. Gagne un match pour en obtenir un !", 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
@@ -282,12 +335,7 @@ func show_chests() -> void:
 
 func show_chest_result(res: Dictionary) -> void:
 	_clear()
-	var center := CenterContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	content.add_child(center)
-	var vb := VBoxContainer.new()
-	vb.add_theme_constant_override("separation", 14)
-	center.add_child(vb)
+	var vb := _center_panel(14)
 	var stars := int(res["stars"])
 	vb.add_child(_label("Coffre %d étoile%s !" % [stars, "s" if stars > 1 else ""], 44, STAR_COLORS[stars - 1], HORIZONTAL_ALIGNMENT_CENTER))
 	vb.add_child(_label("+ %s pièces" % Profile.fmt(int(res["coins"])), 26, Color(1, 0.9, 0.5), HORIZONTAL_ALIGNMENT_CENTER))
@@ -322,7 +370,9 @@ func show_collection() -> void:
 	content.add_child(margin)
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 10)
-	margin.add_child(root)
+	var frame := PanelContainer.new()
+	margin.add_child(frame)
+	frame.add_child(root)
 
 	var head := HBoxContainer.new()
 	head.add_child(_label("Collection et deck", 30, Color(1, 0.9, 0.4)))
