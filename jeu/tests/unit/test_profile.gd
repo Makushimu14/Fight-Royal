@@ -160,9 +160,13 @@ func test_form_requires_unlock_and_card_support() -> void:
 	check(Profile.form_on(id, "evo"), "évolution débloquée et activée")
 	Profile.set_form(id, "evo", false)
 	check(not Profile.form_on(id, "evo"), "évolution désactivée")
-	Profile.owned["soldat"]["evo"] = true
-	Profile.set_form("soldat", "evo", true)
-	check(not Profile.form_on("soldat", "evo"), "le Soldat n'a pas d'évolution")
+	# Une carte sans évolution (fiche fictive) ne peut pas être évoluée, même débloquée.
+	Profile.cards["carte_test"] = {"name": "Test", "cost": 1}
+	Profile.owned["carte_test"] = {"level": 1, "copies": 0, "evo": true, "hero": false}
+	Profile.set_form("carte_test", "evo", true)
+	check(not Profile.form_on("carte_test", "evo"), "carte sans évolution")
+	Profile.cards.erase("carte_test")
+	Profile.owned.erase("carte_test")
 
 
 # ---------- Sauvegarde ----------

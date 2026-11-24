@@ -9,6 +9,20 @@ const REQUIRED_UNIT := ["hp", "dmg", "range", "speed", "atk_speed", "count", "ra
 const REQUIRED_SPELL := ["spell_kind", "area"]
 
 
+# Transforme récursivement chaque champ « color » (tableau de 3 nombres) en Color : cartes, jetons, invocations.
+static func _convert_colors(v) -> void:
+	if v is Dictionary:
+		for k in v.keys():
+			if k == "color" and v[k] is Array:
+				var c: Array = v[k]
+				v[k] = Color(c[0], c[1], c[2])
+			else:
+				_convert_colors(v[k])
+	elif v is Array:
+		for item in v:
+			_convert_colors(item)
+
+
 static func load_all() -> Dictionary:
 	var cards := {}
 	var dir := DirAccess.open(CARDS_DIR)
@@ -37,11 +51,7 @@ static func load_all() -> Dictionary:
 				ok = false
 		if not ok:
 			continue
-		var c: Array = parsed["color"]
-		parsed["color"] = Color(c[0], c[1], c[2])
-		if parsed.has("death_token"):
-			var tc: Array = parsed["death_token"]["color"]
-			parsed["death_token"]["color"] = Color(tc[0], tc[1], tc[2])
+		_convert_colors(parsed)
 		for key in ["cost", "count"]:
 			if parsed.has(key):
 				parsed[key] = int(parsed[key])

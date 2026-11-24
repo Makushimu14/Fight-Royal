@@ -1,0 +1,11 @@
+{
+	"icon": "",
+	"name": "Nid de ronces", "rarity": "rare", "type": "building",
+	"cost": 3, "hp": 600, "dmg": 0, "range": 0, "speed": 0, "atk_speed": 1.0,
+	"count": 1, "radius": 20, "targets": "all", "color": [0.3, 0.55, 0.2],
+	"lifetime": 25, "spawn_interval": 4.0,
+	"spawn_token": {"icon": "dagger", "name": "Ronceron", "hp": 120, "dmg": 35, "range": 8, "speed": 55, "atk_speed": 0.9, "count": 1, "radius": 9, "targets": "all", "color": [0.3, 0.55, 0.2]},
+	"evolution": {"cycles": 1, "spawn_interval": 2.5},
+	"hero": {"ability": "summon", "name": "Floraison", "cost": 2, "cooldown": 18, "radius": 150, "count": 4,
+		"token": {"icon": "dagger", "name": "Ronceron", "hp": 120, "dmg": 35, "range": 8, "speed": 55, "atk_speed": 0.9, "count": 1, "radius": 9, "targets": "all", "color": [0.3, 0.55, 0.2]}}
+}

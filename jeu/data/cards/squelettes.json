@@ -1,1 +1,10 @@
-{"icon": "dagger", "name": "Squelettes", "cost": 1, "hp": 70, "dmg": 40, "range": 8, "speed": 50, "atk_speed": 1.0, "count": 3, "radius": 9, "targets": "all", "color": [0.92, 0.92, 0.85]}
+{
+	"icon": "dagger",
+	"name": "Légion d'os", "rarity": "commune", "type": "troop",
+	"cost": 1, "hp": 70, "dmg": 40, "range": 8, "speed": 50, "atk_speed": 1.0,
+	"count": 3, "radius": 9, "targets": "all", "color": [0.92, 0.92, 0.85],
+	"death_blast": {"radius": 45, "dmg": 40},
+	"evolution": {"cycles": 1, "count": 4, "death_blast": {"radius": 60, "dmg": 70}},
+	"hero": {"ability": "summon", "name": "Appel des os", "cost": 2, "cooldown": 16, "radius": 150, "count": 3,
+		"token": {"icon": "dagger", "name": "Squelette", "hp": 70, "dmg": 40, "range": 8, "speed": 50, "atk_speed": 1.0, "count": 1, "radius": 9, "targets": "all", "color": [0.92, 0.92, 0.85], "death_blast": {"radius": 45, "dmg": 40}}}
+}
