@@ -218,11 +218,13 @@ func find_target(u):
 		return best
 	bd = INF
 	if u.d["targets"] == "all":
+		# Une troupe à longue portée voit au moins aussi loin qu'elle tire (sinon elle ignore des ennemis qu'elle pourrait frapper).
+		var aggro := maxf(AGGRO, float(u.d["range"]) + float(u.d["radius"]))
 		for o in units:
 			if o.team == u.team or o.hp <= 0.0:
 				continue
 			var dd: float = u.position.distance_to(o.position)
-			if dd <= AGGRO and dd < bd:
+			if dd - o.radius_hit() <= aggro and dd < bd:
 				bd = dd
 				best = o
 		if best != null:
