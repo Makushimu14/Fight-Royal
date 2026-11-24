@@ -1,7 +1,13 @@
 extends Node2D
 # Tour du roi ou de princesse, dessinée en château vu du dessus.
 
+const Lib := preload("res://scripts/draw_lib.gd")
+# Les tours de princesse atteignent la fin du pont : de la tour (x=260) au bord du pont (x=610), 350 pixels.
+const PRINCESS_RANGE := 365.0
+const KING_RANGE := 250.0
+
 var team := 0
+var level := 1
 var kind := "princess"
 var hp := 0.0
 var max_hp := 0.0
@@ -17,6 +23,7 @@ var hit_t := 0.0
 
 
 func setup(t: int, k: String, m, lvl: int = 1) -> void:
+	level = lvl
 	team = t
 	kind = k
 	main = m
@@ -24,13 +31,13 @@ func setup(t: int, k: String, m, lvl: int = 1) -> void:
 	if k == "king":
 		max_hp = 2400.0
 		dmg = 60.0
-		rng = 250.0
+		rng = KING_RANGE
 		atk = 1.0
 		active = false
 	else:
 		max_hp = 1400.0
 		dmg = 55.0
-		rng = 255.0
+		rng = PRINCESS_RANGE
 		atk = 0.8
 	var mult := Profile.stat_mult(lvl)
 	max_hp *= mult
@@ -104,5 +111,6 @@ func _draw() -> void:
 	var y := h + 6.0
 	draw_rect(Rect2(-w / 2.0, y, w, 6.0), Color(0, 0, 0, 0.6))
 	draw_rect(Rect2(-w / 2.0, y, w * clampf(hp / max_hp, 0.0, 1.0), 6.0), col.lightened(0.2))
+	Lib.draw_level_badge(self, Vector2(-w / 2.0 - 2.0, y + 3.0), level, col)
 	draw_string_outline(ThemeDB.fallback_font, Vector2(-w / 2.0, y + 20), str(int(hp)), HORIZONTAL_ALIGNMENT_CENTER, w, 13, 4, Color(0, 0, 0, 0.8))
 	draw_string(ThemeDB.fallback_font, Vector2(-w / 2.0, y + 20), str(int(hp)), HORIZONTAL_ALIGNMENT_CENTER, w, 13, Color(1, 1, 1))

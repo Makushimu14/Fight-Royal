@@ -13,6 +13,9 @@ Jeu PC de stratégie en temps réel, 100 % solo contre IA, inspiré du fonctionn
 ## 2. Règles de base (reprises de Clash Royale)
 - Arène à 2 voies séparées par une rivière avec 2 ponts. Chaque camp a 2 tours de princesse et 1 tour du roi.
 - Match de 3 minutes, puis prolongation (mort subite) en cas d'égalité ; départage par PV des tours si l'égalité persiste.
+- **Verrouillage de la cible** : une troupe qui a commencé à attaquer garde sa cible jusqu'à ce que celle-ci soit détruite. Elle ne change pas d'agro quand une nouvelle troupe ennemie arrive. Seuls un étourdissement ou un éclair adverse (Éclair en Chaîne) la font choisir une nouvelle cible.
+- **Portée des tours** : les tours de princesse tirent dès la sortie du pont (portée de 365 pixels, 350 pour atteindre le bord du pont). La tour du roi garde 250 pixels.
+- **Plateau** : chaque troupe et chaque tour affiche sa barre de vie en permanence, avec le niveau de la carte (ou de la tour du roi) à gauche.
 - **Élixir** : 10 maximum, régénération normale puis x2 (dernière minute) puis x3 (prolongation). Départ à 5.
 - **Deck de 8 cartes**, main de 4 cartes, file de cycle : la carte jouée est remplacée par la suivante.
 - Types de cartes : troupe, bâtiment, sort.
@@ -75,6 +78,7 @@ Lors de la réinitialisation de saison :
 
 ### Classement de saison
 - Population fictive : **5 000 profils**. Sauvegarde : **un seul profil local**.
+- **Implémentation (v1)** : chaque joueur fictif a un Elo « objectif » de fin de saison (la plupart entre 500 et 3 500, une minorité au-dessus de 5 000). Pendant la saison, son Elo progresse linéairement de 0 à cet objectif en même temps que les parties du joueur. Ses adversaires sont tirés dans cette ligue parmi les joueurs d'Elo actuel proche (fenêtre ±100, élargie si besoin). À la 500e partie classée, la saison se termine : place finale (1 + nombre de joueurs fictifs strictement meilleurs), équilibrage des cartes, places attribuées aux joueurs fictifs (affichées en début de partie pour le top 1 000), nouveaux objectifs (70 % de l'ancien + 30 % d'un nouveau tirage), Elo du joueur remis à 0. Le comptage d'usage ne porte que sur les parties classées. Les noms sont déduits du numéro du joueur fictif (stables et uniques).
 - Une **saison** correspond à une série de 500 parties compétitives (jusqu'au reset de l'Elo).
 - Un **écran de classement** est consultable en permanence, avec l'historique de chaque saison : Elo final et place obtenue.
 - Le jeu étant 100 % solo, le classement compare le joueur à une **population de joueurs fictifs** (profils générés avec nom, Elo et résultats de saison) : ils sont à la fois les adversaires du matchmaking et les autres entrées du classement.
@@ -88,6 +92,8 @@ Lors de la réinitialisation de saison :
 - Chaque IA a **son propre deck et ses propres niveaux de cartes**.
 - Comportement : choisit la voie à attaquer, se défend par contre-attaque, gère l'élixir, utilise les capacités de héros.
 - En compétitif, la force augmente avec l'Elo (réactivité, qualité du deck, niveaux).
+- **Implémentation (v1)** : l'adversaire est un joueur fictif (nom, Elo) dont l'Elo est tiré à ±100 de celui du joueur. Le niveau de ses cartes et de ses tours vaut le niveau du roi du joueur, ajusté de ±1 selon l'écart d'Elo. Son délai entre deux actions passe de 4-8 s (Elo 0) à 1,3-3 s (Elo 5 000 et plus), et la chance que chaque carte de son deck soit en évolution ou en héros passe de 20 % à 90 %.
+- **Récompenses** : seul le mode compétitif change l'Elo et donne coffre et pièces ; l'entraînement n'a ni Elo ni récompense.
 
 ## 10. Architecture prévue (Godot)
 - `data/cards/` : une ressource par carte (nom, coût, rareté, type, stats de base, évolution ou héros, capacités).

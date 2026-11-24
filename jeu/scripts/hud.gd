@@ -24,6 +24,11 @@ func _draw() -> void:
 		label = "PROLONGATION " + label
 	_text(Vector2(110, 28), label, 22, Color(1, 1, 1))
 	_text(Vector2(440, 28), "Vous %d  -  %d Ennemi" % [main.crowns(0), main.crowns(1)], 22, Color(1, 0.9, 0.4), 400, HORIZONTAL_ALIGNMENT_CENTER)
+	if main.ranked:
+		_text(Vector2(790, 28), "%s  (Elo %d)" % [main.opponent["name"], int(main.opponent["elo"])], 18, Color(1, 0.6, 0.55), 390, HORIZONTAL_ALIGNMENT_RIGHT)
+		var lr := int(main.opponent.get("last_rank", 0))
+		if lr >= 1 and lr <= 1000:
+			_text(Vector2(790, 48), "Saison %d : n° %d" % [int(main.opponent["last_season"]), lr], 15, Color(1, 0.85, 0.3), 390, HORIZONTAL_ALIGNMENT_RIGHT)
 	_text(Vector2(830, 600), "Clic sur une carte puis sur ta moitié", 14, Color(1, 1, 1, 0.6))
 	_text(Vector2(830, 620), "de l'arène, ou glisser-déposer.", 14, Color(1, 1, 1, 0.6))
 	_text(Vector2(830, 640), "Clic droit ou Échap : annuler.", 14, Color(1, 1, 1, 0.6))
@@ -74,7 +79,9 @@ func _draw() -> void:
 		var col := Color(0.4, 1, 0.5) if main.result_text == "VICTOIRE" else (Color(1, 0.4, 0.4) if main.result_text == "DÉFAITE" else Color(1, 1, 0.6))
 		_text(Vector2(0, 320), main.result_text, 72, col, 1280, HORIZONTAL_ALIGNMENT_CENTER)
 		_text(Vector2(0, 370), main.result_sub, 24, Color(1, 1, 1), 1280, HORIZONTAL_ALIGNMENT_CENTER)
-		_text(Vector2(0, 420), "Clic pour rejouer", 20, Color(1, 1, 1, 0.8), 1280, HORIZONTAL_ALIGNMENT_CENTER)
+		if main.reward_text != "":
+			_text(Vector2(0, 420), main.reward_text, 24, Color(1.0, 0.85, 0.3), 1280, HORIZONTAL_ALIGNMENT_CENTER)
+		_text(Vector2(0, 470), "Clic pour continuer", 20, Color(1, 1, 1, 0.8), 1280, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _draw_card(id: String, r: Rect2, sel: bool, affordable: bool) -> void:

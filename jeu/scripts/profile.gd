@@ -1,34 +1,57 @@
 extends Node
-# Profil du joueur (autoload « Profile ») : collection, niveaux, pièces, deck, Elo, sauvegarde locale.
+# Profil du joueur (autoload « Profile ») : collection, niveaux, pièces, coffres, deck, Elo, sauvegarde locale.
 # Un seul profil local, enregistré dans user://profile.json.
 
 const CardDB := preload("res://scripts/card_db.gd")
+const League := preload("res://scripts/league.gd")
+const Opponents := preload("res://scripts/opponents.gd")
 const SAVE_PATH := "user://profile.json"
 const MAX_LEVEL := 2147483647
 const DECK_SIZE := 8
 const KING_CARDS_NEEDED := 10
 
-# Valeurs de départ provisoires : tout est débloqué pour pouvoir tout tester.
-# À retirer quand les coffres donneront les cartes, évolutions et héros.
-const DEV_START_COINS := 2000
-const DEV_START_COPIES := 30
-const DEFAULT_DECK := ["soldat", "archers", "gobelins", "gardien_mousse", "alchimiste", "braisillon", "eclair_chaine", "phare_sombre"]
+# Cartes de départ (niveau 1, sans évolution ni héros).
+const STARTER_CARDS := ["soldat", "archers", "gobelins", "gardien_mousse", "alchimiste", "braisillon", "eclair_chaine", "phare_sombre"]
+
+# Coffres : chance qu'une victoire donne un coffre de 1, 2, 3, 4 ou 5 étoiles.
+const CHEST_STAR_WEIGHTS := [70.0, 20.0, 7.0, 2.5, 0.5]
+# Poids de tirage des cartes selon leur rareté.
+const RARITY_WEIGHTS := {"commune": 60.0, "rare": 25.0, "épique": 12.0, "légendaire": 3.0}
+# Chance, par tirage de carte, de débloquer une évolution ou un héros (coffres 3 étoiles et plus).
+const UNLOCK_CHANCE := {3: 0.10, 4: 0.15, 5: 0.25}
+
+const RANKED_SEASON_GAMES := 500  # parties classées par saison : l'Elo repart à 0 ensuite
+const BALANCE_COUNT := 3  # cartes les plus (moins) utilisées nerfées (buffées) à chaque fin de saison
+const NERF_FACTOR := 0.9
+const BUFF_FACTOR := 1.1
 
 var cards := {}  # définitions de toutes les cartes (depuis data/cards)
 var coins := 0
 var king_level := 1
 var owned := {}  # id -> {"level": int, "copies": int, "evo": bool, "hero": bool}
+var chests: Array = []  # étoiles de chaque coffre non ouvert
 var deck: Array = []
 var deck_forms := {}  # id -> {"evo": bool, "hero": bool}
 var elo := 0
 var ranked_games := 0
+var season := 1
+var usage := {}  # id -> déploiements de la saison en cours (joueur et IA confondus, parties classées)
+var dmg_mult := {}  # id -> multiplicateur de dégâts cumulé par l'équilibrage de saison
+var season_history: Array = []  # une entrée par saison terminée : {"season", "elo", "rank", "games", "players"}
+var league_targets: Array = []  # Elo de fin de saison de chaque joueur fictif
+var league_ranks: Array = []  # place de chaque joueur fictif à la saison précédente (0 = aucune)
+var pending_summary := {}  # résumé de la dernière fin de saison, affiché une fois dans le menu
+var rng := RandomNumberGenerator.new()
+var save_path := SAVE_PATH  # modifiable par les tests pour ne pas toucher au vrai profil
 
 # Paramètres de la prochaine partie (0 facile, 1 normal, 2 difficile)
 var match_difficulty := 1
-var match_mode := "training"
+var match_mode := "training"  # "training" (sans Elo ni récompense) ou "ranked"
+var opponent := {}  # adversaire de la prochaine partie classée (voir opponents.gd)
 
 
 func _ready() -> void:
+	rng.randomize()
 	cards = CardDB.load_all()
 	load_profile()
 
@@ -84,6 +107,193 @@ func _update_king() -> void:
 		king_level += 1
 
 
+# ---------- Elo (mode compétitif) ----------
+
+# Victoire : +20 +4 par tour ennemie détruite +3 par tour alliée encore en vie.
+# Défaite : -(30 -2 par tour ennemie détruite -2 par tour alliée en vie).
+# La tour du roi détruite compte pour 3 tours ; les nombres sont bornés entre 0 et 3.
+static func elo_delta(won: bool, enemy_towers_destroyed: int, own_towers_alive: int) -> int:
+	var destroyed := clampi(enemy_towers_destroyed, 0, 3)
+	var alive := clampi(own_towers_alive, 0, 3)
+	if won:
+		return 20 + 4 * destroyed + 3 * alive
+	return -(30 - 2 * destroyed - 2 * alive)
+
+
+# Enregistre une partie classée. winner : 0 = joueur, 1 = adversaire, -1 = égalité (Elo inchangé).
+# L'Elo ne descend jamais sous 0. Une victoire donne aussi un coffre et des pièces.
+func record_ranked_result(winner: int, crowns_won: int, own_towers_alive: int) -> Dictionary:
+	var delta := 0
+	if winner == 0:
+		delta = elo_delta(true, crowns_won, own_towers_alive)
+	elif winner == 1:
+		delta = elo_delta(false, crowns_won, own_towers_alive)
+	delta = maxi(delta, -elo)
+	elo += delta
+	ranked_games += 1
+	var res := {"delta": delta, "elo": elo, "games": ranked_games, "reward": {}}
+	if winner == 0:
+		res["reward"] = award_victory()
+	else:
+		save_profile()
+	if ranked_games >= RANKED_SEASON_GAMES:
+		res["season_end"] = end_season()
+	return res
+
+
+# ---------- Saisons, équilibrage des cartes et classement ----------
+
+# Compte un déploiement de carte (joueur ou IA) pour l'équilibrage de fin de saison.
+func record_card_use(id: String) -> void:
+	usage[id] = int(usage.get(id, 0)) + 1
+
+
+# Les 3 cartes les plus utilisées perdent 10 % de dégâts, les 3 moins utilisées en gagnent 10 %.
+# Les effets se cumulent d'une saison à l'autre sans bornes ; en cas d'égalité, le hasard départage.
+func _balance_cards() -> Dictionary:
+	var rows: Array = []
+	for id in cards:
+		rows.append([int(usage.get(id, 0)), rng.randf(), id])
+	rows.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var n := mini(BALANCE_COUNT, rows.size() / 2)
+	var nerfed: Array = []
+	var buffed: Array = []
+	for i in n:
+		nerfed.append(rows[i][2])
+		buffed.append(rows[rows.size() - 1 - i][2])
+	for id in nerfed:
+		dmg_mult[id] = float(dmg_mult.get(id, 1.0)) * NERF_FACTOR
+	for id in buffed:
+		dmg_mult[id] = float(dmg_mult.get(id, 1.0)) * BUFF_FACTOR
+	return {"nerfed": nerfed, "buffed": buffed}
+
+
+# Place actuelle du joueur parmi les joueurs fictifs (qui progressent avec la saison).
+func current_rank() -> int:
+	var values: Array = []
+	for t in league_targets:
+		values.append(League.current_elo(int(t), ranked_games))
+	return League.rank_of(elo, values)
+
+
+# Termine la saison : place finale, équilibrage des cartes, nouvelle saison avec Elo à 0.
+func end_season() -> Dictionary:
+	var final_elo := elo
+	var final_games := ranked_games
+	var rank := League.rank_of(final_elo, league_targets)
+	var balance := _balance_cards()
+	season_history.append({"season": season, "elo": final_elo, "rank": rank, "games": final_games, "players": league_targets.size() + 1})
+	league_ranks = League.assign_ranks(league_targets)
+	league_targets = League.next_season_targets(league_targets, rng)
+	var summary := {"season": season, "elo": final_elo, "rank": rank, "players": league_targets.size() + 1, "nerfed": balance["nerfed"], "buffed": balance["buffed"]}
+	season += 1
+	elo = 0
+	ranked_games = 0
+	usage = {}
+	pending_summary = summary
+	save_profile()
+	return summary
+
+
+func take_season_summary() -> Dictionary:
+	var s := pending_summary
+	pending_summary = {}
+	save_profile()
+	return s
+
+
+# Adversaire du prochain match classé, tiré dans la ligue.
+func pick_opponent() -> Dictionary:
+	return Opponents.pick_from_league(elo, king_level, ranked_games, league_targets, league_ranks, season, rng)
+
+
+# ---------- Coffres et récompenses ----------
+
+func _weighted_index(weights: Array) -> int:
+	var total := 0.0
+	for w in weights:
+		total += float(w)
+	var r := rng.randf() * total
+	for i in weights.size():
+		r -= float(weights[i])
+		if r < 0.0:
+			return i
+	return weights.size() - 1
+
+
+# Un coffre 1 étoile peut devenir un coffre de 2 à 5 étoiles.
+func roll_chest_stars() -> int:
+	return _weighted_index(CHEST_STAR_WEIGHTS) + 1
+
+
+# Récompense d'une victoire : un coffre et la moitié du coût d'amélioration d'une carte au niveau du roi.
+func award_victory() -> Dictionary:
+	var gained := upgrade_coins_cost(king_level) / 2
+	var stars := roll_chest_stars()
+	coins += gained
+	chests.append(stars)
+	save_profile()
+	return {"coins": gained, "stars": stars}
+
+
+func _pick_card() -> String:
+	var ids: Array = cards.keys()
+	ids.sort()
+	var weights: Array = []
+	for id in ids:
+		weights.append(RARITY_WEIGHTS.get(String(cards[id].get("rarity", "commune")), 10.0))
+	return ids[_weighted_index(weights)]
+
+
+func _unlock_candidates() -> Array:
+	var out: Array = []
+	for id in owned:
+		var c: Dictionary = cards[id]
+		if c.has("evolution") and not bool(owned[id]["evo"]):
+			out.append([id, "evo"])
+		if c.has("hero") and not bool(owned[id]["hero"]):
+			out.append([id, "hero"])
+	out.sort()
+	return out
+
+
+# Ouvre le premier coffre : n tirages de cartes, des pièces et, dès 3 étoiles, une chance de débloquer évolution ou héros.
+func open_chest() -> Dictionary:
+	if chests.is_empty():
+		return {}
+	var stars: int = int(chests.pop_front())
+	var copies_per_draw := upgrade_copies_needed(king_level)
+	var coins_gain := stars * (upgrade_coins_cost(king_level) / 2)
+	coins += coins_gain
+	var draws: Array = []
+	var unlocks: Array = []
+	for i in stars:
+		var id := _pick_card()
+		var is_new := not owned.has(id)
+		if is_new:
+			owned[id] = {"level": 1, "copies": 0, "evo": false, "hero": false}
+		owned[id]["copies"] = int(owned[id]["copies"]) + copies_per_draw
+		draws.append({"id": id, "copies": copies_per_draw, "new": is_new})
+		var chance: float = UNLOCK_CHANCE.get(stars, 0.0)
+		if chance > 0.0 and rng.randf() < chance:
+			var cand := _unlock_candidates()
+			if not cand.is_empty():
+				var pick: Array = cand[rng.randi() % cand.size()]
+				owned[pick[0]][pick[1]] = true
+				unlocks.append({"id": pick[0], "form": pick[1]})
+	_update_king()
+	save_profile()
+	return {"stars": stars, "coins": coins_gain, "draws": draws, "unlocks": unlocks}
+
+
+# Outil de test provisoire : ajoute des coffres et des pièces.
+func grant_dev_pack() -> void:
+	coins += 2000
+	for i in 5:
+		chests.append(roll_chest_stars())
+	save_profile()
+
+
 # ---------- Deck ----------
 
 func in_deck(id: String) -> bool:
@@ -131,52 +341,67 @@ static func fmt(n: int) -> String:
 
 # ---------- Sauvegarde ----------
 
-func _default_profile() -> void:
-	coins = DEV_START_COINS
+# Nouveau profil : 8 cartes de départ au niveau 1. Avec dev = true, tout est débloqué (tests).
+func _default_profile(dev: bool = false) -> void:
+	coins = 2000 if dev else 0
 	king_level = 1
 	owned = {}
-	for id in cards:
-		owned[id] = {"level": 1, "copies": DEV_START_COPIES, "evo": true, "hero": true}
+	chests = []
 	deck = []
-	for id in DEFAULT_DECK:
-		if owned.has(id):
-			deck.append(id)
-	for id in cards:
-		if deck.size() >= DECK_SIZE:
-			break
-		if not deck.has(id):
-			deck.append(id)
 	deck_forms = {}
-	for id in deck:
-		deck_forms[id] = {"evo": true, "hero": true}
+	var ids: Array = cards.keys() if dev else STARTER_CARDS
+	for id in ids:
+		if cards.has(id):
+			owned[id] = {"level": 1, "copies": 30 if dev else 0, "evo": dev, "hero": dev}
+	for id in STARTER_CARDS:
+		if owned.has(id) and deck.size() < DECK_SIZE:
+			deck.append(id)
+			deck_forms[id] = {"evo": true, "hero": true}
 	elo = 0
 	ranked_games = 0
+	season = 1
+	usage = {}
+	dmg_mult = {}
+	season_history = []
+	league_targets = League.initial_targets(League.PLAYER_COUNT, rng)
+	league_ranks = []
+	league_ranks.resize(League.PLAYER_COUNT)
+	league_ranks.fill(0)
+	pending_summary = {}
 
 
 func save_profile() -> void:
 	var data := {
-		"version": 1,
+		"version": 2,
 		"coins": coins,
 		"king_level": king_level,
 		"owned": owned,
+		"chests": chests,
 		"deck": deck,
 		"deck_forms": deck_forms,
 		"elo": elo,
 		"ranked_games": ranked_games,
+		"season": season,
+		"usage": usage,
+		"dmg_mult": dmg_mult,
+		"season_history": season_history,
+		"league_targets": league_targets,
+		"league_ranks": league_ranks,
+		"pending_summary": pending_summary,
 	}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f == null:
-		push_error("Impossible d'écrire " + SAVE_PATH)
+		push_error("Impossible d'écrire " + save_path)
 		return
 	f.store_string(JSON.stringify(data))
 
 
 func load_profile() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		_default_profile()
 		save_profile()
 		return
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		push_error("Profil illisible, un nouveau profil est créé.")
 		_default_profile()
@@ -186,6 +411,30 @@ func load_profile() -> void:
 	king_level = maxi(1, int(parsed.get("king_level", 1)))
 	elo = maxi(0, int(parsed.get("elo", 0)))
 	ranked_games = int(parsed.get("ranked_games", 0))
+	season = maxi(1, int(parsed.get("season", 1)))
+	usage = {}
+	for id in parsed.get("usage", {}):
+		if cards.has(id):
+			usage[id] = int(parsed["usage"][id])
+	dmg_mult = {}
+	for id in parsed.get("dmg_mult", {}):
+		if cards.has(id):
+			dmg_mult[id] = float(parsed["dmg_mult"][id])
+	season_history = []
+	for h in parsed.get("season_history", []):
+		season_history.append({"season": int(h.get("season", 0)), "elo": int(h.get("elo", 0)), "rank": int(h.get("rank", 0)), "games": int(h.get("games", 0)), "players": int(h.get("players", 0))})
+	league_targets = []
+	for t in parsed.get("league_targets", []):
+		league_targets.append(clampi(int(t), 0, League.MAX_ELO))
+	league_ranks = []
+	for r in parsed.get("league_ranks", []):
+		league_ranks.append(int(r))
+	if league_targets.size() != League.PLAYER_COUNT:
+		league_targets = League.initial_targets(League.PLAYER_COUNT, rng)
+		league_ranks = []
+	while league_ranks.size() < league_targets.size():
+		league_ranks.append(0)
+	pending_summary = parsed.get("pending_summary", {})
 	owned = {}
 	var raw: Dictionary = parsed.get("owned", {})
 	for id in raw:
@@ -196,6 +445,9 @@ func load_profile() -> void:
 				"evo": bool(raw[id].get("evo", false)),
 				"hero": bool(raw[id].get("hero", false)),
 			}
+	chests = []
+	for s in parsed.get("chests", []):
+		chests.append(clampi(int(s), 1, 5))
 	deck = []
 	for id in parsed.get("deck", []):
 		if owned.has(id) and not deck.has(id) and deck.size() < DECK_SIZE:

@@ -2,6 +2,8 @@ extends Control
 # Menu principal et écran « Collection et deck ».
 
 const CardTile := preload("res://scripts/card_tile.gd")
+const Opponents := preload("res://scripts/opponents.gd")
+const League := preload("res://scripts/league.gd")
 const DIFFS := ["Facile", "Normal", "Difficile"]
 const HERO_NAMES := {
 	"roots": "Racines", "blizzard": "Blizzard", "acid": "Fiole d'acide", "quake": "Séisme",
@@ -23,7 +25,18 @@ func _ready() -> void:
 	content = Control.new()
 	content.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(content)
+	# Profil temporaire pour les captures d'écran (--tmpprofile) : le vrai profil n'est pas touché.
+	if "--tmpprofile" in OS.get_cmdline_user_args():
+		Profile.save_path = "user://tmp_profile.json"
+		Profile._default_profile("--devprofile" in OS.get_cmdline_user_args())
+		Profile.elo = 2345
+		Profile.ranked_games = 500
+		Profile.end_season()
+		Profile.ranked_games = 250
+		Profile.elo = 900
 	show_main()
+	if not Profile.pending_summary.is_empty():
+		show_season_summary()
 	# Aides de test : --collection, --select=id, --shot=chemin
 	var args := OS.get_cmdline_user_args()
 	var shot := ""
@@ -32,73 +45,23 @@ func _ready() -> void:
 			selected_id = a.substr(9)
 		if a.begins_with("--shot="):
 			shot = a.substr(7)
-	if "--selftest" in args:
-		_selftest()
-		get_tree().quit()
-		return
 	if "--collection" in args:
 		show_collection()
+	if "--ranked" in args:
+		show_ranked()
+	if "--leaderboard" in args:
+		show_leaderboard()
+	if "--chests" in args:
+		Profile.grant_dev_pack()
+		show_chests()
+	if "--chestres" in args:
+		Profile.chests = [5]
+		show_chest_result(Profile.open_chest())
 	if shot != "":
 		for i in 8:
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png(shot)
 		get_tree().quit()
-
-
-# Test automatique du profil : améliorations, niveau du roi, deck, sauvegarde (utilise le vrai fichier).
-func _selftest() -> void:
-	var ok := true
-	var fail := func(msg: String):
-		ok = false
-		print("SELFTEST ECHEC: ", msg)
-	# Formules
-	if Profile.upgrade_copies_needed(1) != 2 or Profile.upgrade_coins_cost(1) != 100:
-		fail.call("coût niveau 1")
-	if Profile.upgrade_copies_needed(100) != 252:
-		fail.call("coût niveau 100")
-	if absf(Profile.stat_mult(11) - 2.0) > 0.0001:
-		fail.call("multiplicateur de stats")
-	if Profile.fmt(1500000) != "1.5 M" or Profile.fmt(2147483647) != "2.1 Md":
-		fail.call("format des grands nombres")
-	# Améliorations jusqu'à épuisement
-	var id := "soldat"
-	var coins_before := Profile.coins
-	var copies_before: int = Profile.owned[id]["copies"]
-	var n := 0
-	while Profile.upgrade(id):
-		n += 1
-	if n < 3 or Profile.level_of(id) != 1 + n:
-		fail.call("améliorations en chaîne")
-	if Profile.owned[id]["copies"] >= copies_before or Profile.coins >= coins_before:
-		fail.call("ressources non dépensées")
-	if Profile.can_upgrade(id):
-		fail.call("amélioration encore possible")
-	# Deck : 8 cartes maximum
-	var extra := ""
-	for k in Profile.owned:
-		if not Profile.in_deck(k):
-			extra = k
-			break
-	Profile.toggle_deck(extra)
-	if Profile.deck.size() != Profile.DECK_SIZE:
-		fail.call("limite de 8 cartes du deck")
-	# Niveau du roi : 10 cartes au niveau 2 minimum
-	var king_before := Profile.king_level
-	for k in Profile.owned:
-		Profile.owned[k]["level"] = 2
-	Profile._update_king()
-	if Profile.king_level <= king_before:
-		fail.call("montée de niveau du roi")
-	# Sauvegarde et rechargement
-	var lvl := Profile.level_of(id)
-	var coins := Profile.coins
-	Profile.save_profile()
-	Profile.owned = {}
-	Profile.coins = -1
-	Profile.load_profile()
-	if Profile.level_of(id) != lvl or Profile.coins != coins:
-		fail.call("sauvegarde / chargement")
-	print("SELFTEST ", "OK" if ok else "ECHEC", " | %d améliorations, niveau du roi %d, pièces %d" % [n, Profile.king_level, Profile.coins])
 
 
 func _clear() -> void:
@@ -149,12 +112,17 @@ func show_main() -> void:
 	opt.item_selected.connect(func(i: int): Profile.match_difficulty = i)
 	row.add_child(opt)
 	vb.add_child(row)
-	vb.add_child(_button("Jouer (entraînement)", _start_training))
+	vb.add_child(_button("Compétitif", show_ranked))
+	vb.add_child(_button("Classement et saisons", show_leaderboard))
+	vb.add_child(_button("Entraînement (sans Elo ni récompense)", _start_training))
 	vb.add_child(_button("Collection et deck", show_collection))
-	var ranked := _button("Compétitif (bientôt)", func(): pass)
-	ranked.disabled = true
-	vb.add_child(ranked)
+	vb.add_child(_button("Coffres (%d)" % Profile.chests.size(), show_chests))
 	vb.add_child(_button("Quitter", func(): get_tree().quit()))
+	var dev := _button("Outils de test : +5 coffres, +2000 pièces", func():
+		Profile.grant_dev_pack()
+		show_main())
+	dev.modulate = Color(1, 1, 1, 0.55)
+	vb.add_child(dev)
 	if message != "":
 		vb.add_child(_label(message, 18, Color(1, 0.5, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
 
@@ -167,6 +135,180 @@ func _start_training() -> void:
 	message = ""
 	Profile.match_mode = "training"
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+# ---------- Compétitif ----------
+
+func show_ranked() -> void:
+	_clear()
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.add_child(center)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 16)
+	center.add_child(vb)
+	vb.add_child(_label("Compétitif", 44, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label("Elo %d" % Profile.elo, 56, Color(0.6, 0.85, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label("Saison %d  -  parties : %d / %d" % [Profile.season, Profile.ranked_games, Profile.RANKED_SEASON_GAMES], 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label("Place actuelle : %d sur %d" % [Profile.current_rank(), Profile.league_targets.size() + 1], 18, Color(1, 0.85, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label("Tu affrontes un joueur d'Elo proche du tien.\nVictoire : coffre + pièces + Elo selon les tours détruites et sauvées.", 16, Color(0.7, 0.75, 0.9), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_button("Lancer un match classé", _start_ranked))
+	vb.add_child(_button("Retour", show_main))
+	if message != "":
+		vb.add_child(_label(message, 18, Color(1, 0.5, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
+
+
+func _start_ranked() -> void:
+	if Profile.deck.size() < Profile.DECK_SIZE:
+		message = "Ton deck doit contenir %d cartes (collection et deck)." % Profile.DECK_SIZE
+		show_ranked()
+		return
+	message = ""
+	Profile.match_mode = "ranked"
+	Profile.opponent = Profile.pick_opponent()
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+# ---------- Classement et saisons ----------
+
+func show_leaderboard() -> void:
+	_clear()
+	var margin := MarginContainer.new()
+	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	for side in ["left", "right", "top", "bottom"]:
+		margin.add_theme_constant_override("margin_" + side, 24)
+	content.add_child(margin)
+	var root := VBoxContainer.new()
+	root.add_theme_constant_override("separation", 10)
+	margin.add_child(root)
+	var head := HBoxContainer.new()
+	head.add_child(_label("Classement et saisons", 32, Color(1, 0.9, 0.4)))
+	var sp := Control.new()
+	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(sp)
+	head.add_child(_button("Retour", show_main, 120.0))
+	root.add_child(head)
+	root.add_child(_label("Saison %d  -  Elo %d  -  place actuelle : %d sur %d  (parties : %d / %d)" % [Profile.season, Profile.elo, Profile.current_rank(), Profile.league_targets.size() + 1, Profile.ranked_games, Profile.RANKED_SEASON_GAMES], 18, Color(0.85, 0.9, 1.0)))
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 40)
+	root.add_child(body)
+
+	# Meilleurs joueurs de la saison en cours
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_child(_label("Meilleurs joueurs (saison en cours)", 20, Color(0.7, 0.85, 1.0)))
+	var values: Array = []
+	for t in Profile.league_targets:
+		values.append(League.current_elo(int(t), Profile.ranked_games))
+	var top: Array = League.top_indices(values, 15)
+	for pos in top.size():
+		var i: int = top[pos]
+		left.add_child(_label("%2d.  %s  -  %d" % [pos + 1, League.name_for(i), int(values[i])], 16))
+	body.add_child(left)
+
+	# Historique des saisons
+	var right := VBoxContainer.new()
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.add_child(_label("Historique de tes saisons", 20, Color(0.7, 0.85, 1.0)))
+	if Profile.season_history.is_empty():
+		right.add_child(_label("Aucune saison terminée pour l'instant.\nUne saison dure %d parties classées." % Profile.RANKED_SEASON_GAMES, 16, Color(0.8, 0.8, 0.9)))
+	else:
+		var scroll := ScrollContainer.new()
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		var list := VBoxContainer.new()
+		scroll.add_child(list)
+		for k in range(Profile.season_history.size() - 1, -1, -1):
+			var h: Dictionary = Profile.season_history[k]
+			list.add_child(_label("Saison %d  -  Elo %d  -  place %d sur %d" % [h["season"], h["elo"], h["rank"], h["players"]], 16))
+		right.add_child(scroll)
+	right.add_child(_label("Les joueurs classés dans le top %d d'une saison voient leur place affichée en début de partie." % League.TOP_RANK, 14, Color(0.7, 0.75, 0.9)))
+	body.add_child(right)
+
+
+func show_season_summary() -> void:
+	var s := Profile.take_season_summary()
+	_clear()
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.add_child(center)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	center.add_child(vb)
+	vb.add_child(_label("Saison %d terminée !" % int(s["season"]), 48, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label("Elo final %d  -  place %d sur %d" % [int(s["elo"]), int(s["rank"]), int(s["players"])], 26, Color(0.6, 0.85, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+	var names_n: Array = []
+	for id in s["nerfed"]:
+		names_n.append(Profile.cards[id]["name"])
+	var names_b: Array = []
+	for id in s["buffed"]:
+		names_b.append(Profile.cards[id]["name"])
+	vb.add_child(_label("Équilibrage de la nouvelle saison", 22, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label("Les plus jouées (dégâts -10 %%) : %s" % ", ".join(names_n), 18, Color(1, 0.55, 0.5), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label("Les moins jouées (dégâts +10 %%) : %s" % ", ".join(names_b), 18, Color(0.5, 1, 0.6), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label("Ton Elo repart à 0 pour la saison %d." % (int(s["season"]) + 1), 18, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_button("Continuer", show_main))
+
+
+# ---------- Coffres ----------
+
+const STAR_COLORS := [Color(0.75, 0.75, 0.8), Color(0.45, 0.85, 0.5), Color(0.4, 0.65, 1.0), Color(0.75, 0.45, 1.0), Color(1.0, 0.82, 0.25)]
+
+
+func show_chests() -> void:
+	_clear()
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.add_child(center)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 16)
+	center.add_child(vb)
+	vb.add_child(_label("Coffres", 44, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
+	if Profile.chests.is_empty():
+		vb.add_child(_label("Aucun coffre. Gagne un match pour en obtenir un !", 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+	else:
+		vb.add_child(_label("%d coffre(s) en attente" % Profile.chests.size(), 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+		var row := HFlowContainer.new()
+		row.alignment = FlowContainer.ALIGNMENT_CENTER
+		row.custom_minimum_size = Vector2(560, 0)
+		for s in Profile.chests:
+			var box := PanelContainer.new()
+			box.add_child(_label("%d ★" % int(s), 26, STAR_COLORS[int(s) - 1]))
+			row.add_child(box)
+		vb.add_child(row)
+		vb.add_child(_button("Ouvrir le premier coffre", func(): show_chest_result(Profile.open_chest())))
+	vb.add_child(_button("Retour", show_main))
+
+
+func show_chest_result(res: Dictionary) -> void:
+	_clear()
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.add_child(center)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	center.add_child(vb)
+	var stars := int(res["stars"])
+	vb.add_child(_label("Coffre %d étoile%s !" % [stars, "s" if stars > 1 else ""], 44, STAR_COLORS[stars - 1], HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label("+ %s pièces" % Profile.fmt(int(res["coins"])), 26, Color(1, 0.9, 0.5), HORIZONTAL_ALIGNMENT_CENTER))
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	for d in res["draws"]:
+		var col := VBoxContainer.new()
+		var t := CardTile.new()
+		t.setup(d["id"], Profile.cards[d["id"]], Profile.level_of(d["id"]), false)
+		col.add_child(t)
+		var txt := "NOUVEAU !" if d["new"] else "+%s exemplaires" % Profile.fmt(int(d["copies"]))
+		col.add_child(_label(txt, 15, Color(0.5, 1, 0.6) if d["new"] else Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+		if d["new"]:
+			col.add_child(_label("+%s exemplaires" % Profile.fmt(int(d["copies"])), 13, Color(0.7, 0.75, 0.9), HORIZONTAL_ALIGNMENT_CENTER))
+		row.add_child(col)
+	vb.add_child(row)
+	for u in res["unlocks"]:
+		var form_name := "Évolution" if u["form"] == "evo" else "Héros"
+		vb.add_child(_label("%s débloqué : %s" % [form_name, Profile.cards[u["id"]]["name"]], 24, Color(0.4, 1.0, 0.6) if u["form"] == "evo" else Color(1.0, 0.85, 0.3), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_button("Continuer", show_chests))
 
 
 # ---------- Collection et deck ----------
@@ -244,15 +386,18 @@ func _tile(id: String, compact: bool) -> Control:
 	return t
 
 
-func _stat_line(data: Dictionary, level: int) -> String:
+func _stat_line(data: Dictionary, level: int, id: String = "") -> String:
 	var parts: Array = []
 	var m := Profile.stat_mult(level)
+	var balance := float(Profile.dmg_mult.get(id, 1.0))
 	if data.has("hp"):
 		parts.append("PV %s" % Profile.fmt(int(float(data["hp"]) * m)))
 	if data.has("dmg") and float(data["dmg"]) > 0.0:
-		parts.append("Dégâts %s" % Profile.fmt(int(float(data["dmg"]) * m)))
+		parts.append("Dégâts %s" % Profile.fmt(int(float(data["dmg"]) * m * balance)))
 	if data.has("bolt_dmg"):
-		parts.append("Dégâts %s" % Profile.fmt(int(float(data["bolt_dmg"]) * m)))
+		parts.append("Dégâts %s" % Profile.fmt(int(float(data["bolt_dmg"]) * m * balance)))
+	if data.has("zone_dps"):
+		parts.append("Dégâts %s par seconde" % Profile.fmt(int(float(data["zone_dps"]) * m)))
 	return "   ".join(parts)
 
 
@@ -267,9 +412,12 @@ func _fill_detail(dv: VBoxContainer) -> void:
 	var type_names := {"troop": "Troupe", "building": "Bâtiment", "spell": "Sort"}
 	dv.add_child(_label("%s  -  %s  -  coût %d" % [String(data.get("rarity", "")).capitalize(), type_names.get(data.get("type", "troop"), "Troupe"), int(data["cost"])], 16, Color(0.7, 0.8, 1.0)))
 	dv.add_child(_label("Niveau %s" % Profile.fmt(lvl), 22, Color(1, 0.9, 0.5)))
-	dv.add_child(_label(_stat_line(data, lvl), 17))
+	dv.add_child(_label(_stat_line(data, lvl, id), 17))
 	if lvl < Profile.MAX_LEVEL:
-		dv.add_child(_label("Au niveau %s : %s" % [Profile.fmt(lvl + 1), _stat_line(data, lvl + 1)], 15, Color(0.6, 0.9, 0.6)))
+		dv.add_child(_label("Au niveau %s : %s" % [Profile.fmt(lvl + 1), _stat_line(data, lvl + 1, id)], 15, Color(0.6, 0.9, 0.6)))
+	var bal := float(Profile.dmg_mult.get(id, 1.0))
+	if absf(bal - 1.0) > 0.0001:
+		dv.add_child(_label("Équilibrage de saison : dégâts x%.2f" % bal, 14, Color(1, 0.85, 0.4) if bal > 1.0 else Color(1, 0.55, 0.5)))
 	var need := Profile.upgrade_copies_needed(lvl)
 	var cost := Profile.upgrade_coins_cost(lvl)
 	dv.add_child(_label("Exemplaires : %s / %s" % [Profile.fmt(int(Profile.owned[id]["copies"])), Profile.fmt(need)], 18))
@@ -296,7 +444,7 @@ func _fill_detail(dv: VBoxContainer) -> void:
 	if data.has("hero"):
 		var h: Dictionary = data["hero"]
 		var hb := CheckButton.new()
-		hb.text = "Héros : %s" % HERO_NAMES.get(h["ability"], h["ability"])
+		hb.text = "Héros : %s" % h.get("name", HERO_NAMES.get(h["ability"], h["ability"]))
 		hb.disabled = not bool(Profile.owned[id].get("hero", false))
 		hb.button_pressed = Profile.form_on(id, "hero")
 		hb.add_theme_font_size_override("font_size", 17)

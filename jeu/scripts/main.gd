@@ -8,6 +8,7 @@ const TowerScript := preload("res://scripts/tower.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
+const Opponents := preload("res://scripts/opponents.gd")
 const Lib := preload("res://scripts/draw_lib.gd")
 
 const ARENA := Rect2(100, 40, 1080, 520)
@@ -41,8 +42,12 @@ var overtime := false
 var state := "playing"
 var result_text := ""
 var result_sub := ""
+var reward_text := ""
 var ai_t := [2.0, 3.0]
 var ai_gap := [2.0, 5.0]
+var ai_form_chance := 0.6  # chance qu'une carte de l'IA soit en évolution ou en héros
+var ranked := false
+var opponent := {}
 var levels := [{}, {}]  # par équipe : id -> niveau de la carte
 var king_levels := [1, 1]
 var hud
@@ -68,6 +73,16 @@ func _ready() -> void:
 	king_levels[1] = maxi(1, int(king_levels[0]) + [-2, 0, 2][diff])
 	var gaps := [[4.0, 8.0], [2.0, 5.0], [1.3, 3.0]]
 	ai_gap = gaps[diff]
+	ranked = Profile.match_mode == "ranked" and not autotest
+	if ranked:
+		# Mode compétitif : l'adversaire est un joueur fictif d'Elo proche, sa force dépend de son Elo.
+		if Profile.opponent.is_empty():
+			Profile.opponent = Profile.pick_opponent()
+		opponent = Profile.opponent
+		king_levels[1] = int(opponent["level"])
+		ai_gap = opponent["gap"]
+		ai_form_chance = float(opponent["form_chance"])
+	dmg_mult = Profile.dmg_mult
 	_build_towers()
 	for t in 2:
 		var deck: Array
@@ -80,14 +95,18 @@ func _ready() -> void:
 				evo_prog[0][id] = 0
 		else:
 			var ids: Array = cards.keys()
-			ids.shuffle()
-			if t == 0:
+			if t == 1:
+				# L'IA normale et difficile joue plus souvent les cartes dont les dégâts ont été augmentés.
+				var adapt: bool = (int(opponent["elo"]) >= Opponents.ADAPT_MIN_ELO) if ranked else diff >= 1
+				deck = Opponents.pick_deck(ids, dmg_mult, adapt, Profile.rng)
+			else:
+				ids.shuffle()
 				# Sans profil (tests automatiques), les cartes à évolution/héros sont dans le deck du joueur.
 				ids.sort_custom(func(a, b): return cards[a].has("hero") and not cards[b].has("hero"))
-			deck = ids.slice(0, 8)
+				deck = ids.slice(0, 8)
 			deck.shuffle()
 			for id in deck:
-				forms[t][id] = {"evo": randf() < 0.6, "hero": randf() < 0.6}
+				forms[t][id] = {"evo": randf() < ai_form_chance, "hero": randf() < ai_form_chance}
 				levels[t][id] = king_levels[t]
 				evo_prog[t][id] = 0
 		hands[t] = deck.slice(0, 4)
@@ -194,7 +213,7 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 	if data.has("hp"):
 		data["hp"] = float(data["hp"]) * lvl_mult
 	if data.has("bolt_dmg"):
-		data["bolt_dmg"] = float(data["bolt_dmg"]) * lvl_mult
+		data["bolt_dmg"] = float(data["bolt_dmg"]) * lvl_mult * float(dmg_mult.get(id, 1.0))
 	var f: Dictionary = forms[team].get(id, {})
 	if f.get("evo", false) and data.has("evolution"):
 		if evo_ready(team, id):
@@ -217,6 +236,7 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 		data = _echo_data(team, data)
 	elif kind == "troop":
 		last_troop[team] = id
+	data["level"] = int(levels[team].get(id, 1))  # affiché à côté de la barre de vie
 	var n: int = data["count"]
 	for i in n:
 		var u = UnitScript.new()
@@ -230,10 +250,13 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 		units.append(u)
 
 
-func spawn_token(team: int, token: Dictionary, pos: Vector2) -> void:
+func spawn_token(team: int, token: Dictionary, pos: Vector2, lvl: int = 0) -> void:
 	var u = UnitScript.new()
 	u.position = pos
-	u.setup(team, token.duplicate(true), self)
+	var data: Dictionary = token.duplicate(true)
+	if lvl > 0:
+		data["level"] = lvl  # niveau affiché : celui de la carte qui a produit le jeton
+	u.setup(team, data, self)
 	add_child(u)
 	units.append(u)
 
@@ -258,6 +281,12 @@ func damage_area(team: int, pos: Vector2, radius: float, dmg: float) -> void:
 func status_area(team: int, pos: Vector2, radius: float, kind: String, dur: float, val: float) -> void:
 	for u in units:
 		if u.team != team and u.hp > 0.0 and pos.distance_to(u.position) - u.radius_hit() <= radius:
+			u.apply_status(kind, dur, val)
+
+
+func ally_status_area(team: int, pos: Vector2, radius: float, kind: String, dur: float, val: float) -> void:
+	for u in units:
+		if u.team == team and u.hp > 0.0 and pos.distance_to(u.position) - u.radius_hit() <= radius:
 			u.apply_status(kind, dur, val)
 
 
@@ -295,6 +324,8 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 	match data["spell_kind"]:
 		"chain_bolt":
 			_chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]))
+		"fire_zone":
+			add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data["zone_dps"]), Color(1.0, 0.4, 0.1, 0.35))
 		"time_zone":
 			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.55, 0.45, 0.95, 0.3))
 			z.slow = float(data["zone_slow"])
@@ -323,6 +354,8 @@ func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> v
 		if best == null:
 			break
 		best.take_damage(dd)
+		if best.has_method("reset_aggro"):
+			best.reset_aggro()  # l'éclair fait changer la cible des troupes touchées
 		fx.bolt(best.position + Vector2(0, -150) if i == 0 else cur, best.position)
 		fx.text(best.position, str(int(dd)), Color(1, 0.95, 0.4))
 		hit.append(best)
@@ -342,6 +375,10 @@ func _trigger_mark(z) -> void:
 		"stasis":
 			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
 			fx.ring(z.position, r, Color(0.7, 0.6, 1.0), 0.6)
+		"fire_burst":
+			damage_area(z.team, z.position, r, float(c["dmg"]))
+			fx.ring(z.position, r, Color(1.0, 0.5, 0.15), 0.5)
+			add_zone(z.team, z.position, r, 0.5, 0.0, Color(1.0, 0.45, 0.1, 0.4))
 	z.time_left = 0.0
 
 
@@ -371,6 +408,31 @@ func activate_hero(u) -> void:
 			cd["hp"] = u.max_hp * 0.5
 			cd["name"] = "Clone"
 			spawn_token(u.team, cd, u.position + Vector2(0, 26))
+		"buff_allies":
+			# Applique une liste de statuts [type, durée, valeur] aux alliés proches (y compris le héros).
+			for st in h["statuses"]:
+				ally_status_area(u.team, u.position, r, String(st[0]), float(st[1]), float(st[2]))
+			fx.ring(u.position, maxf(r, 30.0), Color(0.5, 0.9, 1.0), 0.5)
+		"summon":
+			var n := int(h["count"])
+			for i in n:
+				var ang := TAU * float(i) / float(n)
+				spawn_token(u.team, h["token"], u.position + Vector2(cos(ang), sin(ang)) * 26.0, int(u.d.get("level", 1)))
+			fx.ring(u.position, 40.0, Color(0.7, 1.0, 0.7), 0.5)
+		"snipe":
+			var best = null
+			for o in units:
+				if o.team != u.team and o.hp > 0.0 and u.position.distance_to(o.position) <= r:
+					if best == null or o.hp > best.hp:
+						best = o
+			if best != null:
+				best.take_damage(float(h["dmg"]))
+				fx.bolt(u.position, best.position)
+				fx.text(best.position, str(int(h["dmg"])), Color(1, 0.9, 0.4))
+		"volley":
+			damage_area(u.team, u.position, r, float(h["dmg"]))
+			fx.ring(u.position, r, Color(1.0, 0.9, 0.5), 0.5)
+			add_zone(u.team, u.position, r, 0.5, 0.0, Color(1.0, 0.9, 0.5, 0.25))
 		"quake":
 			damage_area(u.team, u.position, r, float(h["dmg"]))
 			status_area(u.team, u.position, r, "stun", float(h["time"]), 1.0)
@@ -415,7 +477,7 @@ func ai_heroes(team: int) -> void:
 			continue
 		var n := 0
 		for o in units:
-			if o.team != team and o.hp > 0.0 and u.position.distance_to(o.position) <= float(h["radius"]):
+			if o.team != team and o.hp > 0.0 and u.position.distance_to(o.position) <= float(h.get("trigger_radius", h["radius"])):
 				n += 1
 		if n >= 1:
 			elixir[team] -= float(h["cost"])
@@ -435,6 +497,8 @@ func play_slot(team: int, slot: int, pos: Vector2) -> void:
 	var id: String = hands[team][slot]
 	elixir[team] -= cards[id]["cost"]
 	spawn(team, id, pos)
+	if ranked:
+		Profile.record_card_use(id)
 	hands[team][slot] = queues[team].pop_front()
 	queues[team].append(id)
 
@@ -554,11 +618,19 @@ func _cleanup() -> void:
 				fx.text(u.position + Vector2(0, -10), "Renaît !", Color(0.9, 0.95, 1.0))
 				continue
 			fx.ring(u.position, u.radius_hit() * 2.2, Color(u.d["color"]).lightened(0.3), 0.4)
+			if u.d.has("death_blast"):
+				var b: Dictionary = u.d["death_blast"]
+				damage_area(u.team, u.position, float(b["radius"]), float(b["dmg"]))
+				fx.ring(u.position, float(b["radius"]), Color(1.0, 0.85, 0.5), 0.3)
+			if u.d.has("death_zone"):
+				var dz: Dictionary = u.d["death_zone"]
+				var zone = add_zone(u.team, u.position, float(dz["radius"]), float(dz["time"]), 0.0, Color(0.6, 0.55, 0.5, 0.35))
+				zone.slow = float(dz["slow"])
 			if u.d.has("death_token"):
 				var n := int(u.d.get("death_count", 1))
 				for i in n:
 					var a := TAU * float(i) / float(n)
-					spawn_token(u.team, u.d["death_token"], u.position + Vector2(cos(a), sin(a)) * 18.0)
+					spawn_token(u.team, u.d["death_token"], u.position + Vector2(cos(a), sin(a)) * 18.0, int(u.d.get("level", 1)))
 					stat_token += 1
 			units.erase(u)
 			u.queue_free()
@@ -629,6 +701,21 @@ func _end_by_time() -> void:
 func _end_game(winner: int, reason: String) -> void:
 	state = "over"
 	result_sub = "%s  (%d - %d)" % [reason, crowns(0), crowns(1)]
+	reward_text = ""
+	if ranked and not autotest:
+		# Seul le mode compétitif change l'Elo et donne des récompenses.
+		var alive := 0
+		for t in towers:
+			if t.team == 0 and t.hp > 0.0:
+				alive += 1
+		var res := Profile.record_ranked_result(winner, crowns(0), alive)
+		reward_text = "Elo %+d  (%d)" % [res["delta"], res["elo"]]
+		if not res["reward"].is_empty():
+			var rw: Dictionary = res["reward"]
+			reward_text += "   |   coffre %d étoile%s  +  %s pièces" % [rw["stars"], "s" if rw["stars"] > 1 else "", Profile.fmt(rw["coins"])]
+		if res.has("season_end"):
+			var se: Dictionary = res["season_end"]
+			reward_text += "\nFin de saison %d : Elo %d, place %d sur %d" % [se["season"], se["elo"], se["rank"], se["players"]]
 	if winner == 0:
 		result_text = "VICTOIRE"
 	elif winner == 1:

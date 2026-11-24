@@ -1,6 +1,7 @@
 extends Node2D
-# Troupe déployée dans l'arène. Les capacités viennent des champs de la fiche (d).
-# Champs optionnels : regen, regen_share, slow_on_hit, slow_splash, splash, puddle,
+# Troupe ou bâtiment déployé dans l'arène. Les capacités viennent des champs de la fiche (d).
+# Champs optionnels : regen, regen_share, slow_on_hit, slow_splash, splash, puddle, trail, shield, shield_regen,
+# burst, frenzy, enrage, mark, guard_aura, death_blast, death_zone, death_token, revives, spawn_token,
 # hero_ability (capacité active du héros), evolved (forme évolution active).
 
 const Lib := preload("res://scripts/draw_lib.gd")
@@ -27,6 +28,24 @@ var is_building := false
 var life_total := 0.0
 var life_t := 0.0
 var trail_t := 0.0
+# Statuts du lot 2
+var shield := 0.0
+var shield_max := 0.0
+var shield_idle := 0.0
+var vuln_t := 0.0
+var vuln_mult := 0.0  # bonus de dégâts subis (0,2 = +20 %)
+var guard_t := 0.0
+var guard_mult := 1.0  # multiplicateur de dégâts subis (0,85 = -15 %)
+var haste_t := 0.0
+var haste_mult := 1.0
+var rage_t := 0.0
+var rage_mult := 1.0
+var frenzy_hits := 0
+var attack_count := 0
+var spawn_t := 1.0
+# Verrouillage de cible : une troupe qui attaque ne change plus de cible tant qu'elle est vivante,
+# sauf étourdissement ou éclair (voir reset_aggro).
+var locked := false
 
 
 func setup(t: int, data: Dictionary, m) -> void:
@@ -40,7 +59,9 @@ func setup(t: int, data: Dictionary, m) -> void:
 	is_building = data.get("type", "troop") == "building"
 	life_total = float(data.get("lifetime", data.get("expire", 0.0)))
 	life_t = life_total
-	face =Vector2.RIGHT if team == 0 else Vector2.LEFT
+	shield_max = float(data.get("shield", 0.0))
+	shield = shield_max
+	face = Vector2.RIGHT if team == 0 else Vector2.LEFT
 	if d.has("hero_ability"):
 		hero_cd = 3.0
 
@@ -50,9 +71,30 @@ func radius_hit() -> float:
 
 
 func take_damage(a: float) -> void:
-	hp -= a
+	var dmg := a
+	if vuln_t > 0.0:
+		dmg *= 1.0 + vuln_mult
+	if guard_t > 0.0:
+		dmg *= guard_mult
+	shield_idle = 0.0
+	if shield > 0.0:
+		var absorbed := minf(shield, dmg)
+		shield -= absorbed
+		dmg -= absorbed
+	hp -= dmg
 	idle_t = 0.0
 	hit_t = 0.1
+
+
+# Annule le verrouillage : la troupe choisira à nouveau sa cible (étourdissement, éclair).
+func reset_aggro() -> void:
+	locked = false
+	target = null
+
+
+func add_shield(amount: float) -> void:
+	shield += amount
+	shield_idle = 0.0
 
 
 func apply_status(kind: String, dur: float, val: float = 1.0) -> void:
@@ -65,33 +107,87 @@ func apply_status(kind: String, dur: float, val: float = 1.0) -> void:
 			slow_t = maxf(slow_t, dur)
 		"stun":
 			stun_t = maxf(stun_t, dur)
+			reset_aggro()
 		"root":
 			root_t = maxf(root_t, dur)
+		"vulnerable":
+			vuln_mult = maxf(vuln_mult, val) if vuln_t > 0.0 else val
+			vuln_t = maxf(vuln_t, dur)
+		"guard":
+			guard_mult = minf(guard_mult, val) if guard_t > 0.0 else val
+			guard_t = maxf(guard_t, dur)
+		"haste":
+			haste_mult = maxf(haste_mult, val) if haste_t > 0.0 else val
+			haste_t = maxf(haste_t, dur)
+		"rage":
+			rage_mult = maxf(rage_mult, val) if rage_t > 0.0 else val
+			rage_t = maxf(rage_t, dur)
+		"shield":
+			add_shield(val)
+
+
+# Multiplicateur de vitesse d'attaque dû à la frénésie : monte à chaque coup jusqu'au plafond.
+func frenzy_factor() -> float:
+	if not d.has("frenzy"):
+		return 1.0
+	var f: Dictionary = d["frenzy"]
+	return clampf(float(f["start"]) + float(f["step"]) * float(frenzy_hits), 0.0, float(f["max"]))
+
+
+func enraged() -> bool:
+	return d.has("enrage") and hp <= max_hp * float(d["enrage"]["hp_frac"])
+
+
+func attack_speed_factor() -> float:
+	var f := (rage_mult if rage_t > 0.0 else 1.0) * frenzy_factor()
+	if enraged():
+		f *= float(d["enrage"]["atk_mult"])
+	return f
+
+
+func move_speed_factor() -> float:
+	var f := (slow_mult if slow_t > 0.0 else 1.0) * (haste_mult if haste_t > 0.0 else 1.0)
+	if enraged():
+		f *= float(d["enrage"]["speed_mult"])
+	return f
 
 
 func _attack() -> void:
 	idle_t = 0.0
+	locked = true
+	attack_count += 1
 	var tp: Vector2 = target.position
 	var dmg: float = d["dmg"]
-	if d.has("splash"):
-		main.damage_area(team, tp, float(d["splash"]), dmg)
-	else:
-		target.take_damage(dmg)
+	# Rafale : une attaque sur N touche deux fois.
+	var hits := 1
+	if d.has("burst") and attack_count % int(d["burst"]["every"]) == 0:
+		hits = 2
+	for i in hits:
+		if d.has("splash"):
+			main.damage_area(team, tp, float(d["splash"]), dmg)
+		else:
+			target.take_damage(dmg)
 	if d.has("slow_on_hit"):
 		var s: Dictionary = d["slow_on_hit"]
 		target.apply_status("slow", float(s["time"]), float(s["mult"]))
 		if d.has("slow_splash"):
 			main.status_area(team, tp, float(d["slow_splash"]), "slow", float(s["time"]), float(s["mult"]))
+	if d.has("mark"):
+		var mk: Dictionary = d["mark"]
+		target.apply_status("vulnerable", float(mk["time"]), float(mk["bonus"]))
 	if d.has("puddle"):
 		var p: Dictionary = d["puddle"]
 		main.add_zone(team, tp, float(p["radius"]), float(p["time"]), float(p["dps"]), Color(0.95, 0.5, 0.15, 0.35))
+	frenzy_hits += 1
 	cd = d["atk_speed"]
 	var fcol := Color(0.7, 0.85, 1.0) if team == 0 else Color(1.0, 0.65, 0.55)
 	if float(d["range"]) > 30.0:
 		main.fx.projectile(position + face * float(d["radius"]), tp, Color(d["color"]).lightened(0.4))
+		if hits == 2:
+			main.fx.projectile(position + face * float(d["radius"]) + Vector2(0, 6), tp, Color(d["color"]).lightened(0.4))
 	else:
 		main.fx.ring(tp, 18.0, Color(1, 1, 1), 0.18)
-	main.fx.text(tp, str(int(dmg)), fcol)
+	main.fx.text(tp, str(int(dmg * hits)), fcol)
 
 
 func tick(delta: float) -> void:
@@ -100,8 +196,26 @@ func tick(delta: float) -> void:
 	slow_t = maxf(0.0, slow_t - delta)
 	stun_t = maxf(0.0, stun_t - delta)
 	root_t = maxf(0.0, root_t - delta)
+	vuln_t = maxf(0.0, vuln_t - delta)
+	guard_t = maxf(0.0, guard_t - delta)
+	haste_t = maxf(0.0, haste_t - delta)
+	rage_t = maxf(0.0, rage_t - delta)
+	if vuln_t <= 0.0:
+		vuln_mult = 0.0
+	if guard_t <= 0.0:
+		guard_mult = 1.0
+	if haste_t <= 0.0:
+		haste_mult = 1.0
+	if rage_t <= 0.0:
+		rage_mult = 1.0
 	idle_t += delta
-	var sm := slow_mult if slow_t > 0.0 else 1.0
+	# Le bouclier se reforme après un moment sans dégâts (évolution de la Sentinelle).
+	var reform := float(d.get("shield_regen", 0.0))
+	if reform > 0.0:
+		shield_idle += delta
+		if shield_idle >= reform and shield < shield_max:
+			shield = shield_max
+	var slow_f := slow_mult if slow_t > 0.0 else 1.0
 	var regen: float = d.get("regen", 0.0)
 	if regen > 0.0:
 		if idle_t >= 2.0 and hp < max_hp:
@@ -119,15 +233,24 @@ func tick(delta: float) -> void:
 		if d.has("aura_slow"):
 			var a: Dictionary = d["aura_slow"]
 			main.status_area(team, position, float(a["radius"]), "slow", 0.3, float(a["mult"]))
+		if d.has("spawn_token"):
+			spawn_t -= delta
+			if spawn_t <= 0.0:
+				spawn_t = float(d["spawn_interval"])
+				main.spawn_token(team, d["spawn_token"], position + Vector2(face.x * (radius_hit() + 14.0), randf_range(-16.0, 16.0)), int(d.get("level", 1)))
 		queue_redraw()
 		return
+	if d.has("guard_aura"):
+		var g: Dictionary = d["guard_aura"]
+		main.ally_status_area(team, position, float(g["radius"]), "guard", 0.3, float(g["mult"]))
 	if stun_t > 0.0:
 		queue_redraw()
 		return
-	cd = maxf(0.0, cd - delta * sm)
+	cd = maxf(0.0, cd - delta * slow_f * attack_speed_factor())
 	if target != null and (not is_instance_valid(target) or target.hp <= 0.0):
 		target = null
-	if target == null or d["targets"] == "all":
+		locked = false
+	if target == null or (d["targets"] == "all" and not locked):
 		target = main.find_target(self)
 	if target == null:
 		queue_redraw()
@@ -145,7 +268,7 @@ func tick(delta: float) -> void:
 		var dir := wp - position
 		if dir.length() > 1.0:
 			face = dir.normalized()
-		var step: float = d["speed"] * delta * sm
+		var step: float = d["speed"] * delta * move_speed_factor()
 		if dir.length() > step:
 			position += dir.normalized() * step
 		else:
@@ -178,6 +301,16 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, r + 4.0, 0, TAU, 20, Color(0.5, 0.35, 0.15, 0.95), 3.0)
 	if stun_t > 0.0:
 		draw_string(ThemeDB.fallback_font, Vector2(-6, -r - 12), "***", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 0.4))
+	if shield > 0.0:
+		draw_arc(Vector2.ZERO, r + 3.0, 0, TAU, 24, Color(0.75, 0.9, 1.0, 0.95), 3.0)
+	if guard_t > 0.0:
+		draw_arc(Vector2.ZERO, r + 7.0, 0, TAU, 24, Color(0.35, 0.55, 1.0, 0.8), 2.0)
+	if rage_t > 0.0 or enraged():
+		draw_arc(Vector2.ZERO, r + 9.0, 0, TAU, 24, Color(1.0, 0.5, 0.15, 0.85), 2.0)
+	if haste_t > 0.0:
+		draw_arc(Vector2.ZERO, r + 11.0, 0, TAU, 24, Color(1.0, 0.95, 0.4, 0.8), 2.0)
+	if vuln_t > 0.0:
+		draw_string(ThemeDB.fallback_font, Vector2(r - 2, -r - 4), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.3, 0.3))
 	if d.get("evolved", false):
 		draw_circle(Vector2(r - 2, -r + 2), 4.0, Color(0.4, 1.0, 0.5))
 	if d.has("hero_ability"):
@@ -187,8 +320,9 @@ func _draw() -> void:
 			var h: Dictionary = d["hero_ability"]
 			var frac := 1.0 - hero_cd / maxf(0.1, float(h["cooldown"]))
 			draw_arc(Vector2.ZERO, r + 5.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(frac, 0.0, 1.0), 24, Color(0.6, 0.55, 0.2), 3.0)
-	if hp < max_hp:
-		var w := maxf(24.0, r * 2.0)
-		var y := -r - 9.0
-		draw_rect(Rect2(-w / 2.0, y, w, 5.0), Color(0, 0, 0, 0.6))
-		draw_rect(Rect2(-w / 2.0, y, w * clampf(hp / max_hp, 0.0, 1.0), 5.0), ring)
+	# Barre de vie toujours visible, avec le niveau de la carte à gauche.
+	var w := maxf(24.0, r * 2.0)
+	var y := -r - 9.0
+	draw_rect(Rect2(-w / 2.0, y, w, 5.0), Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(-w / 2.0, y, w * clampf(hp / max_hp, 0.0, 1.0), 5.0), ring)
+	Lib.draw_level_badge(self, Vector2(-w / 2.0 - 2.0, y + 2.5), int(d.get("level", 1)), ring)

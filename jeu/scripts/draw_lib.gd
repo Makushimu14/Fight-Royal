@@ -16,6 +16,17 @@ static func draw_body(ci: CanvasItem, r: float, col: Color, ring: Color, f: Vect
 	draw_icon(ci, icon, r, f)
 
 
+# Petit badge de niveau, ancré à droite de `right_center` (à gauche d'une barre de vie).
+static func draw_level_badge(ci: CanvasItem, right_center: Vector2, level: int, col: Color) -> void:
+	var text := Profile.fmt(level)
+	var font := ThemeDB.fallback_font
+	var w := maxf(16.0, font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 8.0)
+	var rect := Rect2(right_center.x - w, right_center.y - 7.0, w, 14.0)
+	ci.draw_rect(rect, Color(0.08, 0.1, 0.16, 0.9))
+	ci.draw_rect(rect, col, false, 1.5)
+	ci.draw_string(font, Vector2(rect.position.x, rect.position.y + 11.0), text, HORIZONTAL_ALIGNMENT_CENTER, w, 10, Color(1, 1, 1))
+
+
 static func draw_card_art(ci: CanvasItem, data: Dictionary, r: float) -> void:
 	match data.get("type", "troop"):
 		"spell":
@@ -33,6 +44,11 @@ static func draw_spell_icon(ci: CanvasItem, kind: String, r: float, col: Color) 
 		"chain_bolt":
 			var pts := PackedVector2Array([Vector2(0.25, -0.95) * r, Vector2(-0.35, -0.1) * r, Vector2(0.2, -0.05) * r, Vector2(-0.3, 0.95) * r])
 			ci.draw_polyline(pts, Color(1.0, 0.95, 0.4), 4.0)
+		"fire_zone":
+			var flame := PackedVector2Array([Vector2(0.0, -0.9) * r, Vector2(0.45, -0.2) * r, Vector2(0.55, 0.35) * r, Vector2(0.2, 0.8) * r, Vector2(-0.2, 0.8) * r, Vector2(-0.55, 0.35) * r, Vector2(-0.4, -0.15) * r, Vector2(-0.1, -0.35) * r])
+			ci.draw_colored_polygon(flame, Color(1.0, 0.55, 0.1))
+			var core := PackedVector2Array([Vector2(0.0, -0.3) * r, Vector2(0.25, 0.25) * r, Vector2(0.1, 0.6) * r, Vector2(-0.1, 0.6) * r, Vector2(-0.25, 0.25) * r])
+			ci.draw_colored_polygon(core, Color(1.0, 0.9, 0.4))
 		"time_zone":
 			ci.draw_arc(Vector2.ZERO, r * 0.6, 0, TAU, 20, Color(1, 1, 1, 0.9), 2.5)
 			ci.draw_line(Vector2.ZERO, Vector2(0, -r * 0.45), Color(1, 1, 1), 2.5)
