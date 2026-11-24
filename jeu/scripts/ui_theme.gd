@@ -9,6 +9,10 @@ const GOLD_DARK := Color(0.55, 0.38, 0.05)
 const TEXT := Color(1, 1, 1)
 const TEXT_DIM := Color(0.78, 0.84, 0.95)
 
+# Formes spéciales : violet pour l'évolution, jaune doré pour le héros.
+const FORM_EVO := Color(0.72, 0.38, 1.0)
+const FORM_HERO := Color(1.0, 0.82, 0.2)
+
 const RARITY_COLORS := {
 	"commune": Color(0.72, 0.78, 0.9),
 	"rare": Color(1.0, 0.62, 0.2),

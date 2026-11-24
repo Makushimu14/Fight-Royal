@@ -124,6 +124,10 @@ func _ready() -> void:
 			var y := 130.0
 			for sid in a.substr(8).split(","):
 				if cards.has(sid):
+					# camp bleu : évolution + héros ; camp rouge : héros seul
+					forms[0][sid] = {"evo": true, "hero": true}
+					evo_prog[0][sid] = 1
+					forms[1][sid] = {"evo": false, "hero": true}
 					spawn(0, sid, Vector2(330.0, y))
 					spawn(1, sid, Vector2(950.0, y))
 					y += 90.0

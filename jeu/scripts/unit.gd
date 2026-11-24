@@ -283,6 +283,15 @@ func tick(delta: float) -> void:
 	queue_redraw()
 
 
+# Forme spéciale : évolution active (violet) et/ou capacité de héros (jaune).
+func form_state() -> Array:
+	return [bool(d.get("evolved", false)), d.has("hero_ability")]
+
+
+func _anim_time() -> float:
+	return Time.get_ticks_msec() / 1000.0 + float(get_instance_id() % 50) / 10.0
+
+
 func has_art() -> bool:
 	return not is_building and Art.has_unit_art(String(d.get("art_id", "")))
 
@@ -299,7 +308,16 @@ func _draw_sprite(r: float, ring: Color) -> void:
 	draw_arc(Vector2.ZERO, r * 1.1, 0, TAU, 28, ring, 3.0)
 	draw_set_transform(Vector2.ZERO)
 	var tex: Texture2D = Art.unit_textures(String(d["art_id"]))[Art.dir_index(face)]
-	draw_texture_rect(tex, Art.sprite_rect(r), false)
+	var fs := form_state()
+	var evo: bool = fs[0]
+	var hero: bool = fs[1]
+	var t := _anim_time()
+	if evo or hero:
+		Lib.draw_form_ground(self, r, evo, hero, t)
+		Lib.draw_halo_texture(self, tex, Art.sprite_rect(r), evo, hero, t)
+	draw_texture_rect(tex, Art.sprite_rect(r), false, Lib.tint_for(evo, hero))
+	if evo or hero:
+		Lib.draw_sparkles(self, Vector2(0, -r * 0.5), r, evo, hero, t, get_instance_id() % 100)
 	if hit_t > 0.0:
 		draw_circle(Vector2(0, -r * 0.4), r * 0.9, Color(1, 1, 1, 0.35 * clampf(hit_t / 0.1, 0.0, 1.0)))
 
@@ -314,7 +332,14 @@ func _draw() -> void:
 			draw_circle(Vector2(2, 2), r * 1.05, Color(0, 0, 0, 0.28))
 			draw_arc(Vector2.ZERO, r * 1.1, 0, TAU, 28, ring, 3.0)
 			draw_set_transform(Vector2.ZERO)
-			draw_texture_rect(tex, Art.building_rect(r), false)
+			var bfs := form_state()
+			var bt := _anim_time()
+			if bfs[0] or bfs[1]:
+				Lib.draw_form_ground(self, r, bfs[0], bfs[1], bt)
+				Lib.draw_halo_texture(self, tex, Art.building_rect(r), bfs[0], bfs[1], bt)
+			draw_texture_rect(tex, Art.building_rect(r), false, Lib.tint_for(bfs[0], bfs[1]))
+			if bfs[0] or bfs[1]:
+				Lib.draw_sparkles(self, Vector2(0, -r), r, bfs[0], bfs[1], bt, get_instance_id() % 100)
 		else:
 			Lib.draw_building(self, r, d["color"], ring)
 		if life_total > 0.0:
@@ -322,7 +347,14 @@ func _draw() -> void:
 	elif has_art():
 		_draw_sprite(r, ring)
 	else:
+		var ffs := form_state()
+		var ft := _anim_time()
+		if ffs[0] or ffs[1]:
+			Lib.draw_form_ground(self, r, ffs[0], ffs[1], ft)
+			Lib.draw_halo_circle(self, Vector2(0, -r * 0.1), r, ffs[0], ffs[1], ft)
 		Lib.draw_body(self, r, d["color"], ring, face, d.get("icon", ""), hit_t / 0.1)
+		if ffs[0] or ffs[1]:
+			Lib.draw_sparkles(self, Vector2(0, -r * 0.3), r, ffs[0], ffs[1], ft, get_instance_id() % 100)
 	if int(d["count"]) == 1:
 		var nm: String = d["name"]
 		draw_string_outline(ThemeDB.fallback_font, Vector2(-45, r + 14), nm, HORIZONTAL_ALIGNMENT_CENTER, 90, 11, 3, Color(0, 0, 0, 0.8))
@@ -343,8 +375,6 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, r + 11.0, 0, TAU, 24, Color(1.0, 0.95, 0.4, 0.8), 2.0)
 	if vuln_t > 0.0:
 		draw_string(ThemeDB.fallback_font, Vector2(r - 2, -r - 4), "!", HORIZONTAL_ALIGNMENT_LEFT, -1, 16, Color(1, 0.3, 0.3))
-	if d.get("evolved", false):
-		draw_circle(Vector2(r - 2, -r + 2), 4.0, Color(0.4, 1.0, 0.5))
 	if d.has("hero_ability"):
 		if hero_cd <= 0.0:
 			draw_arc(Vector2.ZERO, r + 5.0, 0, TAU, 24, Color(1.0, 0.85, 0.2), 3.0)
