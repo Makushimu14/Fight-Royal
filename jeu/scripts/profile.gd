@@ -3,6 +3,8 @@ extends Node
 # Un seul profil local, enregistré dans user://profile.json.
 
 const CardDB := preload("res://scripts/card_db.gd")
+const League := preload("res://scripts/league.gd")
+const Opponents := preload("res://scripts/opponents.gd")
 const SAVE_PATH := "user://profile.json"
 const MAX_LEVEL := 2147483647
 const DECK_SIZE := 8
@@ -18,7 +20,10 @@ const RARITY_WEIGHTS := {"commune": 60.0, "rare": 25.0, "épique": 12.0, "légen
 # Chance, par tirage de carte, de débloquer une évolution ou un héros (coffres 3 étoiles et plus).
 const UNLOCK_CHANCE := {3: 0.10, 4: 0.15, 5: 0.25}
 
-const RANKED_SEASON_GAMES := 500  # parties classées par saison (réinitialisation de l'Elo prévue ensuite)
+const RANKED_SEASON_GAMES := 500  # parties classées par saison : l'Elo repart à 0 ensuite
+const BALANCE_COUNT := 3  # cartes les plus (moins) utilisées nerfées (buffées) à chaque fin de saison
+const NERF_FACTOR := 0.9
+const BUFF_FACTOR := 1.1
 
 var cards := {}  # définitions de toutes les cartes (depuis data/cards)
 var coins := 0
@@ -29,6 +34,13 @@ var deck: Array = []
 var deck_forms := {}  # id -> {"evo": bool, "hero": bool}
 var elo := 0
 var ranked_games := 0
+var season := 1
+var usage := {}  # id -> déploiements de la saison en cours (joueur et IA confondus, parties classées)
+var dmg_mult := {}  # id -> multiplicateur de dégâts cumulé par l'équilibrage de saison
+var season_history: Array = []  # une entrée par saison terminée : {"season", "elo", "rank", "games", "players"}
+var league_targets: Array = []  # Elo de fin de saison de chaque joueur fictif
+var league_ranks: Array = []  # place de chaque joueur fictif à la saison précédente (0 = aucune)
+var pending_summary := {}  # résumé de la dernière fin de saison, affiché une fois dans le menu
 var rng := RandomNumberGenerator.new()
 var save_path := SAVE_PATH  # modifiable par les tests pour ne pas toucher au vrai profil
 
@@ -124,7 +136,75 @@ func record_ranked_result(winner: int, crowns_won: int, own_towers_alive: int) -
 		res["reward"] = award_victory()
 	else:
 		save_profile()
+	if ranked_games >= RANKED_SEASON_GAMES:
+		res["season_end"] = end_season()
 	return res
+
+
+# ---------- Saisons, équilibrage des cartes et classement ----------
+
+# Compte un déploiement de carte (joueur ou IA) pour l'équilibrage de fin de saison.
+func record_card_use(id: String) -> void:
+	usage[id] = int(usage.get(id, 0)) + 1
+
+
+# Les 3 cartes les plus utilisées perdent 10 % de dégâts, les 3 moins utilisées en gagnent 10 %.
+# Les effets se cumulent d'une saison à l'autre sans bornes ; en cas d'égalité, le hasard départage.
+func _balance_cards() -> Dictionary:
+	var rows: Array = []
+	for id in cards:
+		rows.append([int(usage.get(id, 0)), rng.randf(), id])
+	rows.sort_custom(func(a, b): return a[0] > b[0] or (a[0] == b[0] and a[1] < b[1]))
+	var n := mini(BALANCE_COUNT, rows.size() / 2)
+	var nerfed: Array = []
+	var buffed: Array = []
+	for i in n:
+		nerfed.append(rows[i][2])
+		buffed.append(rows[rows.size() - 1 - i][2])
+	for id in nerfed:
+		dmg_mult[id] = float(dmg_mult.get(id, 1.0)) * NERF_FACTOR
+	for id in buffed:
+		dmg_mult[id] = float(dmg_mult.get(id, 1.0)) * BUFF_FACTOR
+	return {"nerfed": nerfed, "buffed": buffed}
+
+
+# Place actuelle du joueur parmi les joueurs fictifs (qui progressent avec la saison).
+func current_rank() -> int:
+	var values: Array = []
+	for t in league_targets:
+		values.append(League.current_elo(int(t), ranked_games))
+	return League.rank_of(elo, values)
+
+
+# Termine la saison : place finale, équilibrage des cartes, nouvelle saison avec Elo à 0.
+func end_season() -> Dictionary:
+	var final_elo := elo
+	var final_games := ranked_games
+	var rank := League.rank_of(final_elo, league_targets)
+	var balance := _balance_cards()
+	season_history.append({"season": season, "elo": final_elo, "rank": rank, "games": final_games, "players": league_targets.size() + 1})
+	league_ranks = League.assign_ranks(league_targets)
+	league_targets = League.next_season_targets(league_targets, rng)
+	var summary := {"season": season, "elo": final_elo, "rank": rank, "players": league_targets.size() + 1, "nerfed": balance["nerfed"], "buffed": balance["buffed"]}
+	season += 1
+	elo = 0
+	ranked_games = 0
+	usage = {}
+	pending_summary = summary
+	save_profile()
+	return summary
+
+
+func take_season_summary() -> Dictionary:
+	var s := pending_summary
+	pending_summary = {}
+	save_profile()
+	return s
+
+
+# Adversaire du prochain match classé, tiré dans la ligue.
+func pick_opponent() -> Dictionary:
+	return Opponents.pick_from_league(elo, king_level, ranked_games, league_targets, league_ranks, season, rng)
 
 
 # ---------- Coffres et récompenses ----------
@@ -279,6 +359,15 @@ func _default_profile(dev: bool = false) -> void:
 			deck_forms[id] = {"evo": true, "hero": true}
 	elo = 0
 	ranked_games = 0
+	season = 1
+	usage = {}
+	dmg_mult = {}
+	season_history = []
+	league_targets = League.initial_targets(League.PLAYER_COUNT, rng)
+	league_ranks = []
+	league_ranks.resize(League.PLAYER_COUNT)
+	league_ranks.fill(0)
+	pending_summary = {}
 
 
 func save_profile() -> void:
@@ -292,6 +381,13 @@ func save_profile() -> void:
 		"deck_forms": deck_forms,
 		"elo": elo,
 		"ranked_games": ranked_games,
+		"season": season,
+		"usage": usage,
+		"dmg_mult": dmg_mult,
+		"season_history": season_history,
+		"league_targets": league_targets,
+		"league_ranks": league_ranks,
+		"pending_summary": pending_summary,
 	}
 	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f == null:
@@ -315,6 +411,30 @@ func load_profile() -> void:
 	king_level = maxi(1, int(parsed.get("king_level", 1)))
 	elo = maxi(0, int(parsed.get("elo", 0)))
 	ranked_games = int(parsed.get("ranked_games", 0))
+	season = maxi(1, int(parsed.get("season", 1)))
+	usage = {}
+	for id in parsed.get("usage", {}):
+		if cards.has(id):
+			usage[id] = int(parsed["usage"][id])
+	dmg_mult = {}
+	for id in parsed.get("dmg_mult", {}):
+		if cards.has(id):
+			dmg_mult[id] = float(parsed["dmg_mult"][id])
+	season_history = []
+	for h in parsed.get("season_history", []):
+		season_history.append({"season": int(h.get("season", 0)), "elo": int(h.get("elo", 0)), "rank": int(h.get("rank", 0)), "games": int(h.get("games", 0)), "players": int(h.get("players", 0))})
+	league_targets = []
+	for t in parsed.get("league_targets", []):
+		league_targets.append(clampi(int(t), 0, League.MAX_ELO))
+	league_ranks = []
+	for r in parsed.get("league_ranks", []):
+		league_ranks.append(int(r))
+	if league_targets.size() != League.PLAYER_COUNT:
+		league_targets = League.initial_targets(League.PLAYER_COUNT, rng)
+		league_ranks = []
+	while league_ranks.size() < league_targets.size():
+		league_ranks.append(0)
+	pending_summary = parsed.get("pending_summary", {})
 	owned = {}
 	var raw: Dictionary = parsed.get("owned", {})
 	for id in raw:

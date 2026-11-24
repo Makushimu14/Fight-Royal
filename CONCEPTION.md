@@ -75,6 +75,7 @@ Lors de la réinitialisation de saison :
 
 ### Classement de saison
 - Population fictive : **5 000 profils**. Sauvegarde : **un seul profil local**.
+- **Implémentation (v1)** : chaque joueur fictif a un Elo « objectif » de fin de saison (la plupart entre 500 et 3 500, une minorité au-dessus de 5 000). Pendant la saison, son Elo progresse linéairement de 0 à cet objectif en même temps que les parties du joueur. Ses adversaires sont tirés dans cette ligue parmi les joueurs d'Elo actuel proche (fenêtre ±100, élargie si besoin). À la 500e partie classée, la saison se termine : place finale (1 + nombre de joueurs fictifs strictement meilleurs), équilibrage des cartes, places attribuées aux joueurs fictifs (affichées en début de partie pour le top 1 000), nouveaux objectifs (70 % de l'ancien + 30 % d'un nouveau tirage), Elo du joueur remis à 0. Le comptage d'usage ne porte que sur les parties classées. Les noms sont déduits du numéro du joueur fictif (stables et uniques).
 - Une **saison** correspond à une série de 500 parties compétitives (jusqu'au reset de l'Elo).
 - Un **écran de classement** est consultable en permanence, avec l'historique de chaque saison : Elo final et place obtenue.
 - Le jeu étant 100 % solo, le classement compare le joueur à une **population de joueurs fictifs** (profils générés avec nom, Elo et résultats de saison) : ils sont à la fois les adversaires du matchmaking et les autres entrées du classement.
