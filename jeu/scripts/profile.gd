@@ -31,6 +31,7 @@ var deck_forms := {}  # id -> {"evo": bool, "hero": bool}
 var elo := 0
 var ranked_games := 0
 var rng := RandomNumberGenerator.new()
+var save_path := SAVE_PATH  # modifiable par les tests pour ne pas toucher au vrai profil
 
 # Paramètres de la prochaine partie (0 facile, 1 normal, 2 difficile)
 var match_difficulty := 1
@@ -260,19 +261,19 @@ func save_profile() -> void:
 		"elo": elo,
 		"ranked_games": ranked_games,
 	}
-	var f := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+	var f := FileAccess.open(save_path, FileAccess.WRITE)
 	if f == null:
-		push_error("Impossible d'écrire " + SAVE_PATH)
+		push_error("Impossible d'écrire " + save_path)
 		return
 	f.store_string(JSON.stringify(data))
 
 
 func load_profile() -> void:
-	if not FileAccess.file_exists(SAVE_PATH):
+	if not FileAccess.file_exists(save_path):
 		_default_profile()
 		save_profile()
 		return
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(SAVE_PATH))
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 	if typeof(parsed) != TYPE_DICTIONARY:
 		push_error("Profil illisible, un nouveau profil est créé.")
 		_default_profile()
