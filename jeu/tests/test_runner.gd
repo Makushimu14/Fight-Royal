@@ -52,6 +52,7 @@ func _ready() -> void:
 		for msg in item[2]:
 			print("    - ", msg)
 	print("TESTS : %d tests, %d vérifications, %d échec(s)" % [tests, assertions, failed.size()])
-	if FileAccess.file_exists(TEST_SAVE):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
+	for path in [TEST_SAVE, TEST_SAVE.get_basename() + "_league.json"]:
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	get_tree().quit(1 if not failed.is_empty() else 0)

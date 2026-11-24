@@ -26,7 +26,8 @@ func _draw() -> void:
 	_text(Vector2(110, 28), label, 22, Color(1, 1, 1))
 	_text(Vector2(440, 28), "Vous %d  -  %d Ennemi" % [main.crowns(0), main.crowns(1)], 22, Color(1, 0.9, 0.4), 400, HORIZONTAL_ALIGNMENT_CENTER)
 	if main.ranked:
-		_text(Vector2(790, 28), "%s  (Elo %d)" % [main.opponent["name"], int(main.opponent["elo"])], 18, Color(1, 0.6, 0.55), 390, HORIZONTAL_ALIGNMENT_RIGHT)
+		var king_txt := "  -  roi niv %s" % Profile.fmt(int(main.opponent["king_level"])) if main.opponent.has("king_level") else ""
+		_text(Vector2(790, 28), "%s  (Elo %d%s)" % [main.opponent["name"], int(main.opponent["elo"]), king_txt], 18, Color(1, 0.6, 0.55), 390, HORIZONTAL_ALIGNMENT_RIGHT)
 		var lr := int(main.opponent.get("last_rank", 0))
 		if lr >= 1 and lr <= 1000:
 			_text(Vector2(790, 48), "Saison %d : n° %d" % [int(main.opponent["last_season"]), lr], 15, Color(1, 0.85, 0.3), 390, HORIZONTAL_ALIGNMENT_RIGHT)
