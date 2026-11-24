@@ -85,3 +85,34 @@ static func make_theme() -> Theme:
 	t.set_stylebox("grabber_highlight", "VScrollBar", box(GOLD, GOLD, 6, 0, false, 4.0))
 	t.set_stylebox("grabber_pressed", "VScrollBar", box(GOLD, GOLD, 6, 0, false, 4.0))
 	return t
+
+
+# Ligne « titre — curseur — pourcentage » réglant un volume (menu Réglages et menu pause).
+static func volume_row(title: String, value: float, on_change: Callable, test_sound: bool) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	var name := Label.new()
+	name.text = title
+	name.add_theme_font_size_override("font_size", 22)
+	name.custom_minimum_size = Vector2(190, 0)
+	row.add_child(name)
+	var slider := HSlider.new()
+	slider.name = "Curseur"
+	slider.min_value = 0.0
+	slider.max_value = 1.0
+	slider.step = 0.05
+	slider.value = value
+	slider.custom_minimum_size = Vector2(280, 32)
+	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	row.add_child(slider)
+	var pct := Label.new()
+	pct.text = "%d %%" % int(round(value * 100.0))
+	pct.add_theme_font_size_override("font_size", 20)
+	pct.custom_minimum_size = Vector2(60, 0)
+	row.add_child(pct)
+	slider.value_changed.connect(func(v: float):
+		pct.text = "%d %%" % int(round(v * 100.0))
+		on_change.call(v))
+	if test_sound:
+		slider.drag_ended.connect(func(_changed: bool): Sfx.play("deploy"))
+	return row
