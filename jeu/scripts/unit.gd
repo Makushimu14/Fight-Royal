@@ -287,6 +287,10 @@ func has_art() -> bool:
 	return not is_building and Art.has_unit_art(String(d.get("art_id", "")))
 
 
+func has_building_art() -> bool:
+	return is_building and Art.building_texture(String(d.get("art_id", ""))) != null
+
+
 # Troupe illustrée : ombre, anneau d'équipe sous les pieds, puis l'image de la direction regardée.
 func _draw_sprite(r: float, ring: Color) -> void:
 	var feet := Vector2(0.0, r * 0.6)
@@ -304,7 +308,15 @@ func _draw() -> void:
 	var r: float = d["radius"]
 	var ring := Color(0.2, 0.5, 1.0) if team == 0 else Color(0.95, 0.25, 0.25)
 	if is_building:
-		Lib.draw_building(self, r, d["color"], ring)
+		if has_building_art():
+			var tex: Texture2D = Art.building_texture(String(d["art_id"]))
+			draw_set_transform(Vector2(0, r * 0.5), 0.0, Vector2(1.0, 0.42))
+			draw_circle(Vector2(2, 2), r * 1.05, Color(0, 0, 0, 0.28))
+			draw_arc(Vector2.ZERO, r * 1.1, 0, TAU, 28, ring, 3.0)
+			draw_set_transform(Vector2.ZERO)
+			draw_texture_rect(tex, Art.building_rect(r), false)
+		else:
+			Lib.draw_building(self, r, d["color"], ring)
 		if life_total > 0.0:
 			draw_arc(Vector2.ZERO, r + 4.0, -PI / 2.0, -PI / 2.0 + TAU * clampf(life_t / life_total, 0.0, 1.0), 24, Color(1, 1, 1, 0.7), 2.0)
 	elif has_art():

@@ -27,15 +27,18 @@ Commande : `blender -b -P outils/blender/fr_props.py -- --what all --out jeu/art
 - `jeu/scripts/ui_theme.gd` définit le thème d'interface (boutons bleus, bouton principal doré, panneaux sombres à bordure dorée, pastilles) et les couleurs de rareté des cartes (commune gris-bleu, rare orange, épique violet, légendaire or). Il est appliqué à tout le menu ; un bouton principal se déclare avec `theme_type_variation = "PrimaryButton"`.
 - Les cartes (menu et main de match) ont un cadre de la couleur de leur rareté, avec une pastille dans les menus.
 
+## Bâtiments et sorts
+`outils/blender/fr_props.py` rend aussi les bâtiments (image du plateau `jeu/art/buildings/<id>.png`, 192 pixels, et illustration de carte) et les sorts (illustration de carte seulement, `jeu/art/cards/<id>.png`). Commandes : `--what buildings` et `--what spells`. Un sort n'a pas d'image sur le plateau : ses zones et ses effets sont dessinés par code.
+
 ## Fiche de personnage (JSON)
 | Champ | Valeurs |
 |---|---|
 | `id` | identifiant de la carte |
-| `build` | `normal`, `heavy`, `slim` (humanoïdes) ou `golem` |
-| `head` | `helmet`, `hood`, `bare`, `hat`, `goblin` (oreilles pointues), `flame` (cheveux de flammes) |
+| `build` | `normal`, `heavy`, `slim` (humanoïdes), `golem` ou `ghost` (fantôme couronné) |
+| `head` | `helmet`, `hood`, `bare`, `hat`, `goblin` (oreilles pointues), `flame` (cheveux de flammes), `skull` (squelette), `puppet` (pantin) |
 | `weapon` | `sword`, `bow`, `crossbow`, `club`, `hammer`, `dagger`, `staff`, `none` |
 | `offhand` | `shield`, `none` |
-| `extras` | liste parmi `plume`, `shoulder_pads`, `cape`, `quiver`, `flask`, `moss`, `scarf` |
+| `extras` | liste parmi `plume`, `shoulder_pads`, `cape`, `quiver`, `flask`, `moss`, `scarf`, `ribs` (côtes), `strings` (fils de marionnette) |
 | `skin`, `body`, `accent`, `pants`, `boots`, `hair`, `metal`, `weapon_color`, `shield_color`, `glow`, `orb`, `flame`, `moss` | couleurs `[r, g, b]` entre 0 et 1 |
 | `size`, `framing` | taille du personnage et cadrage de la caméra |
 
@@ -45,4 +48,4 @@ Pour ajouter une forme (arme, tête, accessoire), on l'ajoute dans `outils/blend
 Petits personnages à grosse tête, couleurs vives avec un peu d'auto-éclairage, contours noirs par coque inversée (la méthode Freestyle ne fonctionne pas en mode ligne de commande), éclairage de dessin animé (soleil chaud, remplissage froid, contre-jour). Les sprites sont dessinés dans le jeu avec une ombre et un anneau d'équipe bleu ou rouge sous les pieds.
 
 ## Cartes illustrées
-Sentinelle, Tireurs jumeaux, Titan de pierre, Brute, Garde royale, Arbalétrier, Gardien de Mousse, Colosse de Rouille, Alchimiste, Archère du Givre, Meute frénétique et Braisillon (12 troupes), plus l'arène, les tours et les menus. Restent : Légion d'os, Roi Fantôme, Pantin Écho, les deux bâtiments et les trois sorts.
+Les 20 cartes ont leur illustration : 15 troupes (8 directions sur le plateau), 2 bâtiments (une image sur le plateau) et 3 sorts (illustration de carte). L'arène, les tours et les menus sont habillés aussi. Il reste à animer les personnages (marche, attaque) et à ajouter des effets visuels et des sons.

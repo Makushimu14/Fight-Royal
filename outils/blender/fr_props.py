@@ -4,10 +4,12 @@ Rend :
   - <sortie>/arena/background.png : l'arène vue de dessus, 1620 x 780 pixels (1080 x 520 dans le jeu, x1,5)
   - <sortie>/towers/<type>_<equipe>.png : tours de princesse et du roi, en bleu et en rouge
   - <sortie>/towers/ruins.png : les ruines d'une tour détruite
+  - <sortie>/buildings/<id>.png et <sortie>/cards/<id>.png : bâtiments (Phare Sombre, Nid de ronces)
+  - <sortie>/cards/<id>.png : illustrations des sorts (Éclair en Chaîne, Vague Temporelle, Pluie de braises)
 
 Les coordonnées du fond suivent celles du jeu (pixels) : voir game_to_world.
 Commande :
-  blender.exe -b -P outils/blender/fr_props.py -- --what arena|towers|all --out jeu/art
+  blender.exe -b -P outils/blender/fr_props.py -- --what arena|towers|buildings|spells|all --out jeu/art
 """
 import bpy
 import math
@@ -212,12 +214,137 @@ def render_towers(out):
     render_sprite(os.path.join(out, "towers", "ruins.png"), build_ruins, framing=2.4, target_z=0.2)
 
 
+# ---------------------------------------------------------------- bâtiments et sorts
+
+def build_phare(rig):
+    """Phare Sombre : tour de pierre violette surmontée d'une lanterne qui attire les troupes."""
+    stone = (0.5, 0.42, 0.62)
+    dark = (0.34, 0.28, 0.45)
+    glow = (0.7, 0.4, 1.0)
+    rig.cylinder((0, 0, 0.1), 0.5, 0.2, dark, rough=0.95)
+    for k in range(7):
+        a = k * 2.0 * math.pi / 7.0
+        rig.sphere((0.5 * math.cos(a), 0.5 * math.sin(a), 0.12), (0.14, 0.12, 0.1), stone, rough=0.95)
+    rig.cone((0, 0, 0.7), 0.36, 1.0, stone, radius2=0.22, rough=0.9)
+    for z in (0.35, 0.65, 0.95):
+        rig.cylinder((0, 0, z), 0.3 - 0.05 * (z - 0.35), 0.05, dark, rough=0.9)
+    rig.cylinder((0, 0, 1.28), 0.3, 0.07, dark, rough=0.9)
+    for k in range(6):
+        a = k * math.pi / 3.0
+        rig.cylinder((0.2 * math.cos(a), 0.2 * math.sin(a), 1.45), 0.018, 0.3, dark)
+    rig.sphere((0, 0, 1.45), 0.19, glow, emit=1.3, rough=0.3)
+    rig.cone((0, 0, 1.78), 0.28, 0.3, dark, rough=0.8)
+    rig.sphere((0, 0, 1.97), 0.05, glow, emit=1.0, outline=False)
+    rig.cube((0.33, 0, 0.3), (0.03, 0.09, 0.14), (0.15, 0.1, 0.2), bevel=0.01)
+
+
+def build_nest(rig):
+    """Nid de ronces : monticule de terre couvert de lianes épineuses et de fleurs."""
+    rnd = random.Random(11)
+    soil = (0.42, 0.3, 0.17)
+    vine = (0.25, 0.5, 0.2)
+    rig.sphere((0, 0, 0.1), (0.55, 0.55, 0.22), soil, rough=0.95)
+    for k in range(9):
+        a = k * 2.0 * math.pi / 9.0 + rnd.uniform(-0.2, 0.2)
+        r = rnd.uniform(0.25, 0.45)
+        h = rnd.uniform(0.25, 0.5)
+        x, y = r * math.cos(a), r * math.sin(a)
+        rig.cylinder((x, y, 0.2 + h / 2.0), 0.045, h, vine, rot=(rnd.uniform(-0.4, 0.4), rnd.uniform(-0.4, 0.4), 0), rough=0.8)
+        rig.sphere((x, y, 0.22 + h), 0.07, vine, rough=0.8)
+        for t in range(3):
+            ta = rnd.uniform(0, 2 * math.pi)
+            rig.cone((x + 0.06 * math.cos(ta), y + 0.06 * math.sin(ta), 0.2 + h * (0.3 + 0.25 * t)), 0.025, 0.13, (0.95, 0.9, 0.7), rot=(0, math.radians(90), ta), outline=False)
+    rig.sphere((0, 0, 0.25), (0.28, 0.28, 0.14), (0.3, 0.55, 0.22), rough=0.9)
+    for (x, y) in ((0.12, 0.08), (-0.15, 0.1), (0.02, -0.18)):
+        rig.sphere((x, y, 0.42), 0.07, (0.95, 0.3, 0.4), rough=0.5)
+        rig.sphere((x, y, 0.45), 0.03, (1.0, 0.9, 0.3), emit=1.0, outline=False)
+
+
+def build_bolt(rig):
+    """Éclair en Chaîne : un nuage sombre et un éclair en zigzag."""
+    cloud = (0.42, 0.4, 0.55)
+    for loc, sc in (((-0.3, 0.0, 0.95), 0.3), ((0.0, 0.05, 1.05), 0.36), ((0.3, 0.0, 0.95), 0.28), ((0.0, -0.1, 0.92), 0.3)):
+        rig.sphere(loc, sc, cloud, rough=0.9)
+    yellow = (1.0, 0.9, 0.25)
+    pts = [(0.05, 0.0, 0.85), (-0.12, 0.0, 0.55), (0.1, 0.0, 0.5), (-0.1, 0.0, 0.12)]
+    for (a, b) in zip(pts[:-1], pts[1:]):
+        mid = ((a[0] + b[0]) / 2.0, 0.0, (a[2] + b[2]) / 2.0)
+        length = math.hypot(b[0] - a[0], b[2] - a[2])
+        ang = math.atan2(b[0] - a[0], b[2] - a[2])
+        rig.cube(mid, (0.07, 0.05, length / 2.0 + 0.03), yellow, rot=(0, ang, 0), emit=1.0, bevel=0.02)
+    rig.cone((-0.1, 0.0, 0.06), 0.09, 0.16, yellow, rot=(math.radians(180), 0, 0), emit=1.0)
+    for (x, z) in ((0.35, 0.45), (-0.4, 0.3), (0.4, 0.15)):
+        rig.sphere((x, 0.0, z), 0.04, yellow, emit=1.0, outline=False)
+
+
+def build_clock(rig):
+    """Vague Temporelle : une horloge dorée entourée d'ondes violettes."""
+    gold = (1.0, 0.8, 0.25)
+    rig.cylinder((0, 0, 0.7), 0.42, 0.1, gold, rot=(math.radians(90), 0, 0), rough=0.35, metal=0.3)
+    rig.cylinder((0, -0.06, 0.7), 0.35, 0.04, (0.98, 0.95, 0.85), rot=(math.radians(90), 0, 0), rough=0.6)
+    for k in range(12):
+        a = k * math.pi / 6.0
+        rig.cube((0.3 * math.sin(a), -0.09, 0.7 + 0.3 * math.cos(a)), (0.012, 0.01, 0.03 if k % 3 else 0.05), (0.2, 0.15, 0.3), rot=(0, -a, 0), outline=False, bevel=0.0)
+    rig.cube((0.0, -0.1, 0.8), (0.02, 0.01, 0.12), (0.25, 0.15, 0.4), outline=False, bevel=0.0)
+    rig.cube((0.08, -0.1, 0.7), (0.1, 0.01, 0.02), (0.25, 0.15, 0.4), outline=False, bevel=0.0)
+    rig.sphere((0, -0.11, 0.7), 0.035, (0.7, 0.35, 0.95), outline=False)
+    wave = (0.62, 0.45, 1.0)
+    for r, th in ((0.62, 0.035), (0.8, 0.028), (0.98, 0.02)):
+        bpy.ops.mesh.primitive_torus_add(major_radius=r, minor_radius=th, major_segments=48, minor_segments=8, location=(0, 0, 0.7), rotation=(math.radians(90), 0, 0))
+        o = bpy.context.active_object
+        rig.add(o, wave, emit=0.7, rough=0.3, outline=False)
+
+
+def build_rain(rig):
+    """Pluie de braises : trois boules de feu qui tombent en traînant des flammes."""
+    for (x, z, s) in ((-0.38, 0.9, 0.2), (0.0, 0.62, 0.26), (0.4, 0.82, 0.19)):
+        rig.sphere((x, 0.0, z), s, (1.0, 0.5, 0.1), emit=0.9, rough=0.4)
+        rig.sphere((x + 0.03, -0.02, z - 0.02), s * 0.6, (1.0, 0.85, 0.3), emit=1.0, outline=False)
+        for k in range(5):
+            a = (k - 2) * 0.35
+            rig.cone((x + math.sin(a) * s * 1.4, 0.0, z + s * 1.5 + 0.12 * (k % 2)), s * 0.55, s * 1.8, (1.0, 0.4 + 0.1 * (k % 2), 0.1), rot=(0, a, 0), emit=0.8, rough=0.4)
+    for (x, z) in ((-0.15, 0.2), (0.3, 0.12), (-0.45, 0.45), (0.1, 0.35)):
+        rig.sphere((x, 0.0, z), 0.05, (1.0, 0.7, 0.2), emit=1.0, outline=False)
+
+
+def render_prop(out, pid, builder, sprite, framing=2.6, target_z=0.8, card_framing=None, card_tz=None):
+    """Rend un bâtiment (image du plateau + carte) ou un sort (carte seulement)."""
+    sc, cam = fc.setup_scene(192)
+    fc.OUTLINE_WORLD_THICKNESS = 0.03
+    fc.SELF_LIGHT = 0.3
+    rig = fc.Rig()
+    builder(rig)
+    if sprite:
+        fc.aim_camera(cam, 52.0, framing, target_z)
+        fc.render(os.path.join(out, "buildings", "%s.png" % pid))
+    sc.render.resolution_x = 256
+    sc.render.resolution_y = 256
+    fc.aim_camera(cam, 24.0 if sprite else 12.0, card_framing or framing, card_tz if card_tz is not None else target_z)
+    rig.root.rotation_euler = (0, 0, math.radians(-30 if sprite else 0))
+    fc.render(os.path.join(out, "cards", "%s.png" % pid))
+
+
+def render_buildings(out):
+    render_prop(out, "phare_sombre", build_phare, True, framing=3.0, target_z=0.95)
+    render_prop(out, "nid_ronces", build_nest, True, framing=2.4, target_z=0.35)
+
+
+def render_spells(out):
+    render_prop(out, "eclair_chaine", build_bolt, False, framing=2.4, target_z=0.55)
+    render_prop(out, "vague_temporelle", build_clock, False, framing=2.3, target_z=0.7)
+    render_prop(out, "pluie_braises", build_rain, False, framing=2.4, target_z=0.55)
+
+
 def main():
     opts = parse_args()
     if opts["what"] in ("all", "arena"):
         render_arena(opts["out"])
     if opts["what"] in ("all", "towers"):
         render_towers(opts["out"])
+    if opts["what"] in ("all", "buildings"):
+        render_buildings(opts["out"])
+    if opts["what"] in ("all", "spells"):
+        render_spells(opts["out"])
     print("FR_PROPS_OK", opts["what"])
 
 

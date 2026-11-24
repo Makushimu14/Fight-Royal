@@ -7,6 +7,9 @@ const CARD_PATH := "res://art/cards/%s.png"
 const ARENA_PATH := "res://art/arena/background.png"
 const TOWER_PATH := "res://art/towers/%s_%s.png"
 const RUINS_PATH := "res://art/towers/ruins.png"
+const BUILDING_PATH := "res://art/buildings/%s.png"
+const BUILDING_PER_RADIUS := 6.0
+const BUILDING_BASE_Y := 0.8
 const DIRECTIONS := 8
 # Taille de l'image d'une tour par rapport au rayon de sa zone de touche, et position de son socle dans l'image.
 const TOWER_PER_RADIUS := 4.8
@@ -76,6 +79,19 @@ static func arena_texture():
 # Image d'une tour : kind = "princess" ou "king", team = 0 (bleu) ou 1 (rouge).
 static func tower_texture(kind: String, team: int):
 	return _prop(TOWER_PATH % [kind, "blue" if team == 0 else "red"])
+
+
+# Image d'un bâtiment posé sur le plateau (Phare Sombre, Nid de ronces), ou null.
+static func building_texture(id: String):
+	if id == "":
+		return null
+	return _prop(BUILDING_PATH % id)
+
+
+# Rectangle de l'image d'un bâtiment de rayon `radius`, par rapport à son centre.
+static func building_rect(radius: float) -> Rect2:
+	var s := radius * BUILDING_PER_RADIUS
+	return Rect2(-s / 2.0, radius * 0.5 - BUILDING_BASE_Y * s, s, s)
 
 
 static func ruins_texture():
