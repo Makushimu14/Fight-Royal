@@ -38,6 +38,12 @@ func _ready() -> void:
 		return
 	if "--collection" in args:
 		show_collection()
+	if "--chests" in args:
+		Profile.grant_dev_pack()
+		show_chests()
+	if "--chestres" in args:
+		Profile.chests = [5]
+		show_chest_result(Profile.open_chest())
 	if shot != "":
 		for i in 8:
 			await get_tree().process_frame
@@ -47,10 +53,16 @@ func _ready() -> void:
 
 # Test automatique du profil : améliorations, niveau du roi, deck, sauvegarde (utilise le vrai fichier).
 func _selftest() -> void:
-	var ok := true
-	var fail := func(msg: String):
-		ok = false
-		print("SELFTEST ECHEC: ", msg)
+	var errors: Array = []
+	Profile._default_profile(true)
+	_selftest_profile(errors)
+	Profile._default_profile(false)
+	_selftest_chests(errors)
+	print("SELFTEST ", "OK" if errors.is_empty() else "ECHEC (%d)" % errors.size())
+
+
+func _selftest_profile(errors: Array) -> void:
+	var fail := func(msg: String): errors.append("profil : " + msg)
 	# Formules
 	if Profile.upgrade_copies_needed(1) != 2 or Profile.upgrade_coins_cost(1) != 100:
 		fail.call("coût niveau 1")
@@ -98,7 +110,77 @@ func _selftest() -> void:
 	Profile.load_profile()
 	if Profile.level_of(id) != lvl or Profile.coins != coins:
 		fail.call("sauvegarde / chargement")
-	print("SELFTEST ", "OK" if ok else "ECHEC", " | %d améliorations, niveau du roi %d, pièces %d" % [n, Profile.king_level, Profile.coins])
+	print("SELFTEST profil : %d améliorations, niveau du roi %d, pièces %d" % [n, Profile.king_level, Profile.coins])
+
+
+func _selftest_chests(errors: Array) -> void:
+	var fail := func(msg: String): errors.append("coffres : " + msg)
+	# Profil de départ
+	if Profile.owned.size() != 8 or Profile.deck.size() != 8 or Profile.coins != 0 or not Profile.chests.is_empty():
+		fail.call("profil de départ")
+	for id in Profile.owned:
+		if Profile.owned[id]["evo"] or Profile.owned[id]["hero"]:
+			fail.call("évolution/héros débloqués au départ")
+			break
+	# Répartition des étoiles (70 / 20 / 7 / 2,5 / 0,5 %)
+	var counts := [0, 0, 0, 0, 0]
+	var total := 20000
+	for i in total:
+		counts[Profile.roll_chest_stars() - 1] += 1
+	var share1 := float(counts[0]) / total
+	var share5 := float(counts[4]) / total
+	if share1 < 0.66 or share1 > 0.74 or share5 < 0.002 or share5 > 0.012 or counts[1] < counts[2] or counts[2] < counts[3]:
+		fail.call("répartition des étoiles %s" % str(counts))
+	# Victoire : pièces et coffre
+	var rw := Profile.award_victory()
+	if rw["coins"] != 50 or Profile.coins != 50 or Profile.chests.size() != 1:
+		fail.call("récompense de victoire")
+	# Ouverture d'un coffre 1 étoile
+	Profile.chests = [1]
+	var coins_before := Profile.coins
+	var res := Profile.open_chest()
+	if res["stars"] != 1 or res["draws"].size() != 1 or int(res["draws"][0]["copies"]) != Profile.upgrade_copies_needed(Profile.king_level):
+		fail.call("contenu du coffre 1 étoile")
+	if Profile.coins != coins_before + int(res["coins"]) or not Profile.chests.is_empty():
+		fail.call("pièces ou file de coffres après ouverture")
+	if not Profile.open_chest().is_empty():
+		fail.call("ouverture sans coffre")
+	# Coffres 5 étoiles : cartes nouvelles et déblocages
+	var unlocked := 0
+	var new_cards := 0
+	for i in 200:
+		Profile.chests = [5]
+		var r5 := Profile.open_chest()
+		if r5["draws"].size() != 5:
+			fail.call("5 tirages pour un coffre 5 étoiles")
+			break
+		unlocked += r5["unlocks"].size()
+		for d in r5["draws"]:
+			if d["new"]:
+				new_cards += 1
+	if unlocked < 10 or new_cards < 5:
+		fail.call("déblocages (%d) ou nouvelles cartes (%d)" % [unlocked, new_cards])
+	var has_form := false
+	for id in Profile.owned:
+		if Profile.owned[id]["evo"] or Profile.owned[id]["hero"]:
+			has_form = true
+	if not has_form or Profile.owned.size() <= 8:
+		fail.call("collection non enrichie")
+	# Coffres 1 et 2 étoiles : jamais de déblocage
+	var bad := 0
+	for i in 100:
+		Profile.chests = [1 + (i % 2)]
+		bad += Profile.open_chest()["unlocks"].size()
+	if bad != 0:
+		fail.call("déblocage dans un coffre 1 ou 2 étoiles")
+	# Sauvegarde des coffres
+	Profile.chests = [3, 1, 5]
+	Profile.save_profile()
+	Profile.chests = []
+	Profile.load_profile()
+	if Profile.chests != [3, 1, 5]:
+		fail.call("sauvegarde des coffres")
+	print("SELFTEST coffres : étoiles %s, %d déblocages, %d nouvelles cartes, %d cartes possédées" % [str(counts), unlocked, new_cards, Profile.owned.size()])
 
 
 func _clear() -> void:
@@ -151,10 +233,16 @@ func show_main() -> void:
 	vb.add_child(row)
 	vb.add_child(_button("Jouer (entraînement)", _start_training))
 	vb.add_child(_button("Collection et deck", show_collection))
+	vb.add_child(_button("Coffres (%d)" % Profile.chests.size(), show_chests))
 	var ranked := _button("Compétitif (bientôt)", func(): pass)
 	ranked.disabled = true
 	vb.add_child(ranked)
 	vb.add_child(_button("Quitter", func(): get_tree().quit()))
+	var dev := _button("Outils de test : +5 coffres, +2000 pièces", func():
+		Profile.grant_dev_pack()
+		show_main())
+	dev.modulate = Color(1, 1, 1, 0.55)
+	vb.add_child(dev)
 	if message != "":
 		vb.add_child(_label(message, 18, Color(1, 0.5, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
 
@@ -167,6 +255,67 @@ func _start_training() -> void:
 	message = ""
 	Profile.match_mode = "training"
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+# ---------- Coffres ----------
+
+const STAR_COLORS := [Color(0.75, 0.75, 0.8), Color(0.45, 0.85, 0.5), Color(0.4, 0.65, 1.0), Color(0.75, 0.45, 1.0), Color(1.0, 0.82, 0.25)]
+
+
+func show_chests() -> void:
+	_clear()
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.add_child(center)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 16)
+	center.add_child(vb)
+	vb.add_child(_label("Coffres", 44, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
+	if Profile.chests.is_empty():
+		vb.add_child(_label("Aucun coffre. Gagne un match pour en obtenir un !", 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+	else:
+		vb.add_child(_label("%d coffre(s) en attente" % Profile.chests.size(), 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+		var row := HFlowContainer.new()
+		row.alignment = FlowContainer.ALIGNMENT_CENTER
+		row.custom_minimum_size = Vector2(560, 0)
+		for s in Profile.chests:
+			var box := PanelContainer.new()
+			box.add_child(_label("%d ★" % int(s), 26, STAR_COLORS[int(s) - 1]))
+			row.add_child(box)
+		vb.add_child(row)
+		vb.add_child(_button("Ouvrir le premier coffre", func(): show_chest_result(Profile.open_chest())))
+	vb.add_child(_button("Retour", show_main))
+
+
+func show_chest_result(res: Dictionary) -> void:
+	_clear()
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.add_child(center)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 14)
+	center.add_child(vb)
+	var stars := int(res["stars"])
+	vb.add_child(_label("Coffre %d étoile%s !" % [stars, "s" if stars > 1 else ""], 44, STAR_COLORS[stars - 1], HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label("+ %s pièces" % Profile.fmt(int(res["coins"])), 26, Color(1, 0.9, 0.5), HORIZONTAL_ALIGNMENT_CENTER))
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	for d in res["draws"]:
+		var col := VBoxContainer.new()
+		var t := CardTile.new()
+		t.setup(d["id"], Profile.cards[d["id"]], Profile.level_of(d["id"]), false)
+		col.add_child(t)
+		var txt := "NOUVEAU !" if d["new"] else "+%s exemplaires" % Profile.fmt(int(d["copies"]))
+		col.add_child(_label(txt, 15, Color(0.5, 1, 0.6) if d["new"] else Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+		if d["new"]:
+			col.add_child(_label("+%s exemplaires" % Profile.fmt(int(d["copies"])), 13, Color(0.7, 0.75, 0.9), HORIZONTAL_ALIGNMENT_CENTER))
+		row.add_child(col)
+	vb.add_child(row)
+	for u in res["unlocks"]:
+		var form_name := "Évolution" if u["form"] == "evo" else "Héros"
+		vb.add_child(_label("%s débloqué : %s" % [form_name, Profile.cards[u["id"]]["name"]], 24, Color(0.4, 1.0, 0.6) if u["form"] == "evo" else Color(1.0, 0.85, 0.3), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_button("Continuer", show_chests))
 
 
 # ---------- Collection et deck ----------

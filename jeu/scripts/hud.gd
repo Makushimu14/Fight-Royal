@@ -74,7 +74,9 @@ func _draw() -> void:
 		var col := Color(0.4, 1, 0.5) if main.result_text == "VICTOIRE" else (Color(1, 0.4, 0.4) if main.result_text == "DÉFAITE" else Color(1, 1, 0.6))
 		_text(Vector2(0, 320), main.result_text, 72, col, 1280, HORIZONTAL_ALIGNMENT_CENTER)
 		_text(Vector2(0, 370), main.result_sub, 24, Color(1, 1, 1), 1280, HORIZONTAL_ALIGNMENT_CENTER)
-		_text(Vector2(0, 420), "Clic pour rejouer", 20, Color(1, 1, 1, 0.8), 1280, HORIZONTAL_ALIGNMENT_CENTER)
+		if main.reward_text != "":
+			_text(Vector2(0, 420), main.reward_text, 24, Color(1.0, 0.85, 0.3), 1280, HORIZONTAL_ALIGNMENT_CENTER)
+		_text(Vector2(0, 470), "Clic pour continuer", 20, Color(1, 1, 1, 0.8), 1280, HORIZONTAL_ALIGNMENT_CENTER)
 
 
 func _draw_card(id: String, r: Rect2, sel: bool, affordable: bool) -> void:

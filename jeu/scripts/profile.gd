@@ -1,5 +1,5 @@
 extends Node
-# Profil du joueur (autoload « Profile ») : collection, niveaux, pièces, deck, Elo, sauvegarde locale.
+# Profil du joueur (autoload « Profile ») : collection, niveaux, pièces, coffres, deck, Elo, sauvegarde locale.
 # Un seul profil local, enregistré dans user://profile.json.
 
 const CardDB := preload("res://scripts/card_db.gd")
@@ -8,20 +8,29 @@ const MAX_LEVEL := 2147483647
 const DECK_SIZE := 8
 const KING_CARDS_NEEDED := 10
 
-# Valeurs de départ provisoires : tout est débloqué pour pouvoir tout tester.
-# À retirer quand les coffres donneront les cartes, évolutions et héros.
-const DEV_START_COINS := 2000
-const DEV_START_COPIES := 30
-const DEFAULT_DECK := ["soldat", "archers", "gobelins", "gardien_mousse", "alchimiste", "braisillon", "eclair_chaine", "phare_sombre"]
+# Cartes de départ (niveau 1, sans évolution ni héros).
+const STARTER_CARDS := ["soldat", "archers", "gobelins", "gardien_mousse", "alchimiste", "braisillon", "eclair_chaine", "phare_sombre"]
+
+# Coffres : chance qu'une victoire donne un coffre de 1, 2, 3, 4 ou 5 étoiles.
+const CHEST_STAR_WEIGHTS := [70.0, 20.0, 7.0, 2.5, 0.5]
+# Poids de tirage des cartes selon leur rareté.
+const RARITY_WEIGHTS := {"commune": 60.0, "rare": 25.0, "épique": 12.0, "légendaire": 3.0}
+# Chance, par tirage de carte, de débloquer une évolution ou un héros (coffres 3 étoiles et plus).
+const UNLOCK_CHANCE := {3: 0.10, 4: 0.15, 5: 0.25}
+
+# Provisoire : les victoires en entraînement donnent aussi des récompenses, tant que le mode compétitif n'existe pas.
+const REWARDS_IN_TRAINING := true
 
 var cards := {}  # définitions de toutes les cartes (depuis data/cards)
 var coins := 0
 var king_level := 1
 var owned := {}  # id -> {"level": int, "copies": int, "evo": bool, "hero": bool}
+var chests: Array = []  # étoiles de chaque coffre non ouvert
 var deck: Array = []
 var deck_forms := {}  # id -> {"evo": bool, "hero": bool}
 var elo := 0
 var ranked_games := 0
+var rng := RandomNumberGenerator.new()
 
 # Paramètres de la prochaine partie (0 facile, 1 normal, 2 difficile)
 var match_difficulty := 1
@@ -29,6 +38,7 @@ var match_mode := "training"
 
 
 func _ready() -> void:
+	rng.randomize()
 	cards = CardDB.load_all()
 	load_profile()
 
@@ -84,6 +94,93 @@ func _update_king() -> void:
 		king_level += 1
 
 
+# ---------- Coffres et récompenses ----------
+
+func _weighted_index(weights: Array) -> int:
+	var total := 0.0
+	for w in weights:
+		total += float(w)
+	var r := rng.randf() * total
+	for i in weights.size():
+		r -= float(weights[i])
+		if r < 0.0:
+			return i
+	return weights.size() - 1
+
+
+# Un coffre 1 étoile peut devenir un coffre de 2 à 5 étoiles.
+func roll_chest_stars() -> int:
+	return _weighted_index(CHEST_STAR_WEIGHTS) + 1
+
+
+# Récompense d'une victoire : un coffre et la moitié du coût d'amélioration d'une carte au niveau du roi.
+func award_victory() -> Dictionary:
+	var gained := upgrade_coins_cost(king_level) / 2
+	var stars := roll_chest_stars()
+	coins += gained
+	chests.append(stars)
+	save_profile()
+	return {"coins": gained, "stars": stars}
+
+
+func _pick_card() -> String:
+	var ids: Array = cards.keys()
+	ids.sort()
+	var weights: Array = []
+	for id in ids:
+		weights.append(RARITY_WEIGHTS.get(String(cards[id].get("rarity", "commune")), 10.0))
+	return ids[_weighted_index(weights)]
+
+
+func _unlock_candidates() -> Array:
+	var out: Array = []
+	for id in owned:
+		var c: Dictionary = cards[id]
+		if c.has("evolution") and not bool(owned[id]["evo"]):
+			out.append([id, "evo"])
+		if c.has("hero") and not bool(owned[id]["hero"]):
+			out.append([id, "hero"])
+	out.sort()
+	return out
+
+
+# Ouvre le premier coffre : n tirages de cartes, des pièces et, dès 3 étoiles, une chance de débloquer évolution ou héros.
+func open_chest() -> Dictionary:
+	if chests.is_empty():
+		return {}
+	var stars: int = int(chests.pop_front())
+	var copies_per_draw := upgrade_copies_needed(king_level)
+	var coins_gain := stars * (upgrade_coins_cost(king_level) / 2)
+	coins += coins_gain
+	var draws: Array = []
+	var unlocks: Array = []
+	for i in stars:
+		var id := _pick_card()
+		var is_new := not owned.has(id)
+		if is_new:
+			owned[id] = {"level": 1, "copies": 0, "evo": false, "hero": false}
+		owned[id]["copies"] = int(owned[id]["copies"]) + copies_per_draw
+		draws.append({"id": id, "copies": copies_per_draw, "new": is_new})
+		var chance: float = UNLOCK_CHANCE.get(stars, 0.0)
+		if chance > 0.0 and rng.randf() < chance:
+			var cand := _unlock_candidates()
+			if not cand.is_empty():
+				var pick: Array = cand[rng.randi() % cand.size()]
+				owned[pick[0]][pick[1]] = true
+				unlocks.append({"id": pick[0], "form": pick[1]})
+	_update_king()
+	save_profile()
+	return {"stars": stars, "coins": coins_gain, "draws": draws, "unlocks": unlocks}
+
+
+# Outil de test provisoire : ajoute des coffres et des pièces.
+func grant_dev_pack() -> void:
+	coins += 2000
+	for i in 5:
+		chests.append(roll_chest_stars())
+	save_profile()
+
+
 # ---------- Deck ----------
 
 func in_deck(id: String) -> bool:
@@ -131,34 +228,33 @@ static func fmt(n: int) -> String:
 
 # ---------- Sauvegarde ----------
 
-func _default_profile() -> void:
-	coins = DEV_START_COINS
+# Nouveau profil : 8 cartes de départ au niveau 1. Avec dev = true, tout est débloqué (tests).
+func _default_profile(dev: bool = false) -> void:
+	coins = 2000 if dev else 0
 	king_level = 1
 	owned = {}
-	for id in cards:
-		owned[id] = {"level": 1, "copies": DEV_START_COPIES, "evo": true, "hero": true}
+	chests = []
 	deck = []
-	for id in DEFAULT_DECK:
-		if owned.has(id):
-			deck.append(id)
-	for id in cards:
-		if deck.size() >= DECK_SIZE:
-			break
-		if not deck.has(id):
-			deck.append(id)
 	deck_forms = {}
-	for id in deck:
-		deck_forms[id] = {"evo": true, "hero": true}
+	var ids: Array = cards.keys() if dev else STARTER_CARDS
+	for id in ids:
+		if cards.has(id):
+			owned[id] = {"level": 1, "copies": 30 if dev else 0, "evo": dev, "hero": dev}
+	for id in STARTER_CARDS:
+		if owned.has(id) and deck.size() < DECK_SIZE:
+			deck.append(id)
+			deck_forms[id] = {"evo": true, "hero": true}
 	elo = 0
 	ranked_games = 0
 
 
 func save_profile() -> void:
 	var data := {
-		"version": 1,
+		"version": 2,
 		"coins": coins,
 		"king_level": king_level,
 		"owned": owned,
+		"chests": chests,
 		"deck": deck,
 		"deck_forms": deck_forms,
 		"elo": elo,
@@ -196,6 +292,9 @@ func load_profile() -> void:
 				"evo": bool(raw[id].get("evo", false)),
 				"hero": bool(raw[id].get("hero", false)),
 			}
+	chests = []
+	for s in parsed.get("chests", []):
+		chests.append(clampi(int(s), 1, 5))
 	deck = []
 	for id in parsed.get("deck", []):
 		if owned.has(id) and not deck.has(id) and deck.size() < DECK_SIZE:

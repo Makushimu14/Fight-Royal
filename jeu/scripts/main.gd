@@ -41,6 +41,7 @@ var overtime := false
 var state := "playing"
 var result_text := ""
 var result_sub := ""
+var reward_text := ""
 var ai_t := [2.0, 3.0]
 var ai_gap := [2.0, 5.0]
 var levels := [{}, {}]  # par équipe : id -> niveau de la carte
@@ -629,6 +630,10 @@ func _end_by_time() -> void:
 func _end_game(winner: int, reason: String) -> void:
 	state = "over"
 	result_sub = "%s  (%d - %d)" % [reason, crowns(0), crowns(1)]
+	reward_text = ""
+	if winner == 0 and not autotest and (Profile.match_mode != "training" or Profile.REWARDS_IN_TRAINING):
+		var rw := Profile.award_victory()
+		reward_text = "Récompense : coffre %d étoile%s  +  %s pièces" % [rw["stars"], "s" if rw["stars"] > 1 else "", Profile.fmt(rw["coins"])]
 	if winner == 0:
 		result_text = "VICTOIRE"
 	elif winner == 1:
