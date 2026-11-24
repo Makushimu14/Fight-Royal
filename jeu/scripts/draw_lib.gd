@@ -16,6 +16,17 @@ static func draw_body(ci: CanvasItem, r: float, col: Color, ring: Color, f: Vect
 	draw_icon(ci, icon, r, f)
 
 
+# Petit badge de niveau, ancré à droite de `right_center` (à gauche d'une barre de vie).
+static func draw_level_badge(ci: CanvasItem, right_center: Vector2, level: int, col: Color) -> void:
+	var text := Profile.fmt(level)
+	var font := ThemeDB.fallback_font
+	var w := maxf(16.0, font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 8.0)
+	var rect := Rect2(right_center.x - w, right_center.y - 7.0, w, 14.0)
+	ci.draw_rect(rect, Color(0.08, 0.1, 0.16, 0.9))
+	ci.draw_rect(rect, col, false, 1.5)
+	ci.draw_string(font, Vector2(rect.position.x, rect.position.y + 11.0), text, HORIZONTAL_ALIGNMENT_CENTER, w, 10, Color(1, 1, 1))
+
+
 static func draw_card_art(ci: CanvasItem, data: Dictionary, r: float) -> void:
 	match data.get("type", "troop"):
 		"spell":

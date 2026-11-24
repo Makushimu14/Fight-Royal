@@ -13,6 +13,9 @@ Jeu PC de stratégie en temps réel, 100 % solo contre IA, inspiré du fonctionn
 ## 2. Règles de base (reprises de Clash Royale)
 - Arène à 2 voies séparées par une rivière avec 2 ponts. Chaque camp a 2 tours de princesse et 1 tour du roi.
 - Match de 3 minutes, puis prolongation (mort subite) en cas d'égalité ; départage par PV des tours si l'égalité persiste.
+- **Verrouillage de la cible** : une troupe qui a commencé à attaquer garde sa cible jusqu'à ce que celle-ci soit détruite. Elle ne change pas d'agro quand une nouvelle troupe ennemie arrive. Seuls un étourdissement ou un éclair adverse (Éclair en Chaîne) la font choisir une nouvelle cible.
+- **Portée des tours** : les tours de princesse tirent dès la sortie du pont (portée de 365 pixels, 350 pour atteindre le bord du pont). La tour du roi garde 250 pixels.
+- **Plateau** : chaque troupe et chaque tour affiche sa barre de vie en permanence, avec le niveau de la carte (ou de la tour du roi) à gauche.
 - **Élixir** : 10 maximum, régénération normale puis x2 (dernière minute) puis x3 (prolongation). Départ à 5.
 - **Deck de 8 cartes**, main de 4 cartes, file de cycle : la carte jouée est remplacée par la suivante.
 - Types de cartes : troupe, bâtiment, sort.
