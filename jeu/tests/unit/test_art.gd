@@ -1,0 +1,231 @@
+extends "res://tests/test_case.gd"
+# Illustrations : chaîne Blender (fiches de personnage, images produites) et intégration dans le jeu.
+# Les images doivent avoir été importées par Godot : `godot --headless --path jeu --import` (voir tests.md).
+
+const Art := preload("res://scripts/art.gd")
+const SPECS_DIR := "res://../outils/blender/specs"
+
+const BUILDS := ["normal", "heavy", "slim", "golem"]
+const HEADS := ["helmet", "hood", "bare", "hat"]
+const WEAPONS := ["sword", "bow", "club", "hammer", "none"]
+const OFFHANDS := ["shield", "none"]
+const EXTRAS := ["plume", "shoulder_pads", "cape", "quiver"]
+const COLOR_KEYS := ["skin", "body", "accent", "pants", "boots", "hair", "metal", "weapon_color", "shield_color", "glow"]
+
+var a: Node
+
+
+func before_each() -> void:
+	Art.clear_cache()
+	Profile._default_profile(false)
+	Profile.king_level = 1
+	Profile.match_mode = "training"
+	a = new_arena()
+
+
+func after_each() -> void:
+	free_arena(a)
+
+
+func spec_ids() -> Array:
+	var ids: Array = []
+	var dir := DirAccess.open(ProjectSettings.globalize_path("res://").path_join("../outils/blender/specs"))
+	if dir == null:
+		return ids
+	for f in dir.get_files():
+		if f.ends_with(".json"):
+			ids.append(f.get_basename())
+	ids.sort()
+	return ids
+
+
+func read_spec(id: String) -> Dictionary:
+	var path := ProjectSettings.globalize_path("res://").path_join("../outils/blender/specs/%s.json" % id)
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return parsed if parsed is Dictionary else {}
+
+
+# ---------- Directions ----------
+
+func test_dir_index_cardinal_directions() -> void:
+	eq(Art.dir_index(Vector2.RIGHT), 0)
+	eq(Art.dir_index(Vector2(1, 1)), 1)
+	eq(Art.dir_index(Vector2.DOWN), 2)
+	eq(Art.dir_index(Vector2(-1, 1)), 3)
+	eq(Art.dir_index(Vector2.LEFT), 4)
+	eq(Art.dir_index(Vector2(-1, -1)), 5)
+	eq(Art.dir_index(Vector2.UP), 6)
+	eq(Art.dir_index(Vector2(1, -1)), 7)
+
+
+func test_dir_index_rounds_to_nearest() -> void:
+	eq(Art.dir_index(Vector2(1.0, 0.3)), 0, "légèrement vers le bas : droite")
+	eq(Art.dir_index(Vector2(1.0, 0.5)), 1, "plus de 22,5 degrés : bas-droite")
+	eq(Art.dir_index(Vector2(0.2, -1.0)), 6, "presque vers le haut")
+	eq(Art.dir_index(Vector2(-1.0, -0.3)), 4)
+
+
+func test_dir_index_is_always_valid() -> void:
+	for i in 720:
+		var v := Vector2.from_angle(deg_to_rad(float(i) / 2.0))
+		var k := Art.dir_index(v)
+		check(k >= 0 and k < Art.DIRECTIONS, "direction %d valide" % k)
+
+
+func test_dir_index_zero_vector() -> void:
+	eq(Art.dir_index(Vector2.ZERO), 0)
+
+
+# ---------- Fiches de personnage ----------
+
+func test_specs_exist_for_the_witness_cards() -> void:
+	var ids := spec_ids()
+	for id in ["soldat", "archers", "titan"]:
+		check(ids.has(id), "fiche de personnage : " + id)
+
+
+func test_specs_are_valid() -> void:
+	for id in spec_ids():
+		var s := read_spec(id)
+		check(not s.is_empty(), "JSON lisible : " + id)
+		eq(s.get("id", ""), id, "l'id de la fiche correspond au nom du fichier")
+		check(Profile.cards.has(id), "la fiche correspond à une carte : " + id)
+		check(BUILDS.has(s.get("build", "normal")), "silhouette connue : " + id)
+		check(HEADS.has(s.get("head", "bare")) or s.get("build") == "golem", "tête connue : " + id)
+		check(WEAPONS.has(s.get("weapon", "none")), "arme connue : " + id)
+		check(OFFHANDS.has(s.get("offhand", "none")), "main gauche connue : " + id)
+		for e in s.get("extras", []):
+			check(EXTRAS.has(e), "accessoire connu (%s) : %s" % [str(e), id])
+		for k in COLOR_KEYS:
+			if s.has(k):
+				check(s[k] is Array and s[k].size() == 3, "couleur à 3 composantes (%s) : %s" % [k, id])
+				for c in s[k]:
+					check(float(c) >= 0.0 and float(c) <= 1.0, "composante entre 0 et 1 (%s) : %s" % [k, id])
+		check(float(s.get("size", 1.0)) > 0.3 and float(s.get("size", 1.0)) < 3.0, "taille raisonnable : " + id)
+
+
+# ---------- Images produites ----------
+
+func test_rendered_files_exist_for_each_spec() -> void:
+	for id in spec_ids():
+		for k in Art.DIRECTIONS:
+			check(FileAccess.file_exists(Art.UNIT_PATH % [id, k]), "image de direction %d : %s" % [k, id])
+		check(FileAccess.file_exists(Art.CARD_PATH % id), "illustration de carte : " + id)
+
+
+func test_rendered_images_have_expected_size_and_transparency() -> void:
+	for id in spec_ids():
+		var img := Image.load_from_file(ProjectSettings.globalize_path(Art.UNIT_PATH % [id, 0]))
+		check(img != null, "image lisible : " + id)
+		if img == null:
+			continue
+		eq(img.get_width(), 160, "largeur : " + id)
+		eq(img.get_height(), 160)
+		check(img.detect_alpha() != Image.ALPHA_NONE, "fond transparent : " + id)
+		eq(img.get_pixel(0, 0).a, 0.0, "coin transparent : " + id)
+		var opaque := 0
+		for y in range(0, 160, 4):
+			for x in range(0, 160, 4):
+				if img.get_pixel(x, y).a > 0.5:
+					opaque += 1
+		check(opaque > 80, "le personnage est visible : %s (%d points)" % [id, opaque])
+		var card := Image.load_from_file(ProjectSettings.globalize_path(Art.CARD_PATH % id))
+		check(card != null and card.get_width() == 256, "illustration de carte 256 pixels : " + id)
+
+
+func test_directions_are_different_images() -> void:
+	for id in spec_ids():
+		var right := Image.load_from_file(ProjectSettings.globalize_path(Art.UNIT_PATH % [id, 0]))
+		var left := Image.load_from_file(ProjectSettings.globalize_path(Art.UNIT_PATH % [id, 4]))
+		check(right.get_data() != left.get_data(), "droite et gauche sont différentes : " + id)
+
+
+# ---------- Chargement dans le jeu ----------
+
+func test_unit_textures_load_eight_directions() -> void:
+	for id in spec_ids():
+		var tex := Art.unit_textures(id)
+		eq(tex.size(), 8, "8 images chargées : " + id)
+		for t in tex:
+			check(t is Texture2D, "texture valide : " + id)
+		check(Art.has_unit_art(id))
+		check(Art.card_texture(id) != null, "illustration de carte chargée : " + id)
+
+
+func test_missing_art_falls_back() -> void:
+	eq(Art.unit_textures("carte_inconnue"), [])
+	check(not Art.has_unit_art("carte_inconnue"))
+	eq(Art.unit_textures(""), [])
+	eq(Art.card_texture("carte_inconnue"), null)
+	eq(Art.card_texture(""), null)
+
+
+func test_textures_are_cached() -> void:
+	var first := Art.unit_textures("soldat")
+	var second := Art.unit_textures("soldat")
+	check(first[0] == second[0], "même texture réutilisée")
+	check(Art.card_texture("soldat") == Art.card_texture("soldat"))
+
+
+func test_sprite_rect_scales_with_radius_and_anchors_feet() -> void:
+	var small := Art.sprite_rect(10.0)
+	var big := Art.sprite_rect(20.0)
+	near(big.size.x, small.size.x * 2.0, 0.001)
+	near(small.size.x, 10.0 * Art.SPRITE_PER_RADIUS, 0.001)
+	near(small.position.x + small.size.x / 2.0, 0.0, 0.001, "centré horizontalement")
+	var feet_y := small.position.y + Art.FEET_Y * small.size.y
+	near(feet_y, 10.0 * 0.6, 0.001, "les pieds sont sous le centre de la troupe")
+
+
+# ---------- Intégration aux troupes et aux cartes ----------
+
+func test_cards_know_their_id() -> void:
+	for id in Profile.cards:
+		eq(Profile.cards[id]["id"], id)
+
+
+func test_spawned_units_get_the_art_id() -> void:
+	a.spawn(0, "soldat", Vector2(300, 300))
+	var u: Node = a.units.back()
+	eq(u.d["art_id"], "soldat")
+	check(u.has_art(), "la Sentinelle est illustrée")
+
+
+func test_cards_without_art_use_the_fallback() -> void:
+	a.spawn(0, "brute", Vector2(300, 300))
+	var u: Node = a.units.back()
+	check(not u.has_art(), "la Brute n'a pas encore d'illustration")
+	u.queue_redraw()
+
+
+func test_buildings_never_use_unit_sprites() -> void:
+	a.spawn(0, "phare_sombre", Vector2(300, 300))
+	check(not a.units.back().has_art())
+
+
+func test_echo_uses_the_copied_cards_art() -> void:
+	a.last_troop[0] = "titan"
+	a.spawn(0, "pantin_echo", Vector2(400, 300))
+	var u: Node = a.units.back()
+	eq(u.d["art_id"], "titan", "l'Écho a l'apparence de la troupe copiée")
+	check(u.has_art())
+
+
+func test_tokens_use_the_fallback() -> void:
+	a.spawn(0, "colosse_rouille", Vector2(300, 300))
+	var c: Node = a.units.back()
+	c.hp = 0.0
+	a._cleanup()
+	for u in a.units:
+		check(not u.has_art(), "les jetons n'ont pas d'illustration")
+
+
+func test_every_unit_state_draws_without_error() -> void:
+	for id in ["soldat", "archers", "titan", "brute"]:
+		a.spawn(0, id, Vector2(300, 300))
+		var u: Node = a.units.back()
+		for v in [Vector2.RIGHT, Vector2(1, 1), Vector2.DOWN, Vector2(-1, 1), Vector2.LEFT, Vector2(-1, -1), Vector2.UP, Vector2(1, -1)]:
+			u.face = v
+			u.hit_t = 0.05
+			u.queue_redraw()
+	check(true, "dessin dans les 8 directions sans erreur")

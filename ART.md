@@ -1,0 +1,36 @@
+# Chaîne de production des visuels
+
+Les personnages sont modélisés et rendus avec **Blender 5.x** en ligne de commande, puis utilisés comme images dans Godot. Une carte sans illustration garde le dessin par code (`jeu/scripts/draw_lib.gd`), ce qui permet d'illustrer les cartes au fur et à mesure.
+
+## Résultat attendu pour chaque carte
+- `jeu/art/units/<id>/dir_0.png` à `dir_7.png` : la troupe vue du dessus (52 degrés), dans 8 directions d'écran (0 droite, 1 bas-droite, 2 bas, 3 bas-gauche, 4 gauche, 5 haut-gauche, 6 haut, 7 haut-droite). 160 x 160 pixels, fond transparent.
+- `jeu/art/cards/<id>.png` : l'illustration de la carte (vue de trois quarts, 256 x 256 pixels, fond transparent).
+
+## Ajouter ou modifier un personnage
+1. Créer ou modifier `outils/blender/specs/<id>.json` (l'id est celui de la carte dans `jeu/data/cards`).
+2. Lancer le rendu : `bash outils/blender/render_all.sh <id>` (sans argument : tous les personnages).
+3. Importer les images dans Godot : `godot --headless --path jeu --import` (ou simplement ouvrir le projet dans l'éditeur).
+4. Lancer les tests (`tests.md`) : ils vérifient la fiche, les images et leur chargement.
+5. Committer les fiches, les images et leurs fichiers `.import`.
+
+Blender est cherché dans `D:\SteamLibrary\steamapps\common\Blender\blender.exe` ; une autre installation se règle avec la variable `BLENDER`.
+
+## Fiche de personnage (JSON)
+| Champ | Valeurs |
+|---|---|
+| `id` | identifiant de la carte |
+| `build` | `normal`, `heavy`, `slim` (humanoïdes) ou `golem` |
+| `head` | `helmet`, `hood`, `bare`, `hat` |
+| `weapon` | `sword`, `bow`, `club`, `hammer`, `none` |
+| `offhand` | `shield`, `none` |
+| `extras` | liste parmi `plume`, `shoulder_pads`, `cape`, `quiver` |
+| `skin`, `body`, `accent`, `pants`, `boots`, `hair`, `metal`, `weapon_color`, `shield_color`, `glow` | couleurs `[r, g, b]` entre 0 et 1 |
+| `size`, `framing` | taille du personnage et cadrage de la caméra |
+
+Pour ajouter une forme (arme, tête, accessoire), on l'ajoute dans `outils/blender/fr_char.py` et dans les listes de `jeu/tests/unit/test_art.gd`.
+
+## Style
+Petits personnages à grosse tête, couleurs vives avec un peu d'auto-éclairage, contours noirs par coque inversée (la méthode Freestyle ne fonctionne pas en mode ligne de commande), éclairage de dessin animé (soleil chaud, remplissage froid, contre-jour). Les sprites sont dessinés dans le jeu avec une ombre et un anneau d'équipe bleu ou rouge sous les pieds.
+
+## Cartes illustrées
+Sentinelle (`soldat`), Tireurs jumeaux (`archers`), Titan de pierre (`titan`). Les 17 autres cartes, les tours, l'arène et les menus suivent dans les branches `feat/visuel-*`.
