@@ -1,0 +1,8 @@
+{"icon": "bow", 
+	"name": "Archère du Givre", "rarity": "commune", "type": "troop",
+	"cost": 3, "hp": 220, "dmg": 40, "range": 160, "speed": 36, "atk_speed": 1.0,
+	"count": 1, "radius": 12, "targets": "all", "color": [0.6, 0.85, 1.0],
+	"slow_on_hit": {"mult": 0.65, "time": 1.5},
+	"evolution": {"cycles": 1, "slow_splash": 70},
+	"hero": {"ability": "blizzard", "cost": 2, "cooldown": 16, "radius": 140, "time": 1.5}
+}

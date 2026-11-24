@@ -1,0 +1,107 @@
+extends Node2D
+# Interface : chrono, couronnes, élixir, main de 4 cartes, résultat.
+
+const Lib := preload("res://scripts/draw_lib.gd")
+
+var main
+var font: Font
+
+
+func _ready() -> void:
+	font = ThemeDB.fallback_font
+
+
+func _text(pos: Vector2, s: String, size: int, col: Color, width: float = -1.0, align := HORIZONTAL_ALIGNMENT_LEFT) -> void:
+	draw_string(font, pos, s, align, width, size, col)
+
+
+func _draw() -> void:
+	if main == null:
+		return
+	var t := maxf(0.0, main.time_left)
+	var label := "%d:%02d" % [int(t) / 60, int(t) % 60]
+	if main.overtime:
+		label = "PROLONGATION " + label
+	_text(Vector2(110, 28), label, 22, Color(1, 1, 1))
+	_text(Vector2(440, 28), "Vous %d  -  %d Ennemi" % [main.crowns(0), main.crowns(1)], 22, Color(1, 0.9, 0.4), 400, HORIZONTAL_ALIGNMENT_CENTER)
+	_text(Vector2(830, 600), "Clic sur une carte puis sur ta moitié", 14, Color(1, 1, 1, 0.6))
+	_text(Vector2(830, 620), "de l'arène, ou glisser-déposer.", 14, Color(1, 1, 1, 0.6))
+	_text(Vector2(830, 640), "Clic droit ou Échap : annuler.", 14, Color(1, 1, 1, 0.6))
+
+	# Zone de déploiement
+	if main.selected >= 0 and main.state == "playing":
+		var zone := Rect2(main.ARENA.position.x, main.ARENA.position.y, main.CX - main.BAND - 10.0 - main.ARENA.position.x, main.ARENA.size.y)
+		var sid: String = main.hands[0][main.selected]
+		var sdata: Dictionary = main.cards[sid]
+		var is_spell: bool = sdata.get("type", "troop") == "spell"
+		var mp: Vector2 = get_global_mouse_position()
+		if is_spell:
+			if main.ARENA.has_point(mp):
+				var area := float(sdata["area"])
+				draw_circle(mp, area, Color(sdata["color"], 0.2))
+				draw_arc(mp, area, 0, TAU, 32, Color(sdata["color"], 0.9), 3.0)
+				draw_set_transform(mp)
+				Lib.draw_card_art(self, sdata, 16.0)
+				draw_set_transform(Vector2.ZERO)
+		else:
+			draw_rect(zone, Color(0.3, 0.6, 1.0, 0.12))
+			if zone.has_point(mp):
+				draw_set_transform(mp)
+				Lib.draw_card_art(self, sdata, float(sdata["radius"]))
+				draw_set_transform(Vector2.ZERO)
+
+	# Élixir
+	var el: float = main.elixir[0]
+	var bar := Rect2(330, 698, 460, 12)
+	draw_rect(bar, Color(0, 0, 0, 0.6))
+	draw_rect(Rect2(bar.position, Vector2(bar.size.x * el / 10.0, bar.size.y)), Color(0.8, 0.25, 0.9))
+	for i in range(1, 10):
+		draw_line(Vector2(bar.position.x + bar.size.x * i / 10.0, bar.position.y), Vector2(bar.position.x + bar.size.x * i / 10.0, bar.end.y), Color(0, 0, 0, 0.5), 1.0)
+	draw_circle(Vector2(300, 702), 16, Color(0.8, 0.25, 0.9))
+	draw_arc(Vector2(300, 702), 16, 0, TAU, 24, Color(1, 1, 1), 2.0)
+	_text(Vector2(282, 709), str(int(el)), 20, Color(1, 1, 1), 36, HORIZONTAL_ALIGNMENT_CENTER)
+
+	# Carte suivante
+	_text(Vector2(215, 600), "Suivante", 13, Color(1, 1, 1, 0.7), 80, HORIZONTAL_ALIGNMENT_CENTER)
+	_draw_card(main.queues[0][0], Rect2(225, 608, 60, 72), false, true)
+
+	# Main
+	for i in 4:
+		_draw_card(main.hands[0][i], main.card_rect(i), i == main.selected, el >= main.cards[main.hands[0][i]]["cost"])
+
+	if main.state == "over":
+		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.55))
+		var col := Color(0.4, 1, 0.5) if main.result_text == "VICTOIRE" else (Color(1, 0.4, 0.4) if main.result_text == "DÉFAITE" else Color(1, 1, 0.6))
+		_text(Vector2(0, 320), main.result_text, 72, col, 1280, HORIZONTAL_ALIGNMENT_CENTER)
+		_text(Vector2(0, 370), main.result_sub, 24, Color(1, 1, 1), 1280, HORIZONTAL_ALIGNMENT_CENTER)
+		_text(Vector2(0, 420), "Clic pour rejouer", 20, Color(1, 1, 1, 0.8), 1280, HORIZONTAL_ALIGNMENT_CENTER)
+
+
+func _draw_card(id: String, r: Rect2, sel: bool, affordable: bool) -> void:
+	var data: Dictionary = main.cards[id]
+	if sel:
+		r.position.y -= 14.0
+	draw_rect(r, Color(0.15, 0.17, 0.27))
+	var inner := r.grow(-4.0)
+	draw_rect(inner, Color(data["color"]).darkened(0.35))
+	var art_r := minf(inner.size.x, inner.size.y) * 0.24
+	draw_set_transform(inner.get_center() + Vector2(-4, -8))
+	Lib.draw_card_art(self, data, art_r)
+	draw_set_transform(Vector2.ZERO)
+	if r.size.x > 80:
+		var nsize := 15 if String(data["name"]).length() <= 10 else 12
+		_text(Vector2(r.position.x, r.end.y - 8), data["name"], nsize, Color(1, 1, 1), r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		draw_circle(r.position + Vector2(14, 14), 14, Color(0.8, 0.25, 0.9))
+		_text(Vector2(r.position.x + 4, r.position.y + 21), str(data["cost"]), 18, Color(1, 1, 1), 20, HORIZONTAL_ALIGNMENT_CENTER)
+	if r.size.x > 80:
+		var f: Dictionary = main.forms[0].get(id, {})
+		if f.get("evo", false) and data.has("evolution"):
+			var ready: bool = main.evo_ready(0, id)
+			draw_rect(Rect2(r.end.x - 26, r.position.y + 4, 22, 18), Color(0.3, 0.85, 0.4) if ready else Color(0.35, 0.4, 0.35))
+			_text(Vector2(r.end.x - 26, r.position.y + 18), "É", 15, Color(0, 0, 0), 22, HORIZONTAL_ALIGNMENT_CENTER)
+		if f.get("hero", false) and data.has("hero"):
+			draw_rect(Rect2(r.end.x - 26, r.position.y + 26, 22, 18), Color(1.0, 0.8, 0.2))
+			_text(Vector2(r.end.x - 26, r.position.y + 40), "H", 15, Color(0, 0, 0), 22, HORIZONTAL_ALIGNMENT_CENTER)
+	draw_rect(r, Color(1, 0.9, 0.2) if sel else Color(0, 0, 0, 0.7), false, 3.0)
+	if not affordable:
+		draw_rect(r, Color(0, 0, 0, 0.5))

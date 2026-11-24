@@ -1,0 +1,9 @@
+{
+	"icon": "dagger",
+	"name": "Pantin Écho", "rarity": "épique", "type": "troop",
+	"cost": 3, "hp": 300, "dmg": 40, "range": 8, "speed": 40, "atk_speed": 1.0,
+	"count": 1, "radius": 13, "targets": "all", "color": [0.8, 0.8, 0.85],
+	"echo_frac": 0.5,
+	"evolution": {"cycles": 1, "echo_frac": 0.75},
+	"hero": {"ability": "clone", "cost": 2, "cooldown": 16, "radius": 120, "time": 8.0}
+}

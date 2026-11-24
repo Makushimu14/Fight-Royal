@@ -1,0 +1,1 @@
+{"icon": "bow", "name": "Archers", "cost": 3, "hp": 200, "dmg": 45, "range": 170, "speed": 36, "atk_speed": 1.0, "count": 2, "radius": 11, "targets": "all", "color": [0.95, 0.6, 0.8]}

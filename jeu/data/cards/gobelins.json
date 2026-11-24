@@ -1,0 +1,1 @@
+{"icon": "dagger", "name": "Gobelins", "cost": 2, "hp": 150, "dmg": 55, "range": 8, "speed": 70, "atk_speed": 1.0, "count": 3, "radius": 10, "targets": "all", "color": [0.45, 0.8, 0.35]}

@@ -1,0 +1,9 @@
+{
+	"icon": "dagger",
+	"name": "Braisillon", "rarity": "commune", "type": "troop",
+	"cost": 2, "hp": 220, "dmg": 45, "range": 8, "speed": 80, "atk_speed": 0.9,
+	"count": 1, "radius": 10, "targets": "all", "color": [1.0, 0.55, 0.15],
+	"trail": {"radius": 22, "time": 3.0, "dps": 18, "interval": 0.25},
+	"evolution": {"cycles": 1, "trail": {"radius": 30, "time": 5.0, "dps": 18, "interval": 0.25}},
+	"hero": {"ability": "inferno", "cost": 2, "cooldown": 14, "radius": 110, "time": 3.5, "dps": 70}
+}

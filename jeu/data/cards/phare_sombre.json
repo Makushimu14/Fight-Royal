@@ -1,0 +1,9 @@
+{
+	"icon": "",
+	"name": "Phare Sombre", "rarity": "rare", "type": "building",
+	"cost": 4, "hp": 900, "dmg": 0, "range": 0, "speed": 0, "atk_speed": 1.0,
+	"count": 1, "radius": 22, "targets": "all", "color": [0.45, 0.3, 0.7],
+	"lifetime": 30, "taunt": 190,
+	"evolution": {"cycles": 1, "aura_slow": {"radius": 190, "mult": 0.7}},
+	"hero": {"ability": "impulse", "cost": 2, "cooldown": 15, "radius": 150, "push": 120}
+}
