@@ -1,0 +1,8 @@
+{
+	"id": "roi_fantome",
+	"build": "ghost",
+	"body": [0.78, 0.86, 1.0],
+	"accent": [1.0, 0.82, 0.2],
+	"glow": [0.3, 0.95, 1.0],
+	"framing": 2.8
+}

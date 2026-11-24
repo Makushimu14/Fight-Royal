@@ -134,8 +134,8 @@ class Rig:
         o.scale = (scale_xy[0], scale_xy[1], 1.0)
         return self.add(o, color, **kw)
 
-    def cone(self, loc, radius, depth, color, rot=(0, 0, 0), **kw):
-        bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=radius, radius2=0.0, depth=depth, location=loc)
+    def cone(self, loc, radius, depth, color, rot=(0, 0, 0), radius2=0.0, **kw):
+        bpy.ops.mesh.primitive_cone_add(vertices=20, radius1=radius, radius2=radius2, depth=depth, location=loc)
         o = bpy.context.active_object
         o.rotation_euler = rot
         return self.add(o, color, **kw)
@@ -226,6 +226,22 @@ def build_humanoid(rig, spec):
     elif head == "hat":
         rig.cylinder((0.0, 0, 1.17), 0.4, 0.04, body, rough=0.7)
         rig.cone((0.0, 0, 1.38), 0.22, 0.4, body, rough=0.7)
+    elif head == "skull":
+        dark_eye = (0.08, 0.06, 0.1)
+        for sd in (-1, 1):
+            rig.sphere((0.245, 0.095 * sd, 0.96), (0.06, 0.055, 0.085), dark_eye, rough=0.9, outline=False)
+        rig.cone((0.285, 0, 0.9), 0.03, 0.06, dark_eye, rot=(0, math.radians(90), 0), outline=False)
+        for k in range(-2, 3):
+            rig.cube((0.27, 0.035 * k, 0.835), (0.012, 0.015, 0.025), (1.0, 1.0, 0.95), outline=False, bevel=0.0)
+        rig.cube((0.26, 0.0, 0.83), (0.01, 0.09, 0.005), dark_eye, outline=False, bevel=0.0)
+    elif head == "puppet":
+        for sd in (-1, 1):
+            rig.sphere((0.262, 0.1 * sd, 0.96), (0.05, 0.05, 0.06), (0.06, 0.05, 0.08), rough=0.3, outline=False)
+            rig.sphere((0.292, 0.1 * sd - 0.015, 0.975), 0.012, (1, 1, 1), outline=False)
+        rig.cube((0.275, 0.0, 0.85), (0.008, 0.07, 0.008), (0.25, 0.15, 0.1), rot=(0, 0, 0), outline=False, bevel=0.0)
+        for sd in (-1, 1):
+            rig.cube((0.275, 0.07 * sd, 0.85), (0.008, 0.008, 0.03), (0.25, 0.15, 0.1), outline=False, bevel=0.0)
+        rig.dome((0.02, 0, 1.0), (0.2, 0.2, 0.2), accent, cut_z=0.1, rough=0.8)
     elif head == "goblin":
         # grandes oreilles pointues, gros nez, quelques cheveux
         for sd in (-1, 1):
@@ -251,6 +267,15 @@ def build_humanoid(rig, spec):
         for k in (-0.03, 0.0, 0.03):
             rig.cylinder((-0.26 - k, -0.1 + k, 0.86), 0.012, 0.18, (0.85, 0.8, 0.7), rot=(0, math.radians(25), 0))
             rig.cone((-0.29 - k, -0.1 + k, 0.96), 0.02, 0.05, accent, rot=(0, math.radians(25), 0))
+    if "ribs" in extras:
+        for k in range(4):
+            rig.cube((0.25 * w, 0.0, 0.43 + 0.07 * k), (0.012, 0.17 * w, 0.012), (0.55, 0.5, 0.42), outline=False, bevel=0.0)
+    if "strings" in extras:
+        rig.cylinder((0.0, 0.0, 1.62), 0.02, 0.7, (0.5, 0.33, 0.17), rot=(math.radians(90), 0, 0))
+        for loc in ((0.0, 0.0, 1.2), (0.0, 0.33 * w, 0.82), (0.0, -0.33 * w, 0.82)):
+            top = 1.62
+            length = top - loc[2]
+            rig.cylinder((0.0, loc[1], loc[2] + length / 2.0), 0.007, length, (0.9, 0.88, 0.8), outline=False)
     if "flask" in extras:
         rig.sphere((0.06, 0.3 * w, 0.34), 0.08, (0.55, 0.95, 0.65), emit=1.5, rough=0.2)
         rig.cylinder((0.06, 0.3 * w, 0.43), 0.025, 0.07, (0.8, 0.8, 0.85))
@@ -316,6 +341,35 @@ def build_humanoid(rig, spec):
         rig.cylinder((0.2, 0.37 * w, 0.5), 0.24, 0.05, scol, rot=(0, math.radians(90), 0), scale_xy=(1.0, 1.15), rough=0.5)
         rig.cylinder((0.225, 0.37 * w, 0.5), 0.26, 0.025, metal, rot=(0, math.radians(90), 0), scale_xy=(1.0, 1.15), rough=0.5, metal=0.3)
         rig.sphere((0.25, 0.37 * w, 0.5), 0.06, metal, rough=0.45, metal=0.3)
+
+
+def build_ghost(rig, spec):
+    """Fantôme couronné : drap flottant, grosse tête, couronne dorée."""
+    sheet = col(spec, "body", (0.78, 0.86, 1.0))
+    gold = col(spec, "accent", (1.0, 0.82, 0.2))
+    eye = col(spec, "glow", (0.3, 0.9, 1.0))
+    z0 = 0.12  # il flotte un peu
+    rig.sphere((0.0, 0.0, z0 + 0.5), (0.3, 0.32, 0.4), sheet, emit=0.5, rough=0.5)
+    for k in range(8):
+        a = k * math.pi / 4.0
+        rig.sphere((0.27 * math.cos(a), 0.27 * math.sin(a), z0 + 0.14), (0.13, 0.13, 0.13 + 0.03 * (k % 2)), sheet, emit=0.5, rough=0.5)
+    rig.sphere((0.0, 0.0, z0 + 0.3), (0.28, 0.28, 0.2), sheet, emit=0.5, rough=0.5)
+    # tête
+    rig.sphere((0.05, 0.0, z0 + 0.95), (0.3, 0.3, 0.28), sheet, emit=0.6, rough=0.5)
+    for sd in (-1, 1):
+        rig.sphere((0.31, 0.1 * sd, z0 + 0.98), (0.05, 0.05, 0.075), (0.05, 0.05, 0.1), rough=0.4, outline=False)
+        rig.sphere((0.345, 0.1 * sd, z0 + 0.99), (0.02, 0.02, 0.035), eye, emit=4.0, outline=False)
+    rig.sphere((0.33, 0.0, z0 + 0.82), (0.04, 0.07, 0.05), (0.08, 0.06, 0.12), rough=0.5, outline=False)
+    # bras fantomatiques
+    for sd in (-1, 1):
+        rig.sphere((0.05, 0.36 * sd, z0 + 0.5), (0.09, 0.09, 0.2), sheet, emit=0.5)
+        rig.sphere((0.12, 0.38 * sd, z0 + 0.34), 0.08, sheet, emit=0.6)
+    # couronne
+    rig.cylinder((0.05, 0.0, z0 + 1.22), 0.2, 0.09, gold, rough=0.35)
+    for k in range(5):
+        a = k * 2.0 * math.pi / 5.0
+        rig.cone((0.05 + 0.17 * math.cos(a), 0.17 * math.sin(a), z0 + 1.34), 0.05, 0.17, gold, rough=0.35)
+        rig.sphere((0.05 + 0.17 * math.cos(a), 0.17 * math.sin(a), z0 + 1.44), 0.03, (0.9, 0.3, 0.4), emit=1.0, outline=False)
 
 
 def build_golem(rig, spec):
@@ -424,6 +478,8 @@ def main():
     rig = Rig()
     if spec.get("build") == "golem":
         build_golem(rig, spec)
+    elif spec.get("build") == "ghost":
+        build_ghost(rig, spec)
     else:
         build_humanoid(rig, spec)
     size_k = float(spec.get("size", 1.0))

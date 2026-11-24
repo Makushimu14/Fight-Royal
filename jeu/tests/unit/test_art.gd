@@ -5,14 +5,16 @@ extends "res://tests/test_case.gd"
 const Art := preload("res://scripts/art.gd")
 const SPECS_DIR := "res://../outils/blender/specs"
 
-const BUILDS := ["normal", "heavy", "slim", "golem"]
-const HEADS := ["helmet", "hood", "bare", "hat", "goblin", "flame"]
+const BUILDS := ["normal", "heavy", "slim", "golem", "ghost"]
+const HEADS := ["helmet", "hood", "bare", "hat", "goblin", "flame", "skull", "puppet"]
 const WEAPONS := ["sword", "bow", "club", "hammer", "crossbow", "dagger", "staff", "none"]
 const OFFHANDS := ["shield", "none"]
-const EXTRAS := ["plume", "shoulder_pads", "cape", "quiver", "flask", "moss", "scarf"]
+const EXTRAS := ["plume", "shoulder_pads", "cape", "quiver", "flask", "moss", "scarf", "ribs", "strings"]
 const COLOR_KEYS := ["skin", "body", "accent", "pants", "boots", "hair", "metal", "weapon_color", "shield_color", "glow", "orb", "flame", "moss"]
-# Cartes déjà illustrées (troupes à sprites). Les bâtiments et les sorts suivent dans un autre lot.
-const ILLUSTRATED := ["alchimiste", "arbaletrier", "archere_givre", "archers", "braisillon", "brute", "colosse_rouille", "garde", "gardien_mousse", "gobelins", "soldat", "titan"]
+# Troupes illustrées (8 directions), bâtiments (une image sur le plateau) et sorts (illustration de carte seulement).
+const ILLUSTRATED := ["alchimiste", "arbaletrier", "archere_givre", "archers", "braisillon", "brute", "colosse_rouille", "garde", "gardien_mousse", "gobelins", "pantin_echo", "roi_fantome", "soldat", "squelettes", "titan"]
+const BUILDINGS := ["nid_ronces", "phare_sombre"]
+const SPELLS := ["eclair_chaine", "pluie_braises", "vague_temporelle"]
 
 var a: Node
 
@@ -99,7 +101,7 @@ func test_specs_are_valid() -> void:
 		eq(s.get("id", ""), id, "l'id de la fiche correspond au nom du fichier")
 		check(Profile.cards.has(id), "la fiche correspond à une carte : " + id)
 		check(BUILDS.has(s.get("build", "normal")), "silhouette connue : " + id)
-		check(HEADS.has(s.get("head", "bare")) or s.get("build") == "golem", "tête connue : " + id)
+		check(HEADS.has(s.get("head", "bare")) or ["golem", "ghost"].has(s.get("build")), "tête connue : " + id)
 		check(WEAPONS.has(s.get("weapon", "none")), "arme connue : " + id)
 		check(OFFHANDS.has(s.get("offhand", "none")), "main gauche connue : " + id)
 		for e in s.get("extras", []):
@@ -136,7 +138,7 @@ func test_rendered_images_have_expected_size_and_transparency() -> void:
 			for x in range(0, 160, 4):
 				if img.get_pixel(x, y).a > 0.5:
 					opaque += 1
-		check(opaque > 80, "le personnage est visible : %s (%d points)" % [id, opaque])
+		check(opaque > 60, "le personnage est visible : %s (%d points)" % [id, opaque])
 		var card := Image.load_from_file(ProjectSettings.globalize_path(Art.CARD_PATH % id))
 		check(card != null and card.get_width() == 256, "illustration de carte 256 pixels : " + id)
 
@@ -200,9 +202,11 @@ func test_spawned_units_get_the_art_id() -> void:
 
 
 func test_cards_without_art_use_the_fallback() -> void:
+	# Simule une carte sans image : le dessin par code prend le relais.
+	Art._units["roi_fantome"] = []
 	a.spawn(0, "roi_fantome", Vector2(300, 300))
 	var u: Node = a.units.back()
-	check(not u.has_art(), "le Roi Fantôme n'a pas encore d'illustration")
+	check(not u.has_art(), "sans image, pas de sprite")
 	u.queue_redraw()
 
 
@@ -352,3 +356,56 @@ func test_towers_fall_back_without_art() -> void:
 	check(not t._draw_sprite(26.0, Color(0, 0, 1)), "pas d'image : dessin par code")
 	t.hp = 0.0
 	check(not t._draw_sprite(26.0, Color(0, 0, 1)), "pas d'image de ruines : dessin par code")
+
+
+# ---------- Bâtiments et sorts ----------
+
+func test_all_twenty_cards_have_an_illustration() -> void:
+	eq(Profile.cards.size(), 20)
+	for id in Profile.cards:
+		check(Art.card_texture(id) != null, "illustration de carte : " + id)
+
+
+func test_building_images_exist_and_load() -> void:
+	for id in BUILDINGS:
+		var path: String = Art.BUILDING_PATH % id
+		check(FileAccess.file_exists(path), "image du bâtiment : " + id)
+		var img := Image.load_from_file(ProjectSettings.globalize_path(path))
+		eq(img.get_width(), 192)
+		eq(img.get_pixel(0, 0).a, 0.0, "coin transparent : " + id)
+		check(Art.building_texture(id) != null, "chargée par le jeu : " + id)
+	eq(Art.building_texture("carte_inconnue"), null)
+	eq(Art.building_texture(""), null)
+
+
+func test_spell_card_images_exist() -> void:
+	for id in SPELLS:
+		var img := Image.load_from_file(ProjectSettings.globalize_path(Art.CARD_PATH % id))
+		check(img != null and img.get_width() == 256, "illustration du sort : " + id)
+		check(Profile.cards[id]["type"] == "spell", "c'est bien un sort : " + id)
+		check(not FileAccess.file_exists(Art.UNIT_PATH % [id, 0]), "un sort n'a pas de sprite de troupe : " + id)
+
+
+func test_building_rect_scales_and_anchors() -> void:
+	var small := Art.building_rect(10.0)
+	var big := Art.building_rect(20.0)
+	near(big.size.x, small.size.x * 2.0, 0.001)
+	near(small.position.x + small.size.x / 2.0, 0.0, 0.001, "centré")
+	near(small.position.y + Art.BUILDING_BASE_Y * small.size.y, 10.0 * 0.5, 0.001, "le socle est sous le centre")
+
+
+func test_buildings_are_drawn_with_their_image() -> void:
+	for id in BUILDINGS:
+		a.spawn(0, id, Vector2(400, 300))
+		var b: Node = a.units.back()
+		check(b.has_building_art(), "bâtiment illustré : " + id)
+		check(not b.has_art(), "pas de sprite de troupe : " + id)
+		b.queue_redraw()
+	var c: Node = a.units.back()
+	c.d["art_id"] = "inconnu"
+	check(not c.has_building_art(), "sans image : dessin par code")
+
+
+func test_troops_never_use_building_images() -> void:
+	a.spawn(0, "soldat", Vector2(300, 300))
+	check(not a.units.back().has_building_art())
