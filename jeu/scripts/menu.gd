@@ -478,7 +478,7 @@ func show_collection() -> void:
 		else:
 			var empty := ColorRect.new()
 			empty.color = Color(0.15, 0.17, 0.27, 0.6)
-			empty.custom_minimum_size = Vector2(84, 104)
+			empty.custom_minimum_size = Vector2(84, 114)
 			deck_row.add_child(empty)
 	root.add_child(deck_row)
 
@@ -523,6 +523,9 @@ func _tile(id: String, compact: bool) -> Control:
 	t.in_deck = Profile.in_deck(id)
 	t.evo_on = Profile.form_on(id, "evo")
 	t.hero_on = Profile.form_on(id, "hero")
+	if Profile.owned.has(id):
+		t.copies = int(Profile.owned[id]["copies"])
+		t.need = Profile.upgrade_copies_needed(Profile.level_of(id))
 	t.pressed.connect(func():
 		selected_id = id
 		show_collection())
