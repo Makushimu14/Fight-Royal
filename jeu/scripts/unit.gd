@@ -48,6 +48,7 @@ var spawn_t := 1.0
 # Animation
 var age := 0.0
 var move_amt := 0.0
+var walk_dist := 0.0  # distance totale parcourue : choisit l'image du cycle de marche
 var atk_anim := 0.0
 var _last_pos := Vector2.ZERO
 # Verrouillage de cible : une troupe qui attaque ne change plus de cible tant qu'elle est vivante,
@@ -205,7 +206,10 @@ func _attack() -> void:
 func tick(delta: float) -> void:
 	age += delta
 	atk_anim = maxf(0.0, atk_anim - delta / Anim.ATTACK_TIME)
-	var moved := position.distance_to(_last_pos) > 0.05
+	var stepped := position.distance_to(_last_pos)
+	var moved := stepped > 0.05
+	if moved:
+		walk_dist += stepped
 	_last_pos = position
 	move_amt = move_toward(move_amt, 1.0 if moved else 0.0, delta * 8.0)
 	hit_t = maxf(0.0, hit_t - delta)
@@ -311,6 +315,21 @@ func _anim_time() -> float:
 	return Time.get_ticks_msec() / 1000.0 + float(get_instance_id() % 50) / 10.0
 
 
+# Vrai quand la troupe marche et possède un cycle de marche dessiné.
+func is_walking() -> bool:
+	return move_amt > 0.25 and not Art.walk_textures(String(d.get("art_id", ""))).is_empty()
+
+
+# Image à afficher : cycle de marche (selon la distance parcourue) ou image fixe de la direction regardée.
+func sprite_texture() -> Texture2D:
+	var id := String(d["art_id"])
+	var dir := Art.dir_index(face)
+	if is_walking():
+		var frame := int(walk_dist / Anim.STEP_PX) % Art.WALK_FRAMES
+		return Art.walk_textures(id)[frame * Art.DIRECTIONS + dir]
+	return Art.unit_textures(id)[dir]
+
+
 func has_art() -> bool:
 	return not is_building and Art.has_unit_art(String(d.get("art_id", "")))
 
@@ -326,7 +345,7 @@ func _draw_sprite(r: float, ring: Color) -> void:
 	draw_circle(Vector2(2, 2), r * 1.05, Color(0, 0, 0, 0.28))
 	draw_arc(Vector2.ZERO, r * 1.1, 0, TAU, 28, ring, 3.0)
 	draw_set_transform(Vector2.ZERO)
-	var tex: Texture2D = Art.unit_textures(String(d["art_id"]))[Art.dir_index(face)]
+	var tex: Texture2D = sprite_texture()
 	var fs := form_state()
 	var evo: bool = fs[0]
 	var hero: bool = fs[1]
@@ -334,7 +353,8 @@ func _draw_sprite(r: float, ring: Color) -> void:
 	if evo or hero:
 		Lib.draw_form_ground(self, r, evo, hero, t)
 	# pose animée : déformation autour des pieds
-	var pose := Anim.pose(move_amt, t, atk_anim, age, face)
+	# avec de vraies images de marche, le rebond vient des images : on ne le double pas par code
+	var pose := Anim.pose(0.0 if is_walking() else move_amt, t, atk_anim, age, face)
 	draw_set_transform(feet + pose["offset"], 0.0, pose["scale"])
 	var rect := Art.sprite_rect(r)
 	rect.position -= feet

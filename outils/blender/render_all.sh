@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rend tous les personnages décrits dans outils/blender/specs vers jeu/art.
-# Usage : bash outils/blender/render_all.sh [id ...]   (sans argument : tous les personnages)
+# Usage : [ONLY=walk|dirs|card] bash outils/blender/render_all.sh [id ...]   (sans argument : tous les personnages ; ONLY limite le rendu)
 BLENDER="${BLENDER:-/d/SteamLibrary/steamapps/common/Blender/blender.exe}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
@@ -10,5 +10,5 @@ if [ ${#ids[@]} -eq 0 ]; then
 fi
 for id in "${ids[@]}"; do
   echo "== $id"
-  "$BLENDER" -b -P outils/blender/fr_char.py -- --spec "outils/blender/specs/$id.json" --out jeu/art 2>&1 | grep -E "FR_CHAR_OK|Traceback|Error"
+  "$BLENDER" -b -P outils/blender/fr_char.py -- --spec "outils/blender/specs/$id.json" --out jeu/art --only "${ONLY:-all}" 2>&1 | grep -E "FR_CHAR_OK|Traceback|Error"
 done

@@ -5,6 +5,7 @@ extends RefCounted
 const SPAWN_TIME := 0.32
 const ATTACK_TIME := 0.24
 const WALK_FREQ := 11.0
+const STEP_PX := 7.0  # distance parcourue par image du cycle de marche (les pieds ne glissent pas)
 
 
 # Dépassement léger en fin de course (rebond de l'apparition).
