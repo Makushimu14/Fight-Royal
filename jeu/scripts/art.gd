@@ -4,7 +4,13 @@ extends RefCounted
 
 const UNIT_PATH := "res://art/units/%s/dir_%d.png"
 const CARD_PATH := "res://art/cards/%s.png"
+const ARENA_PATH := "res://art/arena/background.png"
+const TOWER_PATH := "res://art/towers/%s_%s.png"
+const RUINS_PATH := "res://art/towers/ruins.png"
 const DIRECTIONS := 8
+# Taille de l'image d'une tour par rapport au rayon de sa zone de touche, et position de son socle dans l'image.
+const TOWER_PER_RADIUS := 4.8
+const TOWER_BASE_Y := 0.78
 
 # Position des pieds dans une image de troupe (part de la hauteur) et taille du personnage par rapport au rayon.
 const FEET_Y := 0.72
@@ -12,6 +18,7 @@ const SPRITE_PER_RADIUS := 6.0
 
 static var _units := {}
 static var _cards := {}
+static var _props := {}
 
 
 # Direction d'écran la plus proche : 0 droite, 1 bas-droite, 2 bas, 3 bas-gauche, 4 gauche, 5 haut-gauche, 6 haut, 7 haut-droite.
@@ -61,6 +68,37 @@ static func sprite_rect(radius: float) -> Rect2:
 	return Rect2(-s / 2.0, radius * 0.6 - FEET_Y * s, s, s)
 
 
+# Fond de l'arène (1080 x 520 dans le jeu), ou null s'il n'existe pas.
+static func arena_texture():
+	return _prop(ARENA_PATH)
+
+
+# Image d'une tour : kind = "princess" ou "king", team = 0 (bleu) ou 1 (rouge).
+static func tower_texture(kind: String, team: int):
+	return _prop(TOWER_PATH % [kind, "blue" if team == 0 else "red"])
+
+
+static func ruins_texture():
+	return _prop(RUINS_PATH)
+
+
+# Rectangle de l'image d'une tour de rayon `radius`, par rapport au centre de la tour.
+static func tower_rect(radius: float) -> Rect2:
+	var s := radius * TOWER_PER_RADIUS
+	return Rect2(-s / 2.0, radius * 0.45 - TOWER_BASE_Y * s, s, s)
+
+
+static func _prop(path: String):
+	if _props.has(path):
+		return _props[path]
+	var tex = null
+	if ResourceLoader.exists(path):
+		tex = load(path)
+	_props[path] = tex
+	return tex
+
+
 static func clear_cache() -> void:
 	_units = {}
 	_cards = {}
+	_props = {}

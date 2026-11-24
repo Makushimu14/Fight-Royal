@@ -316,6 +316,7 @@ def build_golem(rig, spec):
 
 def setup_scene(size):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    _materials.clear()  # les matériaux de la scène précédente n'existent plus
     sc = bpy.context.scene
     sc.render.engine = "BLENDER_EEVEE"
     sc.render.resolution_x = size
@@ -402,4 +403,6 @@ def main():
     print("FR_CHAR_OK", cid)
 
 
-main()
+
+if __name__ == "__main__":
+    main()
