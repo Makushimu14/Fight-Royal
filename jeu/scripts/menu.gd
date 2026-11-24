@@ -271,8 +271,9 @@ func show_leaderboard() -> void:
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.add_child(_label("Meilleurs joueurs (saison en cours)", 20, Color(0.7, 0.85, 1.0)))
 	var values: Array = []
+	var clock := Profile.league_clock()
 	for t in Profile.league_targets:
-		values.append(League.current_elo(int(t), Profile.ranked_games))
+		values.append(League.current_elo(int(t), clock))
 	var top: Array = League.top_indices(values, 15)
 	for pos in top.size():
 		var i: int = top[pos]
