@@ -6,6 +6,7 @@ const CardDB := preload("res://scripts/card_db.gd")
 const UnitScript := preload("res://scripts/unit.gd")
 const TowerScript := preload("res://scripts/tower.gd")
 const HudScript := preload("res://scripts/hud.gd")
+const PauseScript := preload("res://scripts/pause_menu.gd")
 const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
@@ -52,6 +53,7 @@ var opponent := {}
 var levels := [{}, {}]  # par équipe : id -> niveau de la carte
 var king_levels := [1, 1]
 var hud
+var pause_menu
 var fx
 var autotest := false
 var shot_path := ""
@@ -145,6 +147,12 @@ func _ready() -> void:
 	hud.main = self
 	hud.z_index = 100
 	add_child(hud)
+	if not autotest:
+		pause_menu = PauseScript.new()
+		pause_menu.main = self
+		add_child(pause_menu)
+		if "--paused" in args:  # aide de test : capture d'écran du menu pause
+			pause_game.call_deferred()
 
 
 func _build_towers() -> void:
@@ -582,6 +590,16 @@ func ai_tick(team: int, dt: float) -> void:
 
 # ---------- Boucle ----------
 
+# Aide de test : capture d'écran (--shot=chemin --shotat=secondes de match), aussi pendant la pause.
+func _process(delta: float) -> void:
+	if state == "paused":
+		elapsed += delta
+	if shot_path != "" and not shot_done and elapsed >= shot_time:
+		shot_done = true
+		get_viewport().get_texture().get_image().save_png(shot_path)
+		get_tree().quit()
+
+
 func _physics_process(delta: float) -> void:
 	if state != "playing":
 		return
@@ -616,10 +634,6 @@ func _physics_process(delta: float) -> void:
 	_cleanup()
 	_check_towers()
 	hud.queue_redraw()
-	if shot_path != "" and not shot_done and elapsed >= shot_time:
-		shot_done = true
-		get_viewport().get_texture().get_image().save_png(shot_path)
-		get_tree().quit()
 
 
 func _separate() -> void:
@@ -751,6 +765,8 @@ func _end_by_time() -> void:
 
 func _end_game(winner: int, reason: String) -> void:
 	state = "over"
+	if pause_menu != null:
+		pause_menu.button.visible = false
 	result_sub = "%s  (%d - %d)" % [reason, crowns(0), crowns(1)]
 	reward_text = ""
 	if ranked and not autotest:
@@ -783,7 +799,43 @@ func _end_game(winner: int, reason: String) -> void:
 
 # ---------- Entrées ----------
 
+# ---------- Pause ----------
+
+func pause_game() -> void:
+	if state != "playing":
+		return
+	state = "paused"
+	selected = -1
+	dragging = false
+	if pause_menu != null:
+		pause_menu.open()
+	hud.queue_redraw()
+
+
+func resume_game() -> void:
+	if state != "paused":
+		return
+	state = "playing"
+	if pause_menu != null:
+		pause_menu.close()
+	Sfx.save_settings()
+	hud.queue_redraw()
+
+
+# Abandon : défaite immédiate (compte comme une défaite en compétitif).
+func forfeit() -> void:
+	if state != "playing" and state != "paused":
+		return
+	if pause_menu != null:
+		pause_menu.close()
+	_end_game(1, "Abandon")
+
+
 func _input(event: InputEvent) -> void:
+	if state == "paused":
+		if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
+			resume_game()
+		return
 	if event is InputEventMouseButton:
 		var mp := get_global_mouse_position()
 		if state == "over":
@@ -814,8 +866,11 @@ func _input(event: InputEvent) -> void:
 				if ARENA.has_point(mp):
 					try_deploy(mp)
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
-		selected = -1
-		dragging = false
+		if selected >= 0:
+			selected = -1
+			dragging = false
+		else:
+			pause_game()
 
 
 # ---------- Décor ----------
