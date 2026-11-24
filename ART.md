@@ -30,6 +30,9 @@ Commande : `blender -b -P outils/blender/fr_props.py -- --what all --out jeu/art
 ## Bâtiments et sorts
 `outils/blender/fr_props.py` rend aussi les bâtiments (image du plateau `jeu/art/buildings/<id>.png`, 192 pixels, et illustration de carte) et les sorts (illustration de carte seulement, `jeu/art/cards/<id>.png`). Commandes : `--what buildings` et `--what spells`. Un sort n'a pas d'image sur le plateau : ses zones et ses effets sont dessinés par code.
 
+## Formes spéciales : évolution (violet) et héros (jaune)
+Une troupe en forme évolution est entourée d'une aura **violette**, une troupe héros d'une aura **jaune doré** ; les deux se cumulent (doré à l'extérieur, violet à l'intérieur). L'aura se compose d'un disque lumineux sous les pieds, d'un halo teinté derrière l'image, d'une légère teinte de l'image et d'étincelles qui montent. Les cartes (main de match et menus) ont un fond teinté (violet, jaune, ou moitié-moitié), un cadre lumineux, une gemme violette pour l'évolution (éteinte tant que l'évolution n'est pas prête) et une étoile dorée pour le héros. Les couleurs sont dans `ui_theme.gd` (`FORM_EVO`, `FORM_HERO`), le dessin dans `draw_lib.gd`.
+
 ## Fiche de personnage (JSON)
 | Champ | Valeurs |
 |---|---|
