@@ -18,8 +18,7 @@ const RARITY_WEIGHTS := {"commune": 60.0, "rare": 25.0, "épique": 12.0, "légen
 # Chance, par tirage de carte, de débloquer une évolution ou un héros (coffres 3 étoiles et plus).
 const UNLOCK_CHANCE := {3: 0.10, 4: 0.15, 5: 0.25}
 
-# Provisoire : les victoires en entraînement donnent aussi des récompenses, tant que le mode compétitif n'existe pas.
-const REWARDS_IN_TRAINING := true
+const RANKED_SEASON_GAMES := 500  # parties classées par saison (réinitialisation de l'Elo prévue ensuite)
 
 var cards := {}  # définitions de toutes les cartes (depuis data/cards)
 var coins := 0
@@ -35,7 +34,8 @@ var save_path := SAVE_PATH  # modifiable par les tests pour ne pas toucher au vr
 
 # Paramètres de la prochaine partie (0 facile, 1 normal, 2 difficile)
 var match_difficulty := 1
-var match_mode := "training"
+var match_mode := "training"  # "training" (sans Elo ni récompense) ou "ranked"
+var opponent := {}  # adversaire de la prochaine partie classée (voir opponents.gd)
 
 
 func _ready() -> void:
@@ -93,6 +93,38 @@ func _update_king() -> void:
 		if n < KING_CARDS_NEEDED:
 			break
 		king_level += 1
+
+
+# ---------- Elo (mode compétitif) ----------
+
+# Victoire : +20 +4 par tour ennemie détruite +3 par tour alliée encore en vie.
+# Défaite : -(30 -2 par tour ennemie détruite -2 par tour alliée en vie).
+# La tour du roi détruite compte pour 3 tours ; les nombres sont bornés entre 0 et 3.
+static func elo_delta(won: bool, enemy_towers_destroyed: int, own_towers_alive: int) -> int:
+	var destroyed := clampi(enemy_towers_destroyed, 0, 3)
+	var alive := clampi(own_towers_alive, 0, 3)
+	if won:
+		return 20 + 4 * destroyed + 3 * alive
+	return -(30 - 2 * destroyed - 2 * alive)
+
+
+# Enregistre une partie classée. winner : 0 = joueur, 1 = adversaire, -1 = égalité (Elo inchangé).
+# L'Elo ne descend jamais sous 0. Une victoire donne aussi un coffre et des pièces.
+func record_ranked_result(winner: int, crowns_won: int, own_towers_alive: int) -> Dictionary:
+	var delta := 0
+	if winner == 0:
+		delta = elo_delta(true, crowns_won, own_towers_alive)
+	elif winner == 1:
+		delta = elo_delta(false, crowns_won, own_towers_alive)
+	delta = maxi(delta, -elo)
+	elo += delta
+	ranked_games += 1
+	var res := {"delta": delta, "elo": elo, "games": ranked_games, "reward": {}}
+	if winner == 0:
+		res["reward"] = award_victory()
+	else:
+		save_profile()
+	return res
 
 
 # ---------- Coffres et récompenses ----------

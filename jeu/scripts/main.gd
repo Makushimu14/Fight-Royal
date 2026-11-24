@@ -8,6 +8,7 @@ const TowerScript := preload("res://scripts/tower.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
+const Opponents := preload("res://scripts/opponents.gd")
 const Lib := preload("res://scripts/draw_lib.gd")
 
 const ARENA := Rect2(100, 40, 1080, 520)
@@ -44,6 +45,9 @@ var result_sub := ""
 var reward_text := ""
 var ai_t := [2.0, 3.0]
 var ai_gap := [2.0, 5.0]
+var ai_form_chance := 0.6  # chance qu'une carte de l'IA soit en évolution ou en héros
+var ranked := false
+var opponent := {}
 var levels := [{}, {}]  # par équipe : id -> niveau de la carte
 var king_levels := [1, 1]
 var hud
@@ -69,6 +73,15 @@ func _ready() -> void:
 	king_levels[1] = maxi(1, int(king_levels[0]) + [-2, 0, 2][diff])
 	var gaps := [[4.0, 8.0], [2.0, 5.0], [1.3, 3.0]]
 	ai_gap = gaps[diff]
+	ranked = Profile.match_mode == "ranked" and not autotest
+	if ranked:
+		# Mode compétitif : l'adversaire est un joueur fictif d'Elo proche, sa force dépend de son Elo.
+		if Profile.opponent.is_empty():
+			Profile.opponent = Opponents.make_opponent(Profile.elo, Profile.king_level, Profile.rng)
+		opponent = Profile.opponent
+		king_levels[1] = int(opponent["level"])
+		ai_gap = opponent["gap"]
+		ai_form_chance = float(opponent["form_chance"])
 	_build_towers()
 	for t in 2:
 		var deck: Array
@@ -88,7 +101,7 @@ func _ready() -> void:
 			deck = ids.slice(0, 8)
 			deck.shuffle()
 			for id in deck:
-				forms[t][id] = {"evo": randf() < 0.6, "hero": randf() < 0.6}
+				forms[t][id] = {"evo": randf() < ai_form_chance, "hero": randf() < ai_form_chance}
 				levels[t][id] = king_levels[t]
 				evo_prog[t][id] = 0
 		hands[t] = deck.slice(0, 4)
@@ -631,9 +644,17 @@ func _end_game(winner: int, reason: String) -> void:
 	state = "over"
 	result_sub = "%s  (%d - %d)" % [reason, crowns(0), crowns(1)]
 	reward_text = ""
-	if winner == 0 and not autotest and (Profile.match_mode != "training" or Profile.REWARDS_IN_TRAINING):
-		var rw := Profile.award_victory()
-		reward_text = "Récompense : coffre %d étoile%s  +  %s pièces" % [rw["stars"], "s" if rw["stars"] > 1 else "", Profile.fmt(rw["coins"])]
+	if ranked and not autotest:
+		# Seul le mode compétitif change l'Elo et donne des récompenses.
+		var alive := 0
+		for t in towers:
+			if t.team == 0 and t.hp > 0.0:
+				alive += 1
+		var res := Profile.record_ranked_result(winner, crowns(0), alive)
+		reward_text = "Elo %+d  (%d)" % [res["delta"], res["elo"]]
+		if not res["reward"].is_empty():
+			var rw: Dictionary = res["reward"]
+			reward_text += "   |   coffre %d étoile%s  +  %s pièces" % [rw["stars"], "s" if rw["stars"] > 1 else "", Profile.fmt(rw["coins"])]
 	if winner == 0:
 		result_text = "VICTOIRE"
 	elif winner == 1:

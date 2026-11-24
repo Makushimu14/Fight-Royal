@@ -2,6 +2,7 @@ extends Control
 # Menu principal et écran « Collection et deck ».
 
 const CardTile := preload("res://scripts/card_tile.gd")
+const Opponents := preload("res://scripts/opponents.gd")
 const DIFFS := ["Facile", "Normal", "Difficile"]
 const HERO_NAMES := {
 	"roots": "Racines", "blizzard": "Blizzard", "acid": "Fiole d'acide", "quake": "Séisme",
@@ -34,6 +35,8 @@ func _ready() -> void:
 			shot = a.substr(7)
 	if "--collection" in args:
 		show_collection()
+	if "--ranked" in args:
+		show_ranked()
 	if "--chests" in args:
 		Profile.grant_dev_pack()
 		show_chests()
@@ -95,12 +98,10 @@ func show_main() -> void:
 	opt.item_selected.connect(func(i: int): Profile.match_difficulty = i)
 	row.add_child(opt)
 	vb.add_child(row)
-	vb.add_child(_button("Jouer (entraînement)", _start_training))
+	vb.add_child(_button("Compétitif", show_ranked))
+	vb.add_child(_button("Entraînement (sans Elo ni récompense)", _start_training))
 	vb.add_child(_button("Collection et deck", show_collection))
 	vb.add_child(_button("Coffres (%d)" % Profile.chests.size(), show_chests))
-	var ranked := _button("Compétitif (bientôt)", func(): pass)
-	ranked.disabled = true
-	vb.add_child(ranked)
 	vb.add_child(_button("Quitter", func(): get_tree().quit()))
 	var dev := _button("Outils de test : +5 coffres, +2000 pièces", func():
 		Profile.grant_dev_pack()
@@ -118,6 +119,37 @@ func _start_training() -> void:
 		return
 	message = ""
 	Profile.match_mode = "training"
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+# ---------- Compétitif ----------
+
+func show_ranked() -> void:
+	_clear()
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	content.add_child(center)
+	var vb := VBoxContainer.new()
+	vb.add_theme_constant_override("separation", 16)
+	center.add_child(vb)
+	vb.add_child(_label("Compétitif", 44, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label("Elo %d" % Profile.elo, 56, Color(0.6, 0.85, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label("Parties de la saison : %d / %d" % [Profile.ranked_games, Profile.RANKED_SEASON_GAMES], 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label("Tu affrontes un joueur d'Elo proche du tien.\nVictoire : coffre + pièces + Elo selon les tours détruites et sauvées.", 16, Color(0.7, 0.75, 0.9), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_button("Lancer un match classé", _start_ranked))
+	vb.add_child(_button("Retour", show_main))
+	if message != "":
+		vb.add_child(_label(message, 18, Color(1, 0.5, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
+
+
+func _start_ranked() -> void:
+	if Profile.deck.size() < Profile.DECK_SIZE:
+		message = "Ton deck doit contenir %d cartes (collection et deck)." % Profile.DECK_SIZE
+		show_ranked()
+		return
+	message = ""
+	Profile.match_mode = "ranked"
+	Profile.opponent = Opponents.make_opponent(Profile.elo, Profile.king_level, Profile.rng)
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 
