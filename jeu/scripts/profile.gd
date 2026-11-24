@@ -30,8 +30,11 @@ var coins := 0
 var king_level := 1
 var owned := {}  # id -> {"level": int, "copies": int, "evo": bool, "hero": bool}
 var chests: Array = []  # étoiles de chaque coffre non ouvert
-var deck: Array = []
-var deck_forms := {}  # id -> {"evo": bool, "hero": bool}
+const DECK_COUNT := 5
+var decks: Array = []  # 5 decks préparés : {"name", "cards", "forms"}
+var active_deck := 0  # numéro du deck utilisé en match
+var deck: Array = []  # cartes du deck actif (même tableau que decks[active_deck]["cards"])
+var deck_forms := {}  # formes du deck actif : id -> {"evo": bool, "hero": bool}
 var elo := 0
 var ranked_games := 0
 var season := 1
@@ -296,6 +299,66 @@ func grant_dev_pack() -> void:
 
 # ---------- Deck ----------
 
+# Recopie le deck de travail dans la liste des decks (avant de changer de deck ou de sauvegarder).
+func _sync_active() -> void:
+	if decks.is_empty():
+		return
+	decks[active_deck]["cards"] = deck
+	decks[active_deck]["forms"] = deck_forms
+
+
+func _empty_decks() -> void:
+	decks = []
+	for i in DECK_COUNT:
+		decks.append({"name": "Deck %d" % (i + 1), "cards": [], "forms": {}})
+	active_deck = 0
+	deck = decks[0]["cards"]
+	deck_forms = decks[0]["forms"]
+
+
+# Choisit le deck utilisé en match (et modifié dans l'écran de collection).
+func select_deck(index: int) -> void:
+	if index < 0 or index >= decks.size():
+		return
+	_sync_active()
+	active_deck = index
+	deck = decks[index]["cards"]
+	deck_forms = decks[index]["forms"]
+	save_profile()
+
+
+func deck_name(index: int) -> String:
+	return String(decks[index]["name"]) if index >= 0 and index < decks.size() else ""
+
+
+func deck_size_of(index: int) -> int:
+	if index < 0 or index >= decks.size():
+		return 0
+	_sync_active()
+	return (decks[index]["cards"] as Array).size()
+
+
+func rename_deck(index: int, new_name: String) -> void:
+	var n := new_name.strip_edges().left(14)
+	if index < 0 or index >= decks.size() or n == "":
+		return
+	decks[index]["name"] = n
+	save_profile()
+
+
+# Copie le contenu d'un deck dans un autre (cartes et formes).
+func copy_deck(from_index: int, to_index: int) -> void:
+	if from_index == to_index or from_index < 0 or to_index < 0 or from_index >= decks.size() or to_index >= decks.size():
+		return
+	_sync_active()
+	decks[to_index]["cards"] = (decks[from_index]["cards"] as Array).duplicate()
+	decks[to_index]["forms"] = (decks[from_index]["forms"] as Dictionary).duplicate(true)
+	if to_index == active_deck:
+		deck = decks[to_index]["cards"]
+		deck_forms = decks[to_index]["forms"]
+	save_profile()
+
+
 func in_deck(id: String) -> bool:
 	return deck.has(id)
 
@@ -347,8 +410,7 @@ func _default_profile(dev: bool = false) -> void:
 	king_level = 1
 	owned = {}
 	chests = []
-	deck = []
-	deck_forms = {}
+	_empty_decks()
 	var ids: Array = cards.keys() if dev else STARTER_CARDS
 	for id in ids:
 		if cards.has(id):
@@ -371,14 +433,15 @@ func _default_profile(dev: bool = false) -> void:
 
 
 func save_profile() -> void:
+	_sync_active()
 	var data := {
 		"version": 2,
 		"coins": coins,
 		"king_level": king_level,
 		"owned": owned,
 		"chests": chests,
-		"deck": deck,
-		"deck_forms": deck_forms,
+		"decks": decks,
+		"active_deck": active_deck,
 		"elo": elo,
 		"ranked_games": ranked_games,
 		"season": season,
@@ -448,8 +511,27 @@ func load_profile() -> void:
 	chests = []
 	for s in parsed.get("chests", []):
 		chests.append(clampi(int(s), 1, 5))
-	deck = []
-	for id in parsed.get("deck", []):
-		if owned.has(id) and not deck.has(id) and deck.size() < DECK_SIZE:
-			deck.append(id)
-	deck_forms = parsed.get("deck_forms", {})
+	_load_decks(parsed)
+
+
+# Lit les decks d'une sauvegarde ; une ancienne sauvegarde (un seul deck) devient le deck 1.
+func _load_decks(parsed: Dictionary) -> void:
+	var raw: Array = parsed.get("decks", [])
+	if raw.is_empty():
+		raw = [{"name": "Deck 1", "cards": parsed.get("deck", []), "forms": parsed.get("deck_forms", {})}]
+	decks = []
+	for i in DECK_COUNT:
+		var src: Dictionary = raw[i] if i < raw.size() else {}
+		var cards_in: Array = []
+		for id in src.get("cards", []):
+			if owned.has(id) and not cards_in.has(id) and cards_in.size() < DECK_SIZE:
+				cards_in.append(id)
+		var forms_in := {}
+		var raw_forms: Dictionary = src.get("forms", {})
+		for id in raw_forms:
+			if cards.has(id):
+				forms_in[id] = {"evo": bool(raw_forms[id].get("evo", false)), "hero": bool(raw_forms[id].get("hero", false))}
+		decks.append({"name": String(src.get("name", "Deck %d" % (i + 1))), "cards": cards_in, "forms": forms_in})
+	active_deck = clampi(int(parsed.get("active_deck", 0)), 0, DECK_COUNT - 1)
+	deck = decks[active_deck]["cards"]
+	deck_forms = decks[active_deck]["forms"]
