@@ -85,6 +85,9 @@ func _ready() -> void:
 
 func _clear(dim: float = 0.5) -> void:
 	overlay.color.a = dim
+	# fondu d'entrée de l'écran
+	content.modulate.a = 0.0
+	create_tween().tween_property(content, "modulate:a", 1.0, 0.18)
 	for c in content.get_children():
 		content.remove_child(c)
 		c.queue_free()
