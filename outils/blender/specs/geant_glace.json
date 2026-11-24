@@ -1,0 +1,22 @@
+{
+	"id": "geant_glace",
+	"build": "golem",
+	"body": [
+		0.6,
+		0.85,
+		1.0
+	],
+	"accent": [
+		0.85,
+		0.95,
+		1.0
+	],
+	"glow": [
+		0.5,
+		0.9,
+		1.0
+	],
+	"weapon": "none",
+	"size": 1.2,
+	"framing": 3.2
+}

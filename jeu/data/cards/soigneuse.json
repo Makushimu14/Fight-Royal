@@ -1,0 +1,42 @@
+{
+	"icon": "staff",
+	"name": "Soigneuse de Clairière",
+	"rarity": "commune",
+	"type": "troop",
+	"cost": 3,
+	"hp": 450,
+	"dmg": 55,
+	"range": 120,
+	"speed": 34,
+	"atk_speed": 1.2,
+	"count": 1,
+	"radius": 12,
+	"targets": "all",
+	"color": [
+		0.6,
+		0.9,
+		0.5
+	],
+	"regen": 70,
+	"regen_share": 110,
+	"evolution": {
+		"cycles": 1,
+		"regen": 110,
+		"regen_share": 160
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Bulle protectrice",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 130,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"shield",
+				0,
+				250
+			]
+		]
+	}
+}

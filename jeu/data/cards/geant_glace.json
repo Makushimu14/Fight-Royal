@@ -1,0 +1,45 @@
+{
+	"icon": "hammer",
+	"name": "Géant de Glace",
+	"rarity": "épique",
+	"type": "troop",
+	"cost": 6,
+	"hp": 2800,
+	"dmg": 170,
+	"range": 8,
+	"speed": 24,
+	"atk_speed": 1.7,
+	"count": 1,
+	"radius": 25,
+	"targets": "towers",
+	"color": [
+		0.6,
+		0.85,
+		1.0
+	],
+	"slow_on_hit": {
+		"mult": 0.6,
+		"time": 1.5
+	},
+	"slow_splash": 60,
+	"death_zone": {
+		"radius": 80,
+		"time": 3.0,
+		"slow": 0.5
+	},
+	"evolution": {
+		"cycles": 1,
+		"death_zone": {
+			"radius": 110,
+			"time": 5.0,
+			"slow": 0.45
+		}
+	},
+	"hero": {
+		"ability": "blizzard",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 150,
+		"time": 1.5
+	}
+}

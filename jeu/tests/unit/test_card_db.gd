@@ -9,7 +9,7 @@ const TYPES := ["troop", "building", "spell"]
 const ICONS := ["", "sword", "bow", "crossbow", "club", "hammer", "shield", "dagger", "staff"]
 const TROOP_HEROES := ["roots", "blizzard", "acid", "quake", "terror", "inferno", "impulse", "clone", "buff_allies", "summon", "snipe", "volley"]
 const SPELL_HEROES := ["burst", "stasis", "fire_burst", "heal_burst"]
-const SPELL_KINDS := ["chain_bolt", "time_zone", "fire_zone", "heal_zone"]
+const SPELL_KINDS := ["chain_bolt", "time_zone", "fire_zone", "heal_zone", "blast"]
 const BUFF_STATUSES := ["shield", "guard", "haste", "rage"]
 # Champs qu'une évolution peut ajouter en plus de ceux de la carte de base.
 const EVOLUTION_NEW_FIELDS := ["puddle", "slow_splash", "regen_share", "aura_slow", "shield_regen", "death_zone", "revives", "revive_hp"]
@@ -70,6 +70,8 @@ func test_spell_fields() -> void:
 				check(float(c["zone_radius"]) > 0.0 and float(c["zone_time"]) > 0.0 and float(c["zone_slow"]) < 1.0, "paramètres de la zone : " + id)
 			"fire_zone":
 				check(float(c["zone_radius"]) > 0.0 and float(c["zone_time"]) > 0.0 and float(c["zone_dps"]) > 0.0, "paramètres de la zone de feu : " + id)
+			"blast":
+				check(float(c["blast_radius"]) > 0.0 and float(c["blast_dmg"]) > 0.0 and float(c["blast_stun"]) >= 0.0, "paramètres du souffle : " + id)
 			"heal_zone":
 				check(float(c["zone_radius"]) > 0.0 and float(c["zone_time"]) > 0.0 and float(c["zone_hps"]) > 0.0, "paramètres de la zone de soin : " + id)
 			_:

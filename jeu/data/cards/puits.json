@@ -1,0 +1,41 @@
+{
+	"icon": "",
+	"name": "Puits Maudit",
+	"rarity": "rare",
+	"type": "building",
+	"cost": 4,
+	"hp": 700,
+	"dmg": 0,
+	"range": 0,
+	"speed": 0,
+	"atk_speed": 1.0,
+	"count": 1,
+	"radius": 20,
+	"targets": "all",
+	"color": [
+		0.4,
+		0.25,
+		0.5
+	],
+	"lifetime": 20,
+	"aura_dps": {
+		"radius": 110,
+		"dps": 35
+	},
+	"evolution": {
+		"cycles": 1,
+		"aura_dps": {
+			"radius": 140,
+			"dps": 55
+		}
+	},
+	"hero": {
+		"ability": "inferno",
+		"name": "Éruption maudite",
+		"cost": 2,
+		"cooldown": 18,
+		"radius": 120,
+		"time": 4.0,
+		"dps": 110
+	}
+}
