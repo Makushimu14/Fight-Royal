@@ -87,7 +87,8 @@ func test_win_on_time_with_more_crowns() -> void:
 	a._end_by_time()
 	eq(a.state, "over")
 	eq(a.result_text, "VICTOIRE")
-	eq(Profile.chests.size(), 1 if Profile.REWARDS_IN_TRAINING else 0, "récompense de victoire")
+	eq(Profile.chests.size(), 0, "l'entraînement ne donne pas de coffre")
+	eq(Profile.elo, 0, "l'entraînement ne change pas l'Elo")
 
 
 func test_loss_on_time() -> void:

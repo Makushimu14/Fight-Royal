@@ -24,6 +24,8 @@ func _draw() -> void:
 		label = "PROLONGATION " + label
 	_text(Vector2(110, 28), label, 22, Color(1, 1, 1))
 	_text(Vector2(440, 28), "Vous %d  -  %d Ennemi" % [main.crowns(0), main.crowns(1)], 22, Color(1, 0.9, 0.4), 400, HORIZONTAL_ALIGNMENT_CENTER)
+	if main.ranked:
+		_text(Vector2(790, 28), "%s  (Elo %d)" % [main.opponent["name"], int(main.opponent["elo"])], 18, Color(1, 0.6, 0.55), 390, HORIZONTAL_ALIGNMENT_RIGHT)
 	_text(Vector2(830, 600), "Clic sur une carte puis sur ta moitié", 14, Color(1, 1, 1, 0.6))
 	_text(Vector2(830, 620), "de l'arène, ou glisser-déposer.", 14, Color(1, 1, 1, 0.6))
 	_text(Vector2(830, 640), "Clic droit ou Échap : annuler.", 14, Color(1, 1, 1, 0.6))

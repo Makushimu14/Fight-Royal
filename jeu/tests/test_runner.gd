@@ -26,6 +26,9 @@ func _ready() -> void:
 		if filter != "" and not f.contains(filter):
 			continue
 		var script = load(TEST_DIR + "/" + f)
+		if script == null or not script.can_instantiate():
+			failed.append([f, "chargement du fichier", ["le script ne se charge pas (erreur de syntaxe ?)"]])
+			continue
 		var names: Array = []
 		for m in script.get_script_method_list():
 			if String(m["name"]).begins_with("test_"):

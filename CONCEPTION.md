@@ -88,6 +88,8 @@ Lors de la réinitialisation de saison :
 - Chaque IA a **son propre deck et ses propres niveaux de cartes**.
 - Comportement : choisit la voie à attaquer, se défend par contre-attaque, gère l'élixir, utilise les capacités de héros.
 - En compétitif, la force augmente avec l'Elo (réactivité, qualité du deck, niveaux).
+- **Implémentation (v1)** : l'adversaire est un joueur fictif (nom, Elo) dont l'Elo est tiré à ±100 de celui du joueur. Le niveau de ses cartes et de ses tours vaut le niveau du roi du joueur, ajusté de ±1 selon l'écart d'Elo. Son délai entre deux actions passe de 4-8 s (Elo 0) à 1,3-3 s (Elo 5 000 et plus), et la chance que chaque carte de son deck soit en évolution ou en héros passe de 20 % à 90 %.
+- **Récompenses** : seul le mode compétitif change l'Elo et donne coffre et pièces ; l'entraînement n'a ni Elo ni récompense.
 
 ## 10. Architecture prévue (Godot)
 - `data/cards/` : une ressource par carte (nom, coût, rareté, type, stats de base, évolution ou héros, capacités).
