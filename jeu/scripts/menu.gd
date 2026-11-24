@@ -14,6 +14,9 @@ const HERO_NAMES := {
 
 var selected_id := ""
 var _screen := ""
+var _collection_scroll := 0  # défilement de la grille de cartes
+var _restoring_scroll := false
+var _restore_gen := 0
 var content: Control
 var overlay: ColorRect
 var message := ""
@@ -491,8 +494,11 @@ func show_collection() -> void:
 	scroll.name = "GridScroll"
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body.add_child(scroll)
+	_watch_scroll(scroll)
 	if keep_scroll > 0:
 		_restore_scroll(scroll, keep_scroll)
+	else:
+		_collection_scroll = 0
 	var grid := GridContainer.new()
 	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 8)
@@ -520,24 +526,33 @@ func show_collection() -> void:
 	_fill_detail(dv)
 
 
-# Position de défilement de la grille de cartes actuellement affichée (0 si l'écran n'est pas la collection).
+# Position de défilement de la grille de cartes : mémorisée en continu par la barre elle-même (voir _watch_scroll),
+# donc encore juste quand l'écran est reconstruit plusieurs fois de suite (double-clic, rafraîchissements rapprochés).
 func _grid_scroll() -> int:
-	if _screen != "collection":
-		return 0
-	var stack: Array = [content]
-	while not stack.is_empty():
-		var n: Node = stack.pop_back()
-		if n is ScrollContainer and n.name == "GridScroll":
-			return (n as ScrollContainer).scroll_vertical
-		stack.append_array(n.get_children())
-	return 0
+	return _collection_scroll if _screen == "collection" else 0
 
 
-# La taille du contenu n'est connue qu'après la mise en page : on rétablit le défilement à l'image suivante.
+func _watch_scroll(scroll: ScrollContainer) -> void:
+	scroll.get_v_scroll_bar().value_changed.connect(func(v: float):
+		if not _restoring_scroll:
+			_collection_scroll = int(v))
+
+
+# La taille du contenu n'est connue qu'après la mise en page : on réessaie pendant quelques images jusqu'à ce que
+# la position voulue soit atteignable (la barre ne peut pas dépasser la taille du contenu).
 func _restore_scroll(scroll: ScrollContainer, value: int) -> void:
-	await get_tree().process_frame
-	if is_instance_valid(scroll):
+	_restore_gen += 1
+	var mine := _restore_gen  # une reconstruction plus récente annule celle-ci
+	_restoring_scroll = true
+	for k in 12:
+		await get_tree().process_frame
+		if mine != _restore_gen or not is_instance_valid(scroll):
+			return
 		scroll.scroll_vertical = value
+		if scroll.scroll_vertical == value:
+			break
+	if mine == _restore_gen:
+		_restoring_scroll = false
 
 
 func _tile(id: String, compact: bool) -> Control:

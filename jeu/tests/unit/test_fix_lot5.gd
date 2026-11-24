@@ -180,6 +180,37 @@ func test_collection_keeps_its_scroll_position_when_selecting_a_card() -> void:
 	menu.free()
 
 
+# Double-clic : l'écran est reconstruit deux fois de suite avant que la mise en page soit terminée.
+func test_collection_keeps_its_scroll_position_after_two_quick_rebuilds() -> void:
+	Profile._default_profile(true)
+	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	host.add_child(menu)
+	menu.size = Vector2(1280, 720)
+	menu.show_collection()
+	for k in 5:
+		await host.get_tree().process_frame
+	var scroll: ScrollContainer = menu.content.find_child("GridScroll", true, false)
+	scroll.scroll_vertical = 400
+	menu.selected_id = "soldat"
+	menu.show_collection()
+	menu.selected_id = "garde"
+	menu.show_collection()
+	menu.selected_id = "titan"
+	menu.show_collection()
+	for k in 15:
+		await host.get_tree().process_frame
+	var scroll2: ScrollContainer = menu.content.find_child("GridScroll", true, false)
+	check(scroll2.scroll_vertical >= 350, "position conservée après trois reconstructions : %d" % scroll2.scroll_vertical)
+	scroll2.scroll_vertical = 150
+	menu.show_collection()
+	for k in 15:
+		await host.get_tree().process_frame
+	var scroll3: ScrollContainer = menu.content.find_child("GridScroll", true, false)
+	check(absi(scroll3.scroll_vertical - 150) <= 5, "une nouvelle position est mémorisée : %d" % scroll3.scroll_vertical)
+	host.remove_child(menu)
+	menu.free()
+
+
 func test_other_screens_start_at_the_top() -> void:
 	Profile._default_profile(true)
 	var menu: Control = load("res://scenes/menu.tscn").instantiate()
