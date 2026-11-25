@@ -4,6 +4,8 @@ Fait jouer des milliers de matchs IA contre IA sans affichage pour mesurer la fo
 
 ## Lancer une mesure
 
+Par défaut, les deux camps jouent avec l'IA « difficile » (`--ia facile|normale|difficile`). Pour mesurer la force des IA entre elles : `python outils/equilibrage/banc.py --matchs 1000 --duel difficile,facile`.
+
 Depuis la racine du projet (Python 3, sans bibliothèque à installer) :
 
 ```powershell
@@ -29,14 +31,30 @@ Créer un fichier `{"carte": facteur}`, par exemple `{"chevaucheur": 0.85, "tote
 
 ## Vérifications du banc (25/11/2026)
 
-- Aucun côté avantagé : le camp bleu gagne 49,1 % des matchs.
-- Fiabilité : 0,98 d'accord entre deux moitiés indépendantes (24 000 matchs) ; 0,86 avec 3 000 matchs.
+- Aucun côté avantagé : le camp bleu gagne 49,4 % des matchs.
+- Fiabilité : 0,99 d'accord entre deux moitiés indépendantes (24 000 matchs, IA difficile) ; environ 0,8 avec 1 200 matchs.
+- Les trois dernières vérifications ci-dessous ont été faites avec la première IA.
 - Sensibilité : une carte renforcée (x1,8) passe de 46 à 67, une carte affaiblie (x0,55) de 56 à 43, les autres bougent de 1,2 point en moyenne.
 - La durée d'une étape de simulation ne fausse pas le classement : 0,91 d'accord entre 1/15 s et 1/30 s.
 
+## Comparaison des deux IA (25/11/2026, 24 000 matchs chacune)
+
+La première mesure utilisait l'IA au hasard, la seconde l'IA tactique « difficile » (rapport actuel). Les deux ne s'accordent qu'à 0,59 : la façon de jouer change beaucoup la force des cartes.
+
+| Moyenne | IA au hasard | IA difficile |
+|---|---|---|
+| Bâtiments | 37,8 | 42,9 |
+| Sorts | 44,6 | 48,2 |
+| Troupes | 53,0 | 50,7 |
+
+- Cartes surévaluées par l'IA au hasard, qui ne défendait pas : Chevaucheur de Foudre 81 → 60, Lancier de Choc 71 → 51, Meute de Loups 70 → 51, Cavalier Loup 65 → 45.
+- Cartes sous-évaluées : Vague Temporelle 29 → 44, Puits Maudit 30 → 45, Tornade 39 → 57.
+- **Trop fortes avec les deux IA** (verdict le plus sûr) : Colosse Ancien, Colosse de Braise, Chevalier-Dragon, Titan de Lave, Chevalier Maudit, Paladin de l'Aube.
+- **Trop faibles avec les deux IA** : Pantin Écho, Cri des Anciens.
+
 ## Limites
 
-La force est mesurée entre les mains de l'IA actuelle, qui place ses cartes au hasard et ne défend pas : voir « Comment lire ce rapport » dans le rapport. Les bâtiments et les sorts de contrôle ou de soutien sont probablement sous-estimés.
+La force est mesurée entre les mains d'une IA, moins habile qu'un joueur : voir « Comment lire ce rapport » dans le rapport.
 
 ## Tests
 
