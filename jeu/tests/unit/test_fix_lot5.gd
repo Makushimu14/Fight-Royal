@@ -159,7 +159,7 @@ func test_vague_temporelle_stays_a_pure_slow() -> void:
 
 # ---------- Défilement de la collection ----------
 
-func test_collection_keeps_its_scroll_position_when_selecting_a_card() -> void:
+func _open_collection(scrolled_to: int) -> Control:
 	Profile._default_profile(true)
 	var menu: Control = load("res://scenes/menu.tscn").instantiate()
 	host.add_child(menu)
@@ -167,57 +167,97 @@ func test_collection_keeps_its_scroll_position_when_selecting_a_card() -> void:
 	menu.show_collection()
 	for k in 5:
 		await host.get_tree().process_frame
-	var scroll: ScrollContainer = menu.content.find_child("GridScroll", true, false)
-	check(scroll != null, "grille défilante trouvée")
-	scroll.scroll_vertical = 300
-	menu.selected_id = "soldat"
-	menu.show_collection()
-	for k in 5:
+	_grid_scroll_of(menu).scroll_vertical = scrolled_to
+	await host.get_tree().process_frame
+	return menu
+
+
+func _grid_scroll_of(menu: Control) -> ScrollContainer:
+	return menu.content.find_child("GridScroll", true, false)
+
+
+# Vérifie la position tout de suite puis à chacune des images suivantes : la liste ne doit jamais apparaître ailleurs.
+func _check_never_moves(menu: Control, scroll: ScrollContainer, expected: int, what: String) -> void:
+	var seen: Array = [_grid_scroll_of(menu).scroll_vertical]
+	for k in 20:
 		await host.get_tree().process_frame
-	var scroll2: ScrollContainer = menu.content.find_child("GridScroll", true, false)
-	check(scroll2.scroll_vertical >= 250, "la grille reste là où elle était : %d" % scroll2.scroll_vertical)
+		seen.append(_grid_scroll_of(menu).scroll_vertical)
+	check(_grid_scroll_of(menu) == scroll, "%s : la liste n'est pas reconstruite" % what)
+	eq(seen.filter(func(v): return v != expected), [], "%s : à aucune image la liste n'est ailleurs qu'à %d" % [what, expected])
+
+
+func _close(menu: Control) -> void:
 	host.remove_child(menu)
 	menu.free()
 
 
-# Double-clic : l'écran est reconstruit deux fois de suite avant que la mise en page soit terminée.
-func test_collection_keeps_its_scroll_position_after_two_quick_rebuilds() -> void:
-	Profile._default_profile(true)
-	var menu: Control = load("res://scenes/menu.tscn").instantiate()
-	host.add_child(menu)
-	menu.size = Vector2(1280, 720)
-	menu.show_collection()
-	for k in 5:
-		await host.get_tree().process_frame
-	var scroll: ScrollContainer = menu.content.find_child("GridScroll", true, false)
-	scroll.scroll_vertical = 400
-	menu.selected_id = "soldat"
-	menu.show_collection()
-	menu.selected_id = "garde"
-	menu.show_collection()
+func test_list_never_moves_when_a_card_is_selected() -> void:
+	var menu: Control = await _open_collection(400)
+	var scroll := _grid_scroll_of(menu)
+	eq(scroll.scroll_vertical, 400, "la liste est bien descendue")
+	var tiles: Array = scroll.get_child(0).get_children()
+	for k in [20, 25, 31]:
+		var tile = tiles[k]
+		tile.pressed.emit()
+		eq(menu.selected_id, tile.id)
+		check(tile.selected, "la tuile cliquée est encadrée")
+		await _check_never_moves(menu, scroll, 400, "clic sur " + tile.id)
+	_close(menu)
+
+
+func test_list_never_moves_after_quick_clicks() -> void:
+	var menu: Control = await _open_collection(400)
+	var scroll := _grid_scroll_of(menu)
+	var tiles: Array = scroll.get_child(0).get_children()
+	tiles[20].pressed.emit()
+	tiles[20].pressed.emit()
+	tiles[22].pressed.emit()
+	await _check_never_moves(menu, scroll, 400, "clics rapprochés")
+	_close(menu)
+
+
+func test_list_never_moves_for_deck_actions_and_upgrades() -> void:
+	var menu: Control = await _open_collection(300)
+	var scroll := _grid_scroll_of(menu)
+	Profile.coins = 100000
 	menu.selected_id = "titan"
+	Profile.owned["titan"]["copies"] = 500
+	Profile.select_deck(1)
 	menu.show_collection()
-	for k in 15:
-		await host.get_tree().process_frame
-	var scroll2: ScrollContainer = menu.content.find_child("GridScroll", true, false)
-	check(scroll2.scroll_vertical >= 350, "position conservée après trois reconstructions : %d" % scroll2.scroll_vertical)
-	scroll2.scroll_vertical = 150
+	await _check_never_moves(menu, scroll, 300, "changement de deck")
+	Profile.toggle_deck("titan")
 	menu.show_collection()
-	for k in 15:
-		await host.get_tree().process_frame
-	var scroll3: ScrollContainer = menu.content.find_child("GridScroll", true, false)
-	check(absi(scroll3.scroll_vertical - 150) <= 5, "une nouvelle position est mémorisée : %d" % scroll3.scroll_vertical)
-	host.remove_child(menu)
-	menu.free()
+	await _check_never_moves(menu, scroll, 300, "ajout au deck")
+	Profile.upgrade("titan")
+	menu.show_collection()
+	await _check_never_moves(menu, scroll, 300, "amélioration")
+	for t in scroll.get_child(0).get_children():
+		if t.id == "titan":
+			eq(t.level, Profile.level_of("titan"), "la tuile affiche le nouveau niveau")
+			check(t.in_deck, "la tuile indique qu'elle est dans le deck")
+			eq(t.copies, int(Profile.owned["titan"]["copies"]), "la barre d'exemplaires suit")
+	_close(menu)
 
 
-func test_other_screens_start_at_the_top() -> void:
-	Profile._default_profile(true)
-	var menu: Control = load("res://scenes/menu.tscn").instantiate()
-	host.add_child(menu)
+func test_new_card_appears_in_the_list() -> void:
+	var menu: Control = await _open_collection(0)
+	var grid: Node = _grid_scroll_of(menu).get_child(0)
+	var before := grid.get_child_count()
+	var removed: Dictionary = Profile.owned["titan"]
+	Profile.owned.erase("titan")
 	menu.show_collection()
-	eq(menu._grid_scroll(), 0)
+	eq(grid.get_child_count(), before - 1, "une carte en moins")
+	Profile.owned["titan"] = removed
+	menu.show_collection()
+	eq(grid.get_child_count(), before, "la carte revient")
+	_close(menu)
+
+
+func test_coming_back_to_the_collection_starts_at_the_top() -> void:
+	var menu: Control = await _open_collection(300)
 	menu.show_main()
-	eq(menu._grid_scroll(), 0, "hors collection : 0")
-	host.remove_child(menu)
-	menu.free()
+	menu.show_collection()
+	for k in 5:
+		await host.get_tree().process_frame
+	eq(_grid_scroll_of(menu).scroll_vertical, 0)
+	_close(menu)

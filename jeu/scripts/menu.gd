@@ -14,9 +14,7 @@ const HERO_NAMES := {
 
 var selected_id := ""
 var _screen := ""
-var _collection_scroll := 0  # défilement de la grille de cartes
-var _restoring_scroll := false
-var _restore_gen := 0
+var _collection := {}  # éléments permanents de l'écran de collection (voir _build_collection)
 var content: Control
 var overlay: ColorRect
 var message := ""
@@ -402,8 +400,15 @@ func show_chest_result(res: Dictionary) -> void:
 
 # ---------- Collection et deck ----------
 
+# L'écran n'est construit qu'à l'arrivée. Ensuite (sélection d'une carte, onglet, amélioration...) on le met à jour sur place :
+# la grille et sa barre de défilement ne sont jamais détruites, donc la liste ne bouge pas et ne clignote pas.
 func show_collection() -> void:
-	var keep_scroll := _grid_scroll()
+	if _screen != "collection" or _collection.is_empty() or not is_instance_valid(_collection["grid"]):
+		_build_collection()
+	_refresh_collection()
+
+
+func _build_collection() -> void:
 	_clear(0.5, "collection")
 	var margin := MarginContainer.new()
 	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -421,13 +426,67 @@ func show_collection() -> void:
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
-	head.add_child(_label("Niveau du roi %s   |   Pièces %s      " % [Profile.fmt(Profile.king_level), Profile.fmt(Profile.coins)], 20, Color(0.85, 0.9, 1.0)))
+	var info := _label("", 20, Color(0.85, 0.9, 1.0))
+	head.add_child(info)
 	head.add_child(_button("Retour", show_main, 120.0))
 	root.add_child(head)
 
-	# Onglets des decks préparés ; le deck choisi est celui utilisé en match
 	var tabs := HBoxContainer.new()
 	tabs.add_theme_constant_override("separation", 6)
+	root.add_child(tabs)
+	var tools := HBoxContainer.new()
+	tools.add_theme_constant_override("separation", 8)
+	root.add_child(tools)
+	var deck_title := _label("", 18, Color(0.7, 0.85, 1.0))
+	root.add_child(deck_title)
+	var deck_row := HBoxContainer.new()
+	deck_row.add_theme_constant_override("separation", 8)
+	root.add_child(deck_row)
+
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 16)
+	root.add_child(body)
+	var scroll := ScrollContainer.new()
+	scroll.name = "GridScroll"
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 6
+	grid.add_theme_constant_override("h_separation", 8)
+	grid.add_theme_constant_override("v_separation", 8)
+	scroll.add_child(grid)
+
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size = Vector2(380, 0)
+	panel.size_flags_horizontal = Control.SIZE_SHRINK_END
+	# Le détail défile si l'écran est trop petit (onglets de decks et nom du deck prennent de la place).
+	var dscroll := ScrollContainer.new()
+	dscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	dscroll.custom_minimum_size = Vector2(400, 0)
+	dscroll.size_flags_horizontal = Control.SIZE_SHRINK_END
+	body.add_child(dscroll)
+	dscroll.add_child(panel)
+	var dv := VBoxContainer.new()
+	dv.add_theme_constant_override("separation", 8)
+	panel.add_child(dv)
+	_collection = {"info": info, "tabs": tabs, "tools": tools, "deck_title": deck_title, "deck_row": deck_row,
+		"grid": grid, "detail_scroll": dscroll, "detail": dv, "detail_id": ""}
+
+
+# Retire tout de suite les enfants (ils disparaissent de l'écran) ; ils sont libérés ensuite.
+func _empty(node: Node) -> void:
+	for c in node.get_children():
+		node.remove_child(c)
+		c.queue_free()
+
+
+func _refresh_collection() -> void:
+	_collection["info"].text = "Niveau du roi %s   |   Pièces %s      " % [Profile.fmt(Profile.king_level), Profile.fmt(Profile.coins)]
+
+	# Onglets des decks préparés ; le deck choisi est celui utilisé en match
+	var tabs: HBoxContainer = _collection["tabs"]
+	_empty(tabs)
 	for i in Profile.DECK_COUNT:
 		var tab := _button("%s  (%d/%d)" % [Profile.deck_name(i), Profile.deck_size_of(i), Profile.DECK_SIZE], func():
 			Profile.select_deck(i)
@@ -435,10 +494,10 @@ func show_collection() -> void:
 		tab.custom_minimum_size = Vector2(190, 40)
 		tab.add_theme_font_size_override("font_size", 16)
 		tabs.add_child(tab)
-	root.add_child(tabs)
+
 	# Nom du deck actif et copie vers un autre deck
-	var tools := HBoxContainer.new()
-	tools.add_theme_constant_override("separation", 8)
+	var tools: HBoxContainer = _collection["tools"]
+	_empty(tools)
 	tools.add_child(_label("Nom du deck :", 16, Color(0.7, 0.85, 1.0)))
 	var name_edit := LineEdit.new()
 	name_edit.text = Profile.deck_name(Profile.active_deck)
@@ -472,10 +531,10 @@ func show_collection() -> void:
 		if b is Button and not b is OptionButton:
 			b.custom_minimum_size.y = 36
 			b.add_theme_font_size_override("font_size", 16)
-	root.add_child(tools)
-	root.add_child(_label("%s (%d/%d)  -  deck utilisé en match" % [Profile.deck_name(Profile.active_deck), Profile.deck.size(), Profile.DECK_SIZE], 18, Color(0.7, 0.85, 1.0)))
-	var deck_row := HBoxContainer.new()
-	deck_row.add_theme_constant_override("separation", 8)
+
+	_collection["deck_title"].text = "%s (%d/%d)  -  deck utilisé en match" % [Profile.deck_name(Profile.active_deck), Profile.deck.size(), Profile.DECK_SIZE]
+	var deck_row: HBoxContainer = _collection["deck_row"]
+	_empty(deck_row)
 	for i in Profile.DECK_SIZE:
 		if i < Profile.deck.size():
 			deck_row.add_child(_tile(Profile.deck[i], true))
@@ -484,80 +543,46 @@ func show_collection() -> void:
 			empty.color = Color(0.15, 0.17, 0.27, 0.6)
 			empty.custom_minimum_size = Vector2(84, 114)
 			deck_row.add_child(empty)
-	root.add_child(deck_row)
 
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 16)
-	root.add_child(body)
-	var scroll := ScrollContainer.new()
-	scroll.name = "GridScroll"
-	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(scroll)
-	_watch_scroll(scroll)
-	if keep_scroll > 0:
-		_restore_scroll(scroll, keep_scroll)
-	else:
-		_collection_scroll = 0
-	var grid := GridContainer.new()
-	grid.columns = 6
-	grid.add_theme_constant_override("h_separation", 8)
-	grid.add_theme_constant_override("v_separation", 8)
-	scroll.add_child(grid)
+	_refresh_grid()
+
+	var dv: VBoxContainer = _collection["detail"]
+	_empty(dv)
+	_fill_detail(dv)
+	# le détail d'une autre carte commence en haut ; celui de la même carte reste où il était
+	if _collection["detail_id"] != selected_id:
+		_collection["detail_id"] = selected_id
+		_collection["detail_scroll"].scroll_vertical = 0
+
+
+# Mise à jour de la grille : les tuiles existantes sont seulement redessinées. Elles ne sont recréées que si la liste change.
+func _refresh_grid() -> void:
+	var grid: GridContainer = _collection["grid"]
 	var ids: Array = Profile.cards.keys()
 	ids.sort_custom(func(a, b): return int(Profile.cards[a]["cost"]) < int(Profile.cards[b]["cost"]))
+	ids = ids.filter(func(id): return Profile.owned.has(id))
+	var shown: Array = grid.get_children().map(func(t): return t.id)
+	if shown == ids:
+		for t in grid.get_children():
+			_apply_tile_state(t, t.id)
+		return
+	_empty(grid)
 	for id in ids:
-		if Profile.owned.has(id):
-			grid.add_child(_tile(id, false))
-
-	var panel := PanelContainer.new()
-	panel.custom_minimum_size = Vector2(380, 0)
-	panel.size_flags_horizontal = Control.SIZE_SHRINK_END
-	# Le détail défile si l'écran est trop petit (onglets de decks et nom du deck prennent de la place).
-	var dscroll := ScrollContainer.new()
-	dscroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	dscroll.custom_minimum_size = Vector2(400, 0)
-	dscroll.size_flags_horizontal = Control.SIZE_SHRINK_END
-	body.add_child(dscroll)
-	dscroll.add_child(panel)
-	var dv := VBoxContainer.new()
-	dv.add_theme_constant_override("separation", 8)
-	panel.add_child(dv)
-	_fill_detail(dv)
-
-
-# Position de défilement de la grille de cartes : mémorisée en continu par la barre elle-même (voir _watch_scroll),
-# donc encore juste quand l'écran est reconstruit plusieurs fois de suite (double-clic, rafraîchissements rapprochés).
-func _grid_scroll() -> int:
-	return _collection_scroll if _screen == "collection" else 0
-
-
-func _watch_scroll(scroll: ScrollContainer) -> void:
-	scroll.get_v_scroll_bar().value_changed.connect(func(v: float):
-		if not _restoring_scroll:
-			_collection_scroll = int(v))
-
-
-# La taille du contenu n'est connue qu'après la mise en page : on réessaie pendant quelques images jusqu'à ce que
-# la position voulue soit atteignable (la barre ne peut pas dépasser la taille du contenu).
-func _restore_scroll(scroll: ScrollContainer, value: int) -> void:
-	_restore_gen += 1
-	var mine := _restore_gen  # une reconstruction plus récente annule celle-ci
-	_restoring_scroll = true
-	for k in 12:
-		await get_tree().process_frame
-		if mine != _restore_gen or not is_instance_valid(scroll):
-			return
-		scroll.scroll_vertical = value
-		if scroll.scroll_vertical == value:
-			break
-	if mine == _restore_gen:
-		_restoring_scroll = false
+		grid.add_child(_tile(id, false))
 
 
 func _tile(id: String, compact: bool) -> Control:
 	var t := CardTile.new()
 	t.setup(id, Profile.cards[id], Profile.level_of(id), compact)
+	_apply_tile_state(t, id)
+	t.pressed.connect(func():
+		selected_id = id
+		show_collection())
+	return t
+
+
+func _apply_tile_state(t, id: String) -> void:
+	t.level = Profile.level_of(id)
 	t.selected = id == selected_id
 	t.in_deck = Profile.in_deck(id)
 	t.evo_on = Profile.form_on(id, "evo")
@@ -565,10 +590,7 @@ func _tile(id: String, compact: bool) -> Control:
 	if Profile.owned.has(id):
 		t.copies = int(Profile.owned[id]["copies"])
 		t.need = Profile.upgrade_copies_needed(Profile.level_of(id))
-	t.pressed.connect(func():
-		selected_id = id
-		show_collection())
-	return t
+	t.queue_redraw()
 
 
 func _stat_line(data: Dictionary, level: int, id: String = "") -> String:
