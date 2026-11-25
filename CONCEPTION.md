@@ -136,3 +136,7 @@ Bouton « Pause » en haut à gauche pendant un match, ou touche Échap (qui ann
 « En train d'attaquer » veut dire : elle a commencé à frapper sa cible et celle-ci reste à portée de coup. Dès qu'il faut de nouveau marcher, la règle 1 s'applique.
 
 Exceptions liées aux cartes : celles qui ne visent que les tours ignorent les troupes ; le Phare Sombre attire les troupes qui n'attaquent pas encore. Une troupe à distance voit au moins aussi loin qu'elle tire.
+
+## Pseudos des joueurs fictifs
+
+Les 5 000 joueurs de la ligue (classement et adversaires) portent des pseudos inventés dans le style de vrais joueurs en ligne (`jeu/scripts/nicknames.gd`) : prénom et chiffres, mots collés, tirets bas, « xX_..._Xx », chiffres à la place de lettres, petites phrases. La liste est fixe : un joueur garde son pseudo d'un lancement à l'autre. Pas de doublon, 16 caractères au plus.
