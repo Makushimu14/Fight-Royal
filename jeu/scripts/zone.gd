@@ -68,14 +68,10 @@ func _draw() -> void:
 		draw_string(ThemeDB.fallback_font, Vector2(-30, 5), "CLIC", HORIZONTAL_ALIGNMENT_CENTER, 60, 13, Color(1, 1, 1))
 		return
 	if not impact.is_empty():
-		# cible au sol qui se remplit, et rocher enflammé qui tombe
+		# cible au sol qui se remplit : le rocher qui tombe est montré par l'animation du sort
 		var k := 1.0 - clampf(time_left / total, 0.0, 1.0)
 		draw_arc(Vector2.ZERO, radius, 0, TAU, 40, Color(1.0, 0.4, 0.1, 0.9), 3.0)
 		draw_circle(Vector2.ZERO, radius * k, Color(1.0, 0.45, 0.1, 0.25))
-		var rock := Vector2(90.0, -260.0) * (1.0 - k)
-		draw_line(rock + Vector2(30, -85) * 0.7, rock, Color(1.0, 0.6, 0.15, 0.7), 12.0)
-		draw_circle(rock, 17.0, Color(1.0, 0.45, 0.1))
-		draw_circle(rock, 10.0, Color(0.35, 0.22, 0.18))
 		return
 	var a := clampf(time_left / total, 0.0, 1.0)
 	draw_circle(Vector2.ZERO, radius, Color(col.r, col.g, col.b, col.a * (0.4 + 0.6 * a)))

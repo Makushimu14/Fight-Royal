@@ -7,6 +7,7 @@ const UnitScript := preload("res://scripts/unit.gd")
 const TowerScript := preload("res://scripts/tower.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const PauseScript := preload("res://scripts/pause_menu.gd")
+const SpellFxScript := preload("res://scripts/spell_fx.gd")
 const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
@@ -54,6 +55,7 @@ var levels := [{}, {}]  # par équipe : id -> niveau de la carte
 var king_levels := [1, 1]
 var hud
 var pause_menu
+var spell_animations: Array = []
 var fx
 var autotest := false
 var shot_path := ""
@@ -403,9 +405,11 @@ func _echo_data(team: int, data: Dictionary) -> Dictionary:
 
 func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 	Sfx.play("bolt" if data["spell_kind"] == "chain_bolt" else "spell")
+	var shown_points: Array = []  # positions que l'animation doit montrer (éclairs, boucliers)
+	var zones_before := zones.size()
 	match data["spell_kind"]:
 		"chain_bolt":
-			_chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]))
+			shown_points = _chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]))
 		"fire_zone":
 			var col := Color(data["color"], 0.35)
 			var fz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data["zone_dps"]), col)
@@ -432,6 +436,7 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 			for u in units:
 				if u.team == team and u.hp > 0.0 and not u.is_building and pos.distance_to(u.position) - u.radius_hit() <= float(data["zone_radius"]):
 					u.add_shield(float(data["zone_shield"]))
+					shown_points.append(u.position)
 			fx.ring(pos, float(data["zone_radius"]), Color(0.75, 0.9, 1.0), 0.6)
 		"meteor":
 			var mz = add_zone(team, pos, float(data["meteor_radius"]), float(data["meteor_delay"]), 0.0, Color(1.0, 0.45, 0.1, 0.25))
@@ -443,6 +448,10 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 		"heal_zone":
 			var hz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.35, 0.9, 0.5, 0.3))
 			hz.hps = float(data["zone_hps"])
+	# la zone au sol reste visible, mais discrète : ce sont les objets de l'animation qu'on regarde
+	for i in range(zones_before, zones.size()):
+		zones[i].col.a *= 0.45
+	_animate_spell(data, pos, shown_points)
 	if data.has("hero_ability"):
 		var h: Dictionary = data["hero_ability"]
 		var m = add_zone(team, pos, 45.0, float(h["mark_time"]), 0.0, Color(1.0, 0.85, 0.2, 0.12))
@@ -450,7 +459,20 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 	fx.ring(pos, float(data.get("area", 100.0)), Color(data["color"]).lightened(0.2), 0.4)
 
 
-func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> void:
+# Lance l'animation du sort (purement visuelle).
+func _animate_spell(data: Dictionary, pos: Vector2, shown_points: Array):
+	var anim = SpellFxScript.new()
+	var r := float(data.get("zone_radius", data.get("blast_radius", data.get("meteor_radius", data.get("area", 100.0)))))
+	anim.setup(String(data.get("id", "")), pos, r, SpellFxScript.duration_for(data), float(data.get("meteor_delay", 0.0)), shown_points, self)
+	add_child(anim)
+	spell_animations.append(anim)
+	spell_animations = spell_animations.filter(func(a): return is_instance_valid(a) and not a.is_queued_for_deletion())
+	return anim
+
+
+# Renvoie les positions frappées, dans l'ordre.
+func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> Array:
+	var struck: Array = []
 	var hit: Array = []
 	var cur := pos
 	var dd := dmg
@@ -470,11 +492,12 @@ func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> v
 		best.take_damage(dd)
 		if best.has_method("reset_aggro"):
 			best.reset_aggro()  # l'éclair fait changer la cible des troupes touchées
-		fx.bolt(best.position + Vector2(0, -150) if i == 0 else cur, best.position)
 		fx.text(best.position, str(int(dd)), Color(1, 0.95, 0.4))
 		hit.append(best)
+		struck.append(best.position)
 		cur = best.position
 		dd *= 0.85
+	return struck
 
 
 func _trigger_mark(z) -> void:

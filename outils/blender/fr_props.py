@@ -678,6 +678,139 @@ def render_spells(out):
     render_prop(out, "tempete_eclairs", build_storm, False, framing=2.2, target_z=0.75)
 
 
+# ---------------------------------------------------------------- objets des animations de sorts
+# Chaque objet est rendu seul (jeu/art/fx/<nom>.png) ; le jeu l'anime (chute, rotation, apparition).
+
+def fx_arrow(rig):
+    """Flèche pointe vers le bas."""
+    wood, steel, feather = (0.62, 0.43, 0.22), (0.82, 0.86, 0.94), (0.92, 0.3, 0.24)
+    rig.cylinder((0, 0, 0.75), 0.05, 1.05, wood, rough=0.8)
+    rig.cone((0, 0, 0.12), 0.15, 0.34, steel, rot=(math.radians(180), 0, 0), metal=0.4, rough=0.4)
+    for sd in (-1, 1):
+        rig.cube((0.1 * sd, 0, 1.2), (0.07, 0.015, 0.2), feather, rot=(0, math.radians(14 * sd), 0), bevel=0.01)
+
+
+def fx_fireball(rig):
+    """Boule de feu qui tombe, flammes vers le haut."""
+    rig.sphere((0, 0, 0.42), 0.34, (1.0, 0.45, 0.08), emit=1.1, rough=0.4)
+    rig.sphere((0.03, -0.06, 0.38), 0.22, (1.0, 0.85, 0.3), emit=1.3, outline=False)
+    for k, (x, h, r) in enumerate(((0.0, 0.85, 0.22), (-0.2, 0.55, 0.14), (0.21, 0.6, 0.14))):
+        rig.cone((x, 0.05, 0.62 + h * 0.4), r, h, (1.0, 0.38 + 0.18 * (k % 2), 0.06), emit=0.9, rough=0.4)
+
+
+def fx_flame(rig):
+    """Flamme au sol."""
+    for (x, h, r, c) in ((0.0, 1.15, 0.28, (1.0, 0.42, 0.06)), (-0.3, 0.7, 0.18, (1.0, 0.55, 0.08)), (0.32, 0.8, 0.19, (1.0, 0.5, 0.06))):
+        rig.cone((x, 0, h / 2.0 + 0.1), r, h, c, emit=1.0, rough=0.4)
+        rig.sphere((x, 0, 0.16), r * 0.95, c, emit=1.0, rough=0.4)
+    rig.cone((0.03, -0.2, 0.4), 0.14, 0.55, (1.0, 0.9, 0.35), emit=1.4, outline=False)
+
+
+def fx_boulder(rig):
+    rock, dark = (0.6, 0.53, 0.45), (0.4, 0.36, 0.31)
+    rig.sphere((0, 0, 0.7), 0.6, rock, rough=0.95)
+    for (x, z, r) in ((-0.3, 0.95, 0.2), (0.28, 0.5, 0.23), (-0.2, 0.36, 0.15), (0.3, 1.0, 0.13)):
+        rig.sphere((x, -0.34, z), r, dark, rough=0.95)
+
+
+def fx_rock_chip(rig):
+    rig.cube((0, 0, 0.6), (0.38, 0.3, 0.32), (0.55, 0.48, 0.4), rot=(0.5, 0.6, 0.4), bevel=0.12, rough=0.95)
+
+
+def fx_crystal(rig):
+    ice, pale = (0.55, 0.82, 1.0), (0.88, 0.96, 1.0)
+    for (x, y, h, r, tilt, c) in ((0.0, 0.0, 1.35, 0.22, 0.0, ice), (0.3, 0.08, 0.8, 0.15, 0.38, pale), (-0.32, 0.04, 0.9, 0.16, -0.4, ice), (0.08, -0.2, 0.55, 0.13, 0.15, pale)):
+        rig.cone((x, y, h / 2.0 + 0.03), r, h, c, rot=(0, tilt, 0), rough=0.12, emit=0.45)
+
+
+def fx_storm_cloud(rig):
+    cloud, under = (0.38, 0.32, 0.56), (0.28, 0.23, 0.44)
+    for loc, sc, c in (((-0.55, 0.0, 0.7), 0.34, cloud), ((-0.15, 0.05, 0.9), 0.46, cloud), ((0.28, 0.0, 0.82), 0.4, cloud), ((0.62, 0.0, 0.66), 0.28, cloud), ((0.0, -0.1, 0.62), 0.36, under), ((-0.34, -0.06, 0.58), 0.28, under), ((0.34, -0.06, 0.58), 0.28, under)):
+        rig.sphere(loc, sc, c, rough=0.95)
+
+
+def fx_toxic_puff(rig):
+    green, dark, light = (0.74, 0.92, 0.12), (0.52, 0.28, 0.72), (0.96, 1.0, 0.35)  # contraste net sur l'herbe
+    for loc, sc, c in (((-0.34, 0.0, 0.6), 0.36, green), ((0.02, 0.05, 0.82), 0.46, green), ((0.4, 0.0, 0.62), 0.34, dark), ((0.0, -0.14, 0.52), 0.38, dark), ((-0.1, -0.2, 0.84), 0.2, light)):
+        rig.sphere(loc, sc, c, rough=0.9, emit=0.15)
+    for (x, z, r) in ((-0.5, 1.02, 0.09), (0.46, 1.1, 0.07), (0.2, 1.3, 0.05)):
+        rig.sphere((x, 0, z), r, light, emit=0.8)
+
+
+def fx_clock(rig):
+    gold, face, hand = (1.0, 0.8, 0.25), (0.98, 0.95, 0.86), (0.28, 0.17, 0.45)
+    rig.cylinder((0, 0, 0.7), 0.66, 0.14, gold, rot=(math.radians(90), 0, 0), rough=0.35, metal=0.3)
+    rig.cylinder((0, -0.09, 0.7), 0.55, 0.05, face, rot=(math.radians(90), 0, 0), rough=0.6)
+    for k in range(12):
+        a = k * math.pi / 6.0
+        rig.cube((0.46 * math.sin(a), -0.13, 0.7 + 0.46 * math.cos(a)), (0.022, 0.012, 0.055 if k % 3 == 0 else 0.03), hand, rot=(0, a, 0), outline=False, bevel=0.0)
+    rig.sphere((0, -0.14, 0.7), 0.06, (0.7, 0.35, 0.95), outline=False)
+
+
+def fx_shield(rig):
+    silver, gold, glow = (0.84, 0.89, 0.97), (1.0, 0.8, 0.25), (0.55, 0.82, 1.0)
+    rig.sphere((0, 0, 0.85), (0.58, 0.11, 0.55), silver, rough=0.3, metal=0.4)
+    rig.cone((0, 0, 0.25), 0.4, 0.52, silver, rot=(math.radians(180), 0, 0), rough=0.3, metal=0.4)
+    rig.cube((0, -0.13, 0.78), (0.07, 0.025, 0.44), gold, rough=0.35, metal=0.3)
+    rig.cube((0, -0.13, 0.94), (0.34, 0.025, 0.07), gold, rough=0.35, metal=0.3)
+    rig.sphere((0, -0.17, 0.94), 0.11, glow, emit=1.2, outline=False)
+
+
+def fx_sewer(rig):
+    iron = (0.34, 0.36, 0.43)
+    rig.cylinder((0, 0, 0.12), 0.82, 0.24, iron, rough=0.6, metal=0.4)
+    rig.cylinder((0, 0, 0.26), 0.58, 0.05, (0.07, 0.06, 0.09), rough=1.0, outline=False)
+    for k in range(8):
+        a = k * math.pi / 4.0
+        rig.sphere((0.7 * math.cos(a), 0.7 * math.sin(a), 0.25), 0.06, (0.6, 0.62, 0.7), metal=0.4)
+    for x in (-0.24, 0.0, 0.24):
+        rig.cube((x, 0.0, 0.29), (0.035, 0.52, 0.025), iron, metal=0.4, bevel=0.01)
+
+
+def fx_horn(rig):
+    bone, gold = (0.94, 0.86, 0.68), (1.0, 0.78, 0.25)
+    for k in range(14):
+        t = k / 13.0
+        a = -0.4 + 1.9 * t
+        rig.sphere((-0.55 + 1.05 * math.sin(a), 0.0, 1.05 - 0.68 * math.cos(a)), 0.08 + 0.2 * t, bone, rough=0.7)
+    for (x, z, r) in ((-0.74, 0.46, 0.13), (0.14, 0.62, 0.22)):
+        rig.cylinder((x, 0.0, z), r, 0.09, gold, rot=(0, math.radians(60), 0), rough=0.4, metal=0.3)
+
+
+def fx_cross(rig):
+    white = (0.85, 1.0, 0.88)
+    rig.cube((0, 0, 0.7), (0.16, 0.1, 0.52), white, emit=0.9, bevel=0.07)
+    rig.cube((0, 0, 0.7), (0.52, 0.1, 0.16), white, emit=0.9, bevel=0.07)
+
+
+def fx_rat(rig):
+    """Un rat de profil, tête vers la droite."""
+    fc.build_beast(rig, {"kind": "rat", "body": [0.52, 0.42, 0.35], "glow": [1.0, 0.3, 0.2]})
+    rig.root.rotation_euler = (0, 0, math.radians(-14))
+
+
+# nom -> (constructeur, cadrage, hauteur visée)
+FX_PROPS = {
+    "arrow": (fx_arrow, 1.6, 0.72), "fireball": (fx_fireball, 1.9, 0.8), "flame": (fx_flame, 1.6, 0.65),
+    "boulder": (fx_boulder, 1.5, 0.7), "rock_chip": (fx_rock_chip, 1.3, 0.6), "crystal": (fx_crystal, 1.6, 0.68),
+    "snowflake": (build_winter, 1.7, 0.75), "storm_cloud": (fx_storm_cloud, 2.0, 0.76), "toxic_puff": (fx_toxic_puff, 1.9, 0.8),
+    "clock": (fx_clock, 1.55, 0.7), "fountain": (build_fountain, 2.1, 0.65), "tornado": (build_tornado, 2.1, 0.82),
+    "shield": (fx_shield, 1.55, 0.7), "sewer": (fx_sewer, 1.9, 0.25), "horn": (fx_horn, 1.9, 0.72),
+    "cross": (fx_cross, 1.3, 0.7), "swamp": (build_swamp, 1.75, 0.4), "meteor": (build_meteor, 1.9, 0.62), "rat": (fx_rat, 1.7, 0.4),
+}
+
+
+def render_fx(out):
+    for name, (builder, framing, tz) in FX_PROPS.items():
+        sc, cam = fc.setup_scene(160)
+        fc.OUTLINE_WORLD_THICKNESS = 0.032
+        fc.SELF_LIGHT = 0.3
+        rig = fc.Rig()
+        builder(rig)
+        fc.aim_camera(cam, 16.0, framing, tz)
+        fc.render(os.path.join(out, "fx", "%s.png" % name))
+
+
 def main():
     opts = parse_args()
     if opts["what"] in ("all", "arena"):
@@ -688,6 +821,8 @@ def main():
         render_buildings(opts["out"])
     if opts["what"] in ("all", "spells"):
         render_spells(opts["out"])
+    if opts["what"] in ("all", "fx"):
+        render_fx(opts["out"])
     print("FR_PROPS_OK", opts["what"])
 
 

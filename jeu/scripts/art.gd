@@ -9,6 +9,7 @@ const ATTACK_PATH := "res://art/units/%s/atk_%d_%d.png"
 const ATTACK_FRAMES := 3  # préparation, frappe, retour
 const ATTACK_SCALE := 1.35  # identique à ATTACK_FRAME_SCALE dans outils/blender/fr_char.py
 const CARD_PATH := "res://art/cards/%s.png"
+const FX_PATH := "res://art/fx/%s.png"  # objets des animations de sorts
 const ARENA_PATH := "res://art/arena/background.png"
 const TOWER_PATH := "res://art/towers/%s_%s.png"
 const RUINS_PATH := "res://art/towers/ruins.png"
@@ -92,6 +93,10 @@ static func attack_rect(radius: float) -> Rect2:
 	var r := sprite_rect(radius)
 	var size := r.size * ATTACK_SCALE
 	return Rect2(r.get_center() - size / 2.0, size)
+
+
+static func fx_texture(name: String):
+	return _prop(FX_PATH % name)
 
 
 static func has_unit_art(id: String) -> bool:
