@@ -1,0 +1,31 @@
+{
+	"id": "epouvantail",
+	"build": "slim",
+	"skin": [
+		0.88,
+		0.75,
+		0.5
+	],
+	"body": [
+		0.72,
+		0.52,
+		0.22
+	],
+	"accent": [
+		0.9,
+		0.75,
+		0.35
+	],
+	"pants": [
+		0.35,
+		0.3,
+		0.2
+	],
+	"head": "puppet",
+	"extras": [
+		"strings",
+		"scarf"
+	],
+	"weapon": "scythe",
+	"offhand": "none"
+}

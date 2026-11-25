@@ -1,0 +1,26 @@
+{
+	"id": "colosse_ancien",
+	"build": "golem",
+	"body": [
+		0.5,
+		0.55,
+		0.44
+	],
+	"accent": [
+		0.28,
+		0.5,
+		0.24
+	],
+	"glow": [
+		0.55,
+		1.0,
+		0.55
+	],
+	"weapon": "hammer",
+	"extras": [
+		"spikes",
+		"crystals"
+	],
+	"size": 1.4,
+	"framing": 3.5
+}

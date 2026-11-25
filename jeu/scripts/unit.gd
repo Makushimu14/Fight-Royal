@@ -1,7 +1,8 @@
 extends Node2D
 # Troupe ou bâtiment déployé dans l'arène. Les capacités viennent des champs de la fiche (d).
 # Champs optionnels : regen, regen_share, slow_on_hit, slow_splash, splash, puddle, trail, shield, shield_regen,
-# burst, frenzy, enrage, mark, guard_aura, lifesteal, aura_dps, chain, charge, knockback, haste_aura, death_blast, death_zone, death_token, revives, spawn_token,
+# burst, frenzy, enrage, mark, guard_aura, lifesteal, aura_dps, chain, charge, knockback, haste_aura,
+# aura_slow, heal_aura, thorns, execute, stun_every, ramp, pull, giant_slayer, stealth, death_blast, death_zone, death_token, revives, spawn_token,
 # hero_ability (capacité active du héros), evolved (forme évolution active).
 
 const Lib := preload("res://scripts/draw_lib.gd")
@@ -44,6 +45,9 @@ var rage_t := 0.0
 var rage_mult := 1.0
 var frenzy_hits := 0
 var attack_count := 0
+var stealthed := false  # furtif : ni les troupes ni les tours ne le voient tant qu'il n'a pas frappé
+var ramp_stacks := 0  # coups consécutifs sur la même cible (dégâts croissants)
+var _ramp_target = null
 var charge_dist := 0.0  # élan accumulé en marchant, dépensé par le coup suivant (charge)
 var spawn_t := 1.0
 # Animation
@@ -71,6 +75,7 @@ func setup(t: int, data: Dictionary, m) -> void:
 	life_t = life_total
 	shield_max = float(data.get("shield", 0.0))
 	shield = shield_max
+	stealthed = bool(data.get("stealth", false))
 	face = Vector2.RIGHT if team == 0 else Vector2.LEFT
 	_last_pos = position
 	if d.has("hero_ability"):
@@ -97,6 +102,75 @@ func take_damage(a: float) -> void:
 	hit_t = 0.1
 
 
+# Auras portées par la troupe ou le bâtiment.
+func _tick_auras(delta: float) -> void:
+	if d.has("haste_aura"):
+		var ha: Dictionary = d["haste_aura"]
+		main.ally_status_area(team, position, float(ha["radius"]), "haste", 0.3, float(ha["mult"]))
+	if d.has("aura_dps"):
+		var ad: Dictionary = d["aura_dps"]
+		main.damage_area(team, position, float(ad["radius"]), float(ad["dps"]) * delta)
+	if d.has("aura_slow"):
+		var sl: Dictionary = d["aura_slow"]
+		main.status_area(team, position, float(sl["radius"]), "slow", 0.3, float(sl["mult"]))
+	if d.has("heal_aura"):
+		var he: Dictionary = d["heal_aura"]
+		main.heal_area(team, position, float(he["radius"]), float(he["hps"]) * delta)
+
+
+# Dégâts renforcés selon la cible : achèvement, chasseur de géants, acharnement sur la même cible.
+func _boosted_damage(foe, dmg: float) -> float:
+	var out := dmg
+	if d.has("ramp"):
+		if foe != _ramp_target:
+			_ramp_target = foe
+			ramp_stacks = 0
+		out *= minf(float(d["ramp"]["max"]), 1.0 + float(d["ramp"]["step"]) * ramp_stacks)
+		ramp_stacks += 1
+	if d.has("execute") and foe.hp <= foe.max_hp * float(d["execute"]["hp_frac"]):
+		out *= float(d["execute"]["mult"])
+	if d.has("giant_slayer") and not ("kind" in foe):
+		out += foe.max_hp * float(d["giant_slayer"])
+	return out
+
+
+func _deal(foe, at: Vector2, dmg: float) -> void:
+	if d.has("splash"):
+		main.damage_area(team, at, float(d["splash"]), dmg)
+	else:
+		foe.take_damage(dmg)
+
+
+func _slow_hit(foe, at: Vector2) -> void:
+	if not d.has("slow_on_hit"):
+		return
+	var s: Dictionary = d["slow_on_hit"]
+	foe.apply_status("slow", float(s["time"]), float(s["mult"]))
+	if d.has("slow_splash"):
+		main.status_area(team, at, float(d["slow_splash"]), "slow", float(s["time"]), float(s["mult"]))
+
+
+func _stun_hit(foe) -> void:
+	if d.has("stun_every") and attack_count % int(d["stun_every"]["every"]) == 0:
+		foe.apply_status("stun", float(d["stun_every"]["time"]))
+		if foe.has_method("reset_aggro"):
+			foe.reset_aggro()
+
+
+# Effets d'un coup porté par la troupe : étourdissement, attraction, épines de la cible.
+func _after_hit(foe) -> void:
+	_stun_hit(foe)
+	if "kind" in foe:
+		return
+	if d.has("pull") and not foe.is_building:
+		var gap: float = foe.position.distance_to(position) - foe.radius_hit() - float(d["radius"])
+		if gap > 0.0:
+			foe.position = foe.position.move_toward(position, minf(float(d["pull"]), gap))
+	# Épines : seul un attaquant au corps à corps se pique.
+	if foe.d.has("thorns") and float(d["range"]) <= 30.0:
+		take_damage(float(foe.d["thorns"]["dmg"]))
+
+
 # Invoque des jetons à intervalle régulier (Nid de ronces, Nécromancienne).
 func _tick_spawner(delta: float) -> void:
 	if not d.has("spawn_token"):
@@ -119,7 +193,15 @@ func _tick_turret(delta: float) -> void:
 		return
 	cd = d["atk_speed"]
 	face = (foe.position - position).normalized()
-	foe.take_damage(float(d["dmg"]))
+	attack_count += 1
+	var at: Vector2 = foe.position
+	_deal(foe, at, float(d["dmg"]))
+	_slow_hit(foe, at)
+	if d.has("chain"):
+		target = foe
+		_chain_attack(at, float(d["dmg"]))
+		target = null
+	_stun_hit(foe)
 	Sfx.play("tower_shoot")
 	main.fx.projectile(position + Vector2(0, -radius_hit()), foe.position, Color(d["color"]).lightened(0.4))
 	main.fx.text(foe.position, str(int(d["dmg"])), Color(0.7, 0.85, 1.0) if team == 0 else Color(1.0, 0.65, 0.55))
@@ -135,7 +217,7 @@ func _chain_attack(from: Vector2, dmg: float) -> void:
 		var best = null
 		var bd := float(c["reach"])
 		for e in main.units:
-			if e.team == team or e.hp <= 0.0 or hit.has(e):
+			if e.team == team or e.hp <= 0.0 or e.stealthed or hit.has(e):
 				continue
 			var dist: float = cur.distance_to(e.position)
 			if dist <= bd:
@@ -249,26 +331,22 @@ func _attack() -> void:
 		dmg *= float(d["charge"]["mult"])
 		main.fx.ring(tp, 34.0, Color(1.0, 0.85, 0.3), 0.3)
 	charge_dist = 0.0
+	stealthed = false
+	dmg = _boosted_damage(target, dmg)
 	# Rafale : une attaque sur N touche deux fois.
 	var hits := 1
 	if d.has("burst") and attack_count % int(d["burst"]["every"]) == 0:
 		hits = 2
 	for i in hits:
-		if d.has("splash"):
-			main.damage_area(team, tp, float(d["splash"]), dmg)
-		else:
-			target.take_damage(dmg)
+		_deal(target, tp, dmg)
 	if d.has("chain"):
 		_chain_attack(tp, dmg)
 	if d.has("knockback"):
 		_knock_back(target, float(d["knockback"]))
+	_after_hit(target)
 	if d.has("lifesteal"):
 		hp = minf(max_hp, hp + dmg * hits * float(d["lifesteal"]))
-	if d.has("slow_on_hit"):
-		var s: Dictionary = d["slow_on_hit"]
-		target.apply_status("slow", float(s["time"]), float(s["mult"]))
-		if d.has("slow_splash"):
-			main.status_area(team, tp, float(d["slow_splash"]), "slow", float(s["time"]), float(s["mult"]))
+	_slow_hit(target, tp)
 	if d.has("mark"):
 		var mk: Dictionary = d["mark"]
 		target.apply_status("vulnerable", float(mk["time"]), float(mk["bonus"]))
@@ -337,19 +415,11 @@ func tick(delta: float) -> void:
 		if life_t <= 0.0:
 			hp = 0.0
 			return
-	if d.has("haste_aura"):
-		var ha: Dictionary = d["haste_aura"]
-		main.ally_status_area(team, position, float(ha["radius"]), "haste", 0.3, float(ha["mult"]))
+	_tick_auras(delta)
 	if is_building:
 		if d.has("guard_aura"):
 			var bg: Dictionary = d["guard_aura"]
 			main.ally_status_area(team, position, float(bg["radius"]), "guard", 0.3, float(bg["mult"]))
-		if d.has("aura_dps"):
-			var ad: Dictionary = d["aura_dps"]
-			main.damage_area(team, position, float(ad["radius"]), float(ad["dps"]) * delta)
-		if d.has("aura_slow"):
-			var a: Dictionary = d["aura_slow"]
-			main.status_area(team, position, float(a["radius"]), "slow", 0.3, float(a["mult"]))
 		_tick_spawner(delta)
 		if float(d["dmg"]) > 0.0:
 			_tick_turret(delta)
@@ -486,6 +556,7 @@ func _draw_sprite(r: float, ring: Color) -> void:
 
 
 func _draw() -> void:
+	modulate.a = 0.45 if stealthed else 1.0
 	var r: float = d["radius"]
 	var ring := Color(0.2, 0.5, 1.0) if team == 0 else Color(0.95, 0.25, 0.25)
 	if is_building:

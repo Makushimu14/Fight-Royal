@@ -5,16 +5,16 @@ extends "res://tests/test_case.gd"
 const Art := preload("res://scripts/art.gd")
 const SPECS_DIR := "res://../outils/blender/specs"
 
-const BUILDS := ["normal", "heavy", "slim", "golem", "ghost"]
-const HEADS := ["helmet", "hood", "bare", "hat", "goblin", "flame", "skull", "puppet"]
-const WEAPONS := ["sword", "bow", "club", "hammer", "crossbow", "dagger", "staff", "spear", "banner", "none"]
+const BUILDS := ["normal", "heavy", "slim", "golem", "ghost", "beast"]
+const HEADS := ["helmet", "hood", "bare", "hat", "goblin", "flame", "skull", "puppet", "horns", "crown", "mask"]
+const WEAPONS := ["sword", "bow", "club", "hammer", "crossbow", "dagger", "staff", "spear", "banner", "none", "axe", "scythe", "trident", "torch", "drum", "bomb", "cannon", "sling"]
 const OFFHANDS := ["shield", "none"]
-const EXTRAS := ["plume", "shoulder_pads", "cape", "quiver", "flask", "moss", "scarf", "ribs", "strings"]
-const COLOR_KEYS := ["skin", "body", "accent", "pants", "boots", "hair", "metal", "weapon_color", "shield_color", "glow", "orb", "flame", "moss"]
+const EXTRAS := ["plume", "shoulder_pads", "cape", "quiver", "flask", "moss", "scarf", "ribs", "strings", "beard", "wings", "spikes", "crystals"]
+const COLOR_KEYS := ["skin", "body", "accent", "pants", "boots", "hair", "metal", "weapon_color", "shield_color", "glow", "orb", "flame", "moss", "wing"]
 # Troupes illustrées (8 directions), bâtiments (une image sur le plateau) et sorts (illustration de carte seulement).
-const ILLUSTRATED := ["alchimiste", "arbaletrier", "archer_fantome", "archere_givre", "archers", "assassin", "banniere", "berserker", "braisillon", "brute", "chevalier_maudit", "chevaucheur", "colosse_braise", "colosse_rouille", "danseuse", "faucheuse", "forgeron", "garde", "gardien_mousse", "geant_glace", "gobelins", "lanceur", "lancier", "lutins", "mage_cendres", "moine", "necromancienne", "paladin", "pantin_echo", "roi_fantome", "soigneuse", "soldat", "squelettes", "tisseuse", "titan", "vampire"]
-const BUILDINGS := ["nid_ronces", "phare_sombre", "totem", "puits", "tour_fleches"]
-const SPELLS := ["eclair_chaine", "pluie_braises", "vague_temporelle", "source_vie", "gel_soudain", "tonnerre", "nuage_toxique", "meteore", "cri_anciens"]
+const ILLUSTRATED := ["alchimiste", "apicultrice", "arbaletrier", "arcaniste", "archer_fantome", "archere_givre", "archers", "artilleur", "assassin", "banniere", "berserker", "braisillon", "brute", "bucheron", "cavalier_loup", "chamane", "chevalier_dragon", "chevalier_maudit", "chevaucheur", "colosse_ancien", "colosse_braise", "colosse_rouille", "crapaud", "cryomancien", "danseuse", "dresseur", "duelliste", "epouvantail", "faucheur", "faucheuse", "forgeron", "frondeur", "garde", "gardien_mousse", "gardien_temps", "geant_glace", "gladiateur", "gobelins", "golem_orage", "harponneuse", "imperatrice_glaces", "lame_fantome", "lanceur", "lancier", "lutins", "mage_cendres", "maraudeur", "meute_loups", "miliciens", "moine", "necromancienne", "paladin", "pantin_echo", "piquier", "porte_brasier", "rats", "reine_abeilles", "rempart_ambulant", "roi_fantome", "samourai", "sapeurs", "scarabee", "soigneuse", "soldat", "squelettes", "tambour", "tisseuse", "titan", "titan_lave", "torcheur", "tueur_colosses", "vampire"]
+const BUILDINGS := ["arbre_monde", "autel_ames", "baliste", "bobine_orage", "caserne", "nid_ronces", "phare_sombre", "puits", "totem", "tour_fleches", "tour_givre"]
+const SPELLS := ["boule_roc", "cri_anciens", "eclair_chaine", "egide", "gel_soudain", "hiver_eternel", "invasion_rats", "marais_gluant", "meteore", "nuage_toxique", "pluie_braises", "source_vie", "tempete_eclairs", "tonnerre", "tornade", "vague_temporelle", "volee_fleches"]
 
 var a: Node
 
@@ -360,8 +360,8 @@ func test_towers_fall_back_without_art() -> void:
 
 # ---------- Bâtiments et sorts ----------
 
-func test_all_fifty_cards_have_an_illustration() -> void:
-	eq(Profile.cards.size(), 50)
+func test_all_hundred_cards_have_an_illustration() -> void:
+	eq(Profile.cards.size(), 100)
 	for id in Profile.cards:
 		check(Art.card_texture(id) != null, "illustration de carte : " + id)
 

@@ -1,0 +1,45 @@
+{
+	"icon": "",
+	"name": "Chevalier-Dragon",
+	"rarity": "légendaire",
+	"type": "troop",
+	"cost": 6,
+	"hp": 1800,
+	"dmg": 170,
+	"range": 110,
+	"speed": 36,
+	"atk_speed": 1.6,
+	"count": 1,
+	"radius": 20,
+	"targets": "all",
+	"color": [
+		0.2,
+		0.6,
+		0.4
+	],
+	"splash": 70,
+	"trail": {
+		"radius": 26,
+		"time": 2.5,
+		"dps": 30,
+		"interval": 0.35
+	},
+	"evolution": {
+		"cycles": 1,
+		"trail": {
+			"radius": 38,
+			"time": 4.0,
+			"dps": 45,
+			"interval": 0.35
+		}
+	},
+	"hero": {
+		"ability": "inferno",
+		"name": "Souffle du dragon",
+		"cost": 3,
+		"cooldown": 16,
+		"radius": 140,
+		"time": 3.5,
+		"dps": 120
+	}
+}

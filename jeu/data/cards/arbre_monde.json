@@ -1,0 +1,56 @@
+{
+	"icon": "",
+	"name": "Arbre-Monde",
+	"rarity": "légendaire",
+	"type": "building",
+	"cost": 6,
+	"hp": 1500,
+	"dmg": 0,
+	"range": 0,
+	"speed": 0,
+	"atk_speed": 1.0,
+	"count": 1,
+	"radius": 21,
+	"targets": "all",
+	"color": [
+		0.35,
+		0.65,
+		0.3
+	],
+	"lifetime": 35,
+	"heal_aura": {
+		"radius": 140,
+		"hps": 38
+	},
+	"guard_aura": {
+		"radius": 140,
+		"mult": 0.85
+	},
+	"evolution": {
+		"cycles": 1,
+		"heal_aura": {
+			"radius": 180,
+			"hps": 55
+		}
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Sève sacrée",
+		"cost": 3,
+		"cooldown": 22,
+		"radius": 180,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"shield",
+				0,
+				300
+			],
+			[
+				"guard",
+				4.0,
+				0.6
+			]
+		]
+	}
+}

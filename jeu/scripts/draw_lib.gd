@@ -175,6 +175,14 @@ static func draw_spell_icon(ci: CanvasItem, kind: String, r: float, col: Color) 
 			for k in 3:
 				ci.draw_arc(Vector2.ZERO, r * (0.25 + 0.22 * k), -0.9, 0.9, 12, Color(1.0, 0.85, 0.85), 3.0)
 				ci.draw_arc(Vector2.ZERO, r * (0.25 + 0.22 * k), PI - 0.9, PI + 0.9, 12, Color(1.0, 0.85, 0.85), 3.0)
+		"pull_zone":
+			for k in 4:
+				ci.draw_arc(Vector2(0, (k - 1.5) * r * 0.32), r * (0.2 + 0.18 * k), 0.2, TAU - 0.9, 14, Color(0.95, 0.98, 1.0), 2.5)
+		"summon_zone":
+			for k in 5:
+				ci.draw_circle(Vector2.from_angle(TAU * k / 5.0) * r * 0.55, r * 0.17, Color(1, 1, 1, 0.95))
+		"shield_zone":
+			ci.draw_colored_polygon(PackedVector2Array([Vector2(-0.55, -0.55) * r, Vector2(0.55, -0.55) * r, Vector2(0.45, 0.2) * r, Vector2(0.0, 0.75) * r, Vector2(-0.45, 0.2) * r]), Color(0.9, 0.95, 1.0))
 		"heal_zone":
 			ci.draw_rect(Rect2(-r * 0.15, -r * 0.6, r * 0.3, r * 1.2), Color(1, 1, 1, 0.95))
 			ci.draw_rect(Rect2(-r * 0.6, -r * 0.15, r * 1.2, r * 0.3), Color(1, 1, 1, 0.95))

@@ -1,0 +1,40 @@
+{
+	"icon": "",
+	"name": "Apicultrice",
+	"rarity": "commune",
+	"type": "troop",
+	"cost": 3,
+	"hp": 300,
+	"dmg": 24,
+	"range": 120,
+	"speed": 38,
+	"atk_speed": 0.45,
+	"count": 1,
+	"radius": 12,
+	"targets": "all",
+	"color": [
+		0.95,
+		0.8,
+		0.25
+	],
+	"slow_on_hit": {
+		"mult": 0.8,
+		"time": 0.8
+	},
+	"evolution": {
+		"cycles": 1,
+		"slow_on_hit": {
+			"mult": 0.65,
+			"time": 1.0
+		}
+	},
+	"hero": {
+		"ability": "acid",
+		"name": "Essaim furieux",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 100,
+		"time": 4.0,
+		"dps": 70
+	}
+}

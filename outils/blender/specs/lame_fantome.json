@@ -1,0 +1,22 @@
+{
+	"id": "lame_fantome",
+	"build": "ghost",
+	"body": [
+		0.55,
+		0.78,
+		0.9
+	],
+	"accent": [
+		0.22,
+		0.4,
+		0.55
+	],
+	"glow": [
+		0.6,
+		1.0,
+		1.0
+	],
+	"head": "hood",
+	"weapon": "sword",
+	"framing": 2.8
+}

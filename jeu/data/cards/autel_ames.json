@@ -1,0 +1,56 @@
+{
+	"icon": "",
+	"name": "Autel des Âmes",
+	"rarity": "légendaire",
+	"type": "building",
+	"cost": 5,
+	"hp": 950,
+	"dmg": 0,
+	"range": 0,
+	"speed": 0,
+	"atk_speed": 1.0,
+	"count": 1,
+	"radius": 21,
+	"targets": "all",
+	"color": [
+		0.4,
+		0.25,
+		0.55
+	],
+	"lifetime": 30,
+	"spawn_token": {
+		"icon": "dagger",
+		"name": "Âme errante",
+		"hp": 90,
+		"dmg": 35,
+		"range": 8,
+		"speed": 62,
+		"atk_speed": 0.9,
+		"count": 1,
+		"radius": 9,
+		"targets": "all",
+		"color": [
+			0.6,
+			0.95,
+			0.9
+		],
+		"art_id": "lame_fantome"
+	},
+	"spawn_interval": 3.6,
+	"aura_dps": {
+		"radius": 90,
+		"dps": 25
+	},
+	"evolution": {
+		"cycles": 1,
+		"spawn_interval": 2.4
+	},
+	"hero": {
+		"ability": "terror",
+		"name": "Cri des damnés",
+		"cost": 2,
+		"cooldown": 20,
+		"radius": 160,
+		"time": 2.0
+	}
+}

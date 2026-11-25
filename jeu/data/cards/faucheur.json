@@ -1,0 +1,58 @@
+{
+	"icon": "",
+	"name": "Le Faucheur",
+	"rarity": "légendaire",
+	"type": "troop",
+	"cost": 5,
+	"hp": 1100,
+	"dmg": 190,
+	"range": 16,
+	"speed": 42,
+	"atk_speed": 1.4,
+	"count": 1,
+	"radius": 17,
+	"targets": "all",
+	"color": [
+		0.2,
+		0.18,
+		0.28
+	],
+	"execute": {
+		"hp_frac": 0.45,
+		"mult": 2.0
+	},
+	"lifesteal": 0.25,
+	"evolution": {
+		"cycles": 1,
+		"execute": {
+			"hp_frac": 0.6,
+			"mult": 2.5
+		}
+	},
+	"hero": {
+		"ability": "summon",
+		"name": "Moisson d'âmes",
+		"cost": 3,
+		"cooldown": 16,
+		"radius": 150,
+		"count": 4,
+		"token": {
+			"icon": "dagger",
+			"name": "Âme errante",
+			"hp": 90,
+			"dmg": 35,
+			"range": 8,
+			"speed": 62,
+			"atk_speed": 0.9,
+			"count": 1,
+			"radius": 9,
+			"targets": "all",
+			"color": [
+				0.6,
+				0.95,
+				0.9
+			],
+			"art_id": "lame_fantome"
+		}
+	}
+}

@@ -1,0 +1,26 @@
+{
+	"id": "cavalier_loup",
+	"build": "beast",
+	"kind": "wolfrider",
+	"body": [
+		0.38,
+		0.34,
+		0.38
+	],
+	"accent": [
+		0.85,
+		0.2,
+		0.2
+	],
+	"pants": [
+		0.55,
+		0.22,
+		0.16
+	],
+	"glow": [
+		1.0,
+		0.8,
+		0.2
+	],
+	"framing": 2.6
+}

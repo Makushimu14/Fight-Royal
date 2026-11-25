@@ -1,0 +1,70 @@
+{
+	"icon": "",
+	"name": "Caserne",
+	"rarity": "rare",
+	"type": "building",
+	"cost": 5,
+	"hp": 900,
+	"dmg": 0,
+	"range": 0,
+	"speed": 0,
+	"atk_speed": 1.0,
+	"count": 1,
+	"radius": 21,
+	"targets": "all",
+	"color": [
+		0.7,
+		0.3,
+		0.25
+	],
+	"lifetime": 40,
+	"spawn_token": {
+		"icon": "dagger",
+		"name": "Milicien",
+		"hp": 240,
+		"dmg": 55,
+		"range": 8,
+		"speed": 48,
+		"atk_speed": 1.1,
+		"count": 1,
+		"radius": 11,
+		"targets": "all",
+		"color": [
+			0.65,
+			0.55,
+			0.4
+		],
+		"art_id": "miliciens"
+	},
+	"spawn_interval": 6.5,
+	"evolution": {
+		"cycles": 1,
+		"spawn_interval": 4.5
+	},
+	"hero": {
+		"ability": "summon",
+		"name": "Mobilisation",
+		"cost": 3,
+		"cooldown": 20,
+		"radius": 160,
+		"count": 3,
+		"token": {
+			"icon": "dagger",
+			"name": "Milicien",
+			"hp": 240,
+			"dmg": 55,
+			"range": 8,
+			"speed": 48,
+			"atk_speed": 1.1,
+			"count": 1,
+			"radius": 11,
+			"targets": "all",
+			"color": [
+				0.65,
+				0.55,
+				0.4
+			],
+			"art_id": "miliciens"
+		}
+	}
+}
