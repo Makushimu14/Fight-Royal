@@ -1,7 +1,7 @@
 """Visuels des menus de Fight Royal (Blender 5.x, mode ligne de commande).
 
 Rend :
-  - <sortie>/ui/menu_bg.png : l'arène vue en perspective avec ses tours et quelques personnages, 1280 x 720
+  - <sortie>/ui/menu_bg.png : l'arène vue en perspective avec ses tours et quelques personnages, 1920 x 1080
   - <sortie>/ui/logo.png    : le logo « FIGHT ROYAL » en lettres dorées, 900 x 240, fond transparent
 
 Commande :
@@ -57,8 +57,8 @@ def render_background(out):
     sc, cam = fc.setup_scene(256)
     fc.OUTLINE_WORLD_THICKNESS = 0.014
     fc.SELF_LIGHT = 0.04
-    sc.render.resolution_x = 1280
-    sc.render.resolution_y = 720
+    sc.render.resolution_x = 1920
+    sc.render.resolution_y = 1080
     sc.render.film_transparent = False
     for name, energy, rot in (("key", 2.2, (48, 10, -30)), ("fill", 0.3, None), ("rim", 0.5, None)):
         light = bpy.data.objects[name]

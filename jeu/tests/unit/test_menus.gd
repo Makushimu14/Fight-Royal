@@ -100,8 +100,8 @@ func test_every_card_has_a_known_rarity() -> void:
 func test_menu_images_exist() -> void:
 	var bg := Image.load_from_file(ProjectSettings.globalize_path("res://art/ui/menu_bg.png"))
 	check(bg != null, "fond de menu")
-	eq(bg.get_width(), 1280)
-	eq(bg.get_height(), 720)
+	eq(bg.get_width(), 1920)
+	eq(bg.get_height(), 1080)
 	var logo := Image.load_from_file(ProjectSettings.globalize_path("res://art/ui/logo.png"))
 	check(logo != null, "logo")
 	eq(logo.get_width(), 900)

@@ -207,11 +207,14 @@ def render_sprite(out_path, builder, size=192, framing=3.0, target_z=0.75, rotat
     fc.render(out_path)
 
 
+TOWER_PIXELS = 288  # assez pour un affichage en 1080p sans agrandissement
+
+
 def render_towers(out):
     for team, color in (("blue", BLUE), ("red", RED)):
         for kind, framing, tz in (("princess", 2.6, 0.78), ("king", 3.0, 0.8)):
-            render_sprite(os.path.join(out, "towers", "%s_%s.png" % (kind, team)), lambda r, k=kind, c=color: build_tower(r, k, c), framing=framing, target_z=tz)
-    render_sprite(os.path.join(out, "towers", "ruins.png"), build_ruins, framing=2.4, target_z=0.2)
+            render_sprite(os.path.join(out, "towers", "%s_%s.png" % (kind, team)), lambda r, k=kind, c=color: build_tower(r, k, c), size=TOWER_PIXELS, framing=framing, target_z=tz)
+    render_sprite(os.path.join(out, "towers", "ruins.png"), build_ruins, size=TOWER_PIXELS, framing=2.4, target_z=0.2)
 
 
 # ---------------------------------------------------------------- bâtiments et sorts
