@@ -50,6 +50,7 @@ var age := 0.0
 var move_amt := 0.0
 var walk_dist := 0.0  # distance totale parcourue : choisit l'image du cycle de marche
 var atk_anim := 0.0
+var in_reach := false  # la cible est à portée de coup : la troupe se bat
 var _last_pos := Vector2.ZERO
 # Verrouillage de cible : une troupe qui attaque ne change plus de cible tant qu'elle est vivante,
 # sauf étourdissement ou éclair (voir reset_aggro).
@@ -280,6 +281,7 @@ func tick(delta: float) -> void:
 		var g: Dictionary = d["guard_aura"]
 		main.ally_status_area(team, position, float(g["radius"]), "guard", 0.3, float(g["mult"]))
 	if stun_t > 0.0:
+		in_reach = false
 		queue_redraw()
 		return
 	cd = maxf(0.0, cd - delta * slow_f * attack_speed_factor())
@@ -290,6 +292,7 @@ func tick(delta: float) -> void:
 	if target == null or (d["targets"] == "all" and not locked):
 		target = main.find_target(self)
 	if target == null:
+		in_reach = false
 		queue_redraw()
 		return
 	var tp: Vector2 = target.position
@@ -297,7 +300,8 @@ func tick(delta: float) -> void:
 	var to_t := tp - position
 	if to_t.length() > 1.0:
 		face = to_t.normalized()
-	if dist <= d["range"] + d["radius"]:
+	in_reach = dist <= d["range"] + d["radius"]
+	if in_reach:
 		if cd <= 0.0:
 			_attack()
 	elif root_t <= 0.0:
@@ -333,10 +337,28 @@ func is_walking() -> bool:
 	return move_amt > 0.25 and not Art.walk_textures(String(d.get("art_id", ""))).is_empty()
 
 
-# Image à afficher : cycle de marche (selon la distance parcourue) ou image fixe de la direction regardée.
+# Image d'attaque à montrer : 0 préparation (juste avant le coup), 1 frappe, 2 retour, -1 pas d'attaque.
+func attack_frame() -> int:
+	if atk_anim > Anim.STRIKE_UNTIL:
+		return 1
+	if atk_anim > 0.0:
+		return 2
+	if in_reach and cd <= Anim.WINDUP_TIME:
+		return 0
+	return -1
+
+
+# Vrai quand la troupe montre une image d'attaque dessinée.
+func is_attack_pose() -> bool:
+	return attack_frame() >= 0 and not Art.attack_textures(String(d.get("art_id", ""))).is_empty()
+
+
+# Image à afficher : attaque, sinon cycle de marche (selon la distance parcourue), sinon image fixe de la direction regardée.
 func sprite_texture() -> Texture2D:
 	var id := String(d["art_id"])
 	var dir := Art.dir_index(face)
+	if is_attack_pose():
+		return Art.attack_textures(id)[attack_frame() * Art.DIRECTIONS + dir]
 	if is_walking():
 		var frame := int(walk_dist / Anim.STEP_PX) % Art.WALK_FRAMES
 		return Art.walk_textures(id)[frame * Art.DIRECTIONS + dir]
@@ -367,9 +389,11 @@ func _draw_sprite(r: float, ring: Color) -> void:
 		Lib.draw_form_ground(self, r, evo, hero, t)
 	# pose animée : déformation autour des pieds
 	# avec de vraies images de marche, le rebond vient des images : on ne le double pas par code
-	var pose := Anim.pose(0.0 if is_walking() else move_amt, t, atk_anim, age, face)
+	var attacking := is_attack_pose()
+	# avec de vraies images d'attaque, l'élan par code reste discret
+	var pose := Anim.pose(0.0 if is_walking() or attacking else move_amt, t, atk_anim * (0.3 if attacking else 1.0), age, face)
 	draw_set_transform(feet + pose["offset"], 0.0, pose["scale"])
-	var rect := Art.sprite_rect(r)
+	var rect := Art.attack_rect(r) if attacking else Art.sprite_rect(r)
 	rect.position -= feet
 	if evo or hero:
 		Lib.draw_halo_texture(self, tex, rect, evo, hero, t)

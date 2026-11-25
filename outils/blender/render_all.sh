@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Rend tous les personnages décrits dans outils/blender/specs vers jeu/art.
-# Usage : [ONLY=walk|dirs|card] bash outils/blender/render_all.sh [id ...]   (sans argument : tous les personnages ; ONLY limite le rendu)
+# Usage : [ONLY=walk|attack|dirs|card] bash outils/blender/render_all.sh [id ...]   (sans argument : tous les personnages ; ONLY limite le rendu)
 BLENDER="${BLENDER:-/d/SteamLibrary/steamapps/common/Blender/blender.exe}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
