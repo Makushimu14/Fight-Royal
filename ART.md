@@ -59,7 +59,7 @@ Les sprites Blender sont fixes (8 directions) ; les mouvements sont simulés à 
 
 - **Marche** : vrais cycles de marche rendus par Blender (4 images par direction, `walk_<direction>_<image>.png`) : jambes qui se croisent, pied qui se lève, corps qui rebondit ; golems qui se balancent, fantômes qui flottent. L'image est choisie selon la distance parcourue (`walk_dist`, 7 px par image) pour que les pieds ne glissent pas. Une troupe sans cycle garde l'image fixe et le rebond par code.
 - **Repos** : respiration discrète.
-- **Coup** : élan vers la cible et écrasement qui retombe en 0,24 s (`atk_anim`).
+- **Attaque** : images rendues par Blender (3 par direction, `atk_<direction>_<image>.png`) : préparation (bras ou arme levés, 0,22 s avant le coup), frappe au moment des dégâts, retour. La pose dépend de l'arme : coup d'épée, de massue ou de marteau, dagues, tir à l'arc ou à l'arbalète, bâton, coup des deux bras des golems, élan des fantômes. Les golems ont de vraies jambes ; leur marteau pivote dans la main. Ces images couvrent un cadre 1,35 fois plus large à la même échelle (`ATTACK_SCALE`, identique à `ATTACK_FRAME_SCALE` de `fr_char.py`). L'élan par code reste discret.
 - **Apparition** : la troupe ou le bâtiment grandit depuis les pieds avec un léger rebond (0,32 s) et soulève un peu de poussière.
 - **Mort** : silhouette qui s'écrase et s'efface, plus des débris (`fx.ghost`, `fx.burst`).
 - **Tours** : secousse quand elles sont touchées, grosse gerbe de débris à leur chute.
@@ -67,4 +67,4 @@ Les sprites Blender sont fixes (8 directions) ; les mouvements sont simulés à 
 
 La déformation est appliquée autour des pieds ; l'ombre, l'anneau d'équipe et la barre de vie ne bougent pas. Tests : `test_anim.gd`.
 
-Régénérer la marche : `ONLY=walk bash outils/blender/render_all.sh [id ...]` (environ 7 s par troupe, 32 images). `ONLY=dirs` ou `ONLY=card` pour le reste. Une nouvelle troupe a donc ses 8 directions, sa carte et sa marche en une seule commande.
+Régénérer la marche : `ONLY=walk bash outils/blender/render_all.sh [id ...]` (environ 7 s par troupe, 32 images). `ONLY=attack` refait les attaques (24 images par troupe) ; `ONLY=dirs` ou `ONLY=card` pour le reste. Une nouvelle troupe a donc ses 8 directions, sa carte et sa marche en une seule commande.

@@ -3,7 +3,9 @@ extends RefCounted
 # Les sprites Blender sont fixes (8 directions) ; marche, respiration, coup et apparition sont donc simulés par déformation.
 
 const SPAWN_TIME := 0.32
-const ATTACK_TIME := 0.24
+const ATTACK_TIME := 0.36  # durée de la frappe puis du retour après le coup
+const WINDUP_TIME := 0.22  # la préparation commence ce temps avant le coup
+const STRIKE_UNTIL := 0.55  # part restante de l'animation en dessous de laquelle on passe de la frappe au retour
 const WALK_FREQ := 11.0
 const STEP_PX := 7.0  # distance parcourue par image du cycle de marche (les pieds ne glissent pas)
 
