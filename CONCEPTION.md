@@ -130,5 +130,7 @@ Bouton « Pause » en haut à gauche pendant un match, ou touche Échap (qui ann
 
 ## Ciblage : troupe occupée sur une tour
 
+Le verrouillage d'une cible ne vaut pleinement que tant qu'elle est à portée de coup. Si la troupe doit de nouveau marcher vers elle et qu'une autre troupe ennemie est plus proche, elle prend la plus proche (distance mesurée jusqu'au bord) ; s'il n'y en a pas, elle continue la poursuite.
+
 Une troupe qui attaque une tour reste verrouillée dessus : un ennemi qui passe à côté ne la détourne pas (seul l'éclair ennemi la fait changer de cible). En revanche, si une troupe ennemie la frappe, elle se retourne contre elle. Les cartes qui ne visent que les tours (Titan, Colosse de Rouille, Chevaucheur de Foudre, Géant de Glace) ignorent toujours les troupes : c'est leur rôle. Une troupe à distance voit au moins aussi loin qu'elle tire.
 

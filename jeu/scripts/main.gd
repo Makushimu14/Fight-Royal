@@ -223,8 +223,9 @@ func find_target(u):
 		for o in units:
 			if o.team == u.team or o.hp <= 0.0:
 				continue
-			var dd: float = u.position.distance_to(o.position)
-			if dd - o.radius_hit() <= aggro and dd < bd:
+			# distance jusqu'au bord de l'ennemi : c'est le plus proche à l'écran
+			var dd: float = u.position.distance_to(o.position) - o.radius_hit()
+			if dd <= aggro and dd < bd:
 				bd = dd
 				best = o
 		if best != null:

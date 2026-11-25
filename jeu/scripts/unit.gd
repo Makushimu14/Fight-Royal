@@ -8,6 +8,9 @@ const Lib := preload("res://scripts/draw_lib.gd")
 const Art := preload("res://scripts/art.gd")
 const Anim := preload("res://scripts/anim.gd")
 
+# Marge au-delà de la portée avant de lâcher une cible : une simple bousculade ne casse pas le verrouillage.
+const LOCK_LEASH := 12.0
+
 var team := 0
 var face := Vector2.RIGHT
 var hit_t := 0.0
@@ -106,6 +109,22 @@ func _answer_attacker(src) -> void:
 		return
 	if "kind" in target:  # la cible actuelle est une tour
 		target = src
+
+
+# Le verrouillage ne vaut pleinement que tant que la cible est à portée de coup. S'il faut de nouveau marcher vers elle et
+# qu'une autre troupe ennemie est plus proche, la troupe prend la plus proche. Sinon elle continue la poursuite.
+func _release_unreachable_target() -> void:
+	if not locked or target == null or d["targets"] != "all":
+		return
+	var gap: float = position.distance_to(target.position) - target.radius_hit()
+	if gap <= d["range"] + d["radius"] + LOCK_LEASH:
+		return
+	var other = main.find_target(self)
+	if other == null or other == target or "kind" in other:
+		return
+	if position.distance_to(other.position) - other.radius_hit() < gap:
+		target = other
+		locked = false
 
 
 # Annule le verrouillage : la troupe choisira à nouveau sa cible (étourdissement, éclair).
@@ -292,6 +311,7 @@ func tick(delta: float) -> void:
 	if target != null and (not is_instance_valid(target) or target.hp <= 0.0):
 		target = null
 		locked = false
+	_release_unreachable_target()
 	if target == null or (d["targets"] == "all" and not locked):
 		target = main.find_target(self)
 	if target == null:
