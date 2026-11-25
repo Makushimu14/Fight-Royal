@@ -1,4 +1,4 @@
-# Exporte le jeu en exécutable Windows autonome : build/FightRoyal.exe (voir EXPORT.md).
+﻿# Exporte le jeu en exécutable Windows autonome : build/FightRoyal.exe (voir EXPORT.md).
 # Usage : powershell -File outils/exporter_windows.ps1 [-Godot "D:\Godot\Godot_v4.7.1-stable_win64_console.exe"]
 param(
     [string]$Godot = "D:\Godot\Godot_v4.7.1-stable_win64_console.exe",
@@ -14,14 +14,19 @@ New-Item -ItemType Directory -Force (Split-Path $sortie) | Out-Null
 & $Godot --headless --path $jeu --export-release "Windows Desktop" $sortie
 if (-not (Test-Path $sortie)) { throw "Export échoué : $sortie introuvable" }
 
+# Numéro de version : lu dans le préréglage d'export, seul endroit à modifier à chaque version
+$preset = Get-Content -Raw (Join-Path $jeu "export_presets.cfg")
+if ($preset -notmatch 'application/file_version="([0-9.]+)"') { throw "Version introuvable dans export_presets.cfg" }
+$version = $Matches[1]
+
 # Icône et informations de version (rcedit n'est pas lié à Godot : on l'applique ici)
 if (Test-Path $Rcedit) {
     & $Rcedit $sortie --set-icon (Join-Path $jeu "art\ui\icon.ico") `
         --set-version-string "ProductName" "Fight Royal" `
         --set-version-string "FileDescription" "Fight Royal" `
         --set-version-string "CompanyName" "Fight Royal" `
-        --set-file-version "0.3.0.0" --set-product-version "0.3.0.0"
+        --set-file-version $version --set-product-version $version
 } else {
     Write-Warning "rcedit introuvable ($Rcedit) : l'exécutable garde l'icône par défaut de Godot."
 }
-Write-Host "Exécutable prêt : $sortie"
+Write-Host "Exécutable prêt (version $version) : $sortie"

@@ -49,6 +49,23 @@ func test_product_name_matches_project() -> void:
 	eq(cfg.get_value("preset.0.options", "application/product_name"), ProjectSettings.get_setting("application/config/name"))
 
 
+func test_version_numbers_are_consistent() -> void:
+	var cfg := _preset()
+	var version := str(cfg.get_value("preset.0.options", "application/file_version"))
+	eq(cfg.get_value("preset.0.options", "application/product_version"), version, "mêmes numéros de fichier et de produit")
+	var re := RegEx.new()
+	re.compile("^\\d+\\.\\d+\\.\\d+\\.\\d+$")
+	check(re.search(version) != null, "format de version : " + version)
+
+
+func test_export_script_reads_the_version_from_the_preset() -> void:
+	var script := FileAccess.get_file_as_string("res://../outils/exporter_windows.ps1")
+	check(script.contains("application/file_version"), "le script lit le préréglage")
+	var re := RegEx.new()
+	re.compile("--set-(file|product)-version \"?\\d")
+	check(re.search(script) == null, "aucun numéro de version écrit en dur dans le script")
+
+
 func test_card_files_are_found_where_the_export_expects_them() -> void:
 	var dir := DirAccess.open("res://data/cards")
 	check(dir != null, "dossier des cartes")
