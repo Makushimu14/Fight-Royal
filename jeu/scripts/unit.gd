@@ -95,6 +95,13 @@ func take_damage(a: float) -> void:
 	hit_t = 0.1
 
 
+# Règle de ciblage : le verrouillage ne vaut que pendant que la troupe attaque, c'est-à-dire tant que sa cible est à portée
+# de coup. Dès qu'elle n'attaque plus, elle reprend à chaque instant la troupe ennemie la plus proche (voir find_target).
+func _release_unreachable_target() -> void:
+	if locked and target != null and position.distance_to(target.position) - target.radius_hit() > d["range"] + d["radius"]:
+		locked = false
+
+
 # Annule le verrouillage : la troupe choisira à nouveau sa cible (étourdissement, éclair).
 func reset_aggro() -> void:
 	locked = false
@@ -279,6 +286,7 @@ func tick(delta: float) -> void:
 	if target != null and (not is_instance_valid(target) or target.hp <= 0.0):
 		target = null
 		locked = false
+	_release_unreachable_target()
 	if target == null or (d["targets"] == "all" and not locked):
 		target = main.find_target(self)
 	if target == null:

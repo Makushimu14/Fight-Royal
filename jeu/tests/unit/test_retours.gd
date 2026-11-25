@@ -219,17 +219,18 @@ func test_other_effects_do_not_reset_the_aggro() -> void:
 	eq(u.target, tw)
 
 
-func test_locked_troop_chases_a_moving_target() -> void:
+func test_troop_keeps_following_its_target_when_nothing_else_is_closer() -> void:
 	var u := put(0, "brute", Vector2(500, 300))
 	var foe := put(1, "soldat", Vector2(530, 300))
 	for i in 20:
 		u.tick(0.1)
 		if u.locked:
 			break
-	foe.position = Vector2(700, 300)
+	foe.position = Vector2(620, 300)  # sortie de la portée de coup, toujours en vue
 	var before: float = u.position.distance_to(foe.position)
 	u.tick(1.0)
-	eq(u.target, foe, "toujours verrouillée sur la même troupe")
+	eq(u.target, foe, "c'est toujours la troupe la plus proche")
+	check(not u.locked, "elle n'attaque plus : le verrou est levé")
 	check(u.position.distance_to(foe.position) < before, "elle la poursuit")
 
 

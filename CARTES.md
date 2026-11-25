@@ -45,7 +45,7 @@ Chaque carte existe en trois formes : normale, évolution (après un cycle de la
 | Chevalier Maudit | troupe, légendaire, 6 | Rage sous 50 % de PV, explose à sa mort (200 de zone) | Ressuscite une fois à 40 % | Spectre du chevalier : clone temporaire |
 | Totem Gardien | bâtiment, rare, 4 | Aura : alliés proches à -20 % de dégâts subis, dure 30 s | -30 %, aura plus large | Bénédiction : alliés protégés et plus rapides |
 | Source de Vie | sort, rare, 3 | Zone de soin : 70 PV/s aux alliés pendant 5 s | Zone et durée plus grandes | Zone cliquable : soin instantané de 500 |
-| Gel Soudain | sort, commune, 2 | Petite zone qui ralentit de 80 % pendant 3 s | Zone et durée plus grandes | Zone cliquable : fige les troupes |
+| Gel Soudain | sort, commune, 2 | Petite zone qui ralentit de 80 % et inflige 40 dégâts par seconde pendant 3 s | Zone et durée plus grandes | Zone cliquable : fige les troupes |
 
 Nouveautés techniques du lot : zones de soin (`spell_kind: heal_zone`, capacité `heal_burst`) et aura de protection portée par un bâtiment.
 
@@ -66,3 +66,4 @@ Nouveautés techniques du lot : zones de soin (`spell_kind: heal_zone`, capacit�
 
 Nouveautés techniques du lot : vol de vie (`lifesteal`), aura de dégâts portée par un bâtiment (`aura_dps`), sort de souffle instantané (`spell_kind: blast`), zone de feu ralentissante (`zone_slow` sur `fire_zone`).
 
+Les dégâts et les soins des sorts de zone (Pluie de braises, Nuage Toxique, Gel Soudain, Source de Vie) augmentent avec le niveau de la carte, comme ceux des troupes.
