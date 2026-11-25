@@ -8,24 +8,12 @@ const TOP_RANK := 1000  # places affichées en début de partie
 const SEASON_GAMES := 500
 const MAX_ELO := 20000
 
-const FIRST_NAMES := [
-	"Aldric", "Brunhild", "Cormac", "Dahlia", "Edmund", "Freya", "Gareth", "Hilda", "Ivar", "Jocelyn",
-	"Kaelen", "Liora", "Magnus", "Nyssa", "Osric", "Petra", "Quentin", "Rowan", "Sigrid", "Thorne",
-	"Ulric", "Vesna", "Wulf", "Xanthe", "Yorick", "Zelda",
-]
-const LAST_NAMES := [
-	"Brisefer", "Cendrelune", "Dragonnet", "Écumeur", "Forgeciel", "Givrépine", "Hautbois", "Ironclad",
-	"Joyeuse", "Lamenoire", "Mordillon", "Nuitvive", "Orageux", "Pierrefeu", "Quenotte", "Ronceloup",
-	"Sablier", "Tempête", "Vaillant", "Zéphyr",
-]
+const Nicknames := preload("res://scripts/nicknames.gd")
 
 
-# Nom unique et stable d'un joueur d'après son numéro.
+# Pseudo unique et stable d'un joueur d'après son numéro.
 static func name_for(index: int) -> String:
-	var combos := FIRST_NAMES.size() * LAST_NAMES.size()
-	var base := "%s %s" % [FIRST_NAMES[index % FIRST_NAMES.size()], LAST_NAMES[(index / FIRST_NAMES.size()) % LAST_NAMES.size()]]
-	var round_no := index / combos
-	return base if round_no == 0 else "%s %d" % [base, round_no + 1]
+	return Nicknames.at(index, PLAYER_COUNT)
 
 
 # Elo de fin de saison tiré au hasard : la plupart entre 500 et 3 500, une minorité au-dessus de 5 000.

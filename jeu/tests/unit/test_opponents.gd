@@ -35,7 +35,7 @@ func test_opponent_fields() -> void:
 	var o := Opponents.make_opponent(1500, 3, rng)
 	for k in ["name", "elo", "level", "gap", "form_chance"]:
 		check(o.has(k), "champ " + k)
-	check(String(o["name"]).contains(" "), "prénom et nom")
+	check(String(o["name"]).length() >= 3 and String(o["name"]).length() <= 16, "pseudo de 3 à 16 caractères")
 	check(o["gap"][0] < o["gap"][1], "délai minimal inférieur au délai maximal")
 	check(float(o["form_chance"]) >= 0.2 and float(o["form_chance"]) <= 0.9, "chance de formes bornée")
 
