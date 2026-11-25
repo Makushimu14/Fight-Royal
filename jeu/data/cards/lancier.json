@@ -1,0 +1,53 @@
+{
+	"icon": "sword",
+	"name": "Lancier de Choc",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 4,
+	"hp": 950,
+	"dmg": 140,
+	"range": 14,
+	"speed": 44,
+	"atk_speed": 1.4,
+	"count": 1,
+	"radius": 16,
+	"targets": "all",
+	"color": [
+		0.8,
+		0.65,
+		0.3
+	],
+	"charge": {
+		"distance": 90,
+		"mult": 2.2,
+		"speed": 1.6
+	},
+	"evolution": {
+		"cycles": 1,
+		"charge": {
+			"distance": 60,
+			"mult": 2.8,
+			"speed": 1.8
+		}
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Percée",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 5,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"haste",
+				3.0,
+				1.7
+			],
+			[
+				"guard",
+				3.0,
+				0.5
+			]
+		]
+	}
+}

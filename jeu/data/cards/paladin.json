@@ -1,0 +1,50 @@
+{
+	"icon": "sword",
+	"name": "Paladin de l'Aube",
+	"rarity": "légendaire",
+	"type": "troop",
+	"cost": 6,
+	"hp": 1900,
+	"dmg": 165,
+	"range": 8,
+	"speed": 34,
+	"atk_speed": 1.4,
+	"count": 1,
+	"radius": 19,
+	"targets": "all",
+	"color": [
+		0.95,
+		0.85,
+		0.45
+	],
+	"shield": 450,
+	"guard_aura": {
+		"radius": 110,
+		"mult": 0.85
+	},
+	"evolution": {
+		"cycles": 1,
+		"shield": 700,
+		"shield_regen": 7.0
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Lumière sacrée",
+		"cost": 3,
+		"cooldown": 20,
+		"radius": 140,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"shield",
+				0,
+				350
+			],
+			[
+				"guard",
+				3.0,
+				0.5
+			]
+		]
+	}
+}

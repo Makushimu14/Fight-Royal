@@ -1,0 +1,32 @@
+{
+	"icon": "",
+	"name": "Météore",
+	"rarity": "épique",
+	"type": "spell",
+	"cost": 5,
+	"color": [
+		1.0,
+		0.45,
+		0.15
+	],
+	"area": 100,
+	"spell_kind": "meteor",
+	"meteor_radius": 100,
+	"meteor_dmg": 520,
+	"meteor_delay": 1.4,
+	"meteor_stun": 0.0,
+	"evolution": {
+		"cycles": 1,
+		"meteor_radius": 130,
+		"meteor_stun": 1.0
+	},
+	"hero": {
+		"ability": "fire_burst",
+		"name": "Cratère ardent",
+		"cost": 2,
+		"cooldown": 0,
+		"radius": 100,
+		"dmg": 230,
+		"mark_time": 6
+	}
+}

@@ -1,0 +1,36 @@
+{
+	"id": "necromancienne",
+	"build": "slim",
+	"skin": [
+		0.82,
+		0.86,
+		0.82
+	],
+	"body": [
+		0.28,
+		0.18,
+		0.4
+	],
+	"accent": [
+		0.5,
+		1.0,
+		0.55
+	],
+	"pants": [
+		0.15,
+		0.1,
+		0.22
+	],
+	"head": "hood",
+	"extras": [
+		"cape",
+		"ribs"
+	],
+	"weapon": "staff",
+	"orb": [
+		0.45,
+		1.0,
+		0.5
+	],
+	"size": 1.05
+}

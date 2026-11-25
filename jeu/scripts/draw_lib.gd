@@ -168,6 +168,13 @@ static func draw_spell_icon(ci: CanvasItem, kind: String, r: float, col: Color) 
 				var a := TAU * float(k) / 8.0
 				ci.draw_line(Vector2.from_angle(a) * r * 0.25, Vector2.from_angle(a) * r * 0.85, Color(1.0, 0.95, 0.5), 3.0)
 			ci.draw_circle(Vector2.ZERO, r * 0.22, Color(1.0, 0.95, 0.5))
+		"meteor":
+			ci.draw_line(Vector2(0.75, -0.75) * r, Vector2(0.0, 0.1) * r, Color(1.0, 0.6, 0.15), r * 0.35)
+			ci.draw_circle(Vector2(-0.1, 0.2) * r, r * 0.42, Color(0.4, 0.26, 0.2))
+		"rage_zone":
+			for k in 3:
+				ci.draw_arc(Vector2.ZERO, r * (0.25 + 0.22 * k), -0.9, 0.9, 12, Color(1.0, 0.85, 0.85), 3.0)
+				ci.draw_arc(Vector2.ZERO, r * (0.25 + 0.22 * k), PI - 0.9, PI + 0.9, 12, Color(1.0, 0.85, 0.85), 3.0)
 		"heal_zone":
 			ci.draw_rect(Rect2(-r * 0.15, -r * 0.6, r * 0.3, r * 1.2), Color(1, 1, 1, 0.95))
 			ci.draw_rect(Rect2(-r * 0.6, -r * 0.15, r * 1.2, r * 0.3), Color(1, 1, 1, 0.95))

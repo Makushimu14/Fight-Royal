@@ -394,6 +394,56 @@ def build_toxic(rig):
     rig.sphere((0.0, -0.2, 0.7), 0.05, (0.95, 0.95, 0.85), rough=0.6)
 
 
+def build_arrow_tower(rig):
+    """Tour à Flèches : tourelle de bois sur socle de pierre, plate-forme crénelée et grande arbalète."""
+    stone = (0.62, 0.6, 0.56)
+    wood = (0.55, 0.37, 0.2)
+    dark = (0.36, 0.24, 0.13)
+    rig.cylinder((0, 0, 0.14), 0.48, 0.28, stone, rough=0.95)
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            rig.cylinder((0.24 * sx, 0.24 * sy, 0.7), 0.055, 0.95, wood, rough=0.85)
+    for z in (0.55, 0.95):
+        rig.cube((0, 0, z), (0.28, 0.28, 0.025), dark, rough=0.9)
+    rig.cube((0, 0, 1.22), (0.42, 0.42, 0.07), wood, rough=0.85)
+    for k in range(8):
+        a = k * math.pi / 4.0
+        rig.cube((0.38 * math.cos(a), 0.38 * math.sin(a), 1.37), (0.06, 0.06, 0.09), dark, rough=0.9)
+    rig.cylinder((0.08, 0, 1.5), 0.045, 0.6, dark, rot=(0, math.radians(90), 0), rough=0.8)
+    rig.cube((0.3, 0, 1.5), (0.03, 0.34, 0.035), wood, rough=0.8, bevel=0.01)
+    rig.cylinder((0.3, 0, 1.5), 0.007, 0.7, (0.95, 0.95, 0.9), rot=(math.radians(90), 0, 0), outline=False)
+    rig.cone((0.46, 0, 1.5), 0.05, 0.14, (0.8, 0.83, 0.9), rot=(0, math.radians(90), 0), metal=0.3, rough=0.45)
+
+
+def build_meteor(rig):
+    """Météore : un rocher en feu qui fond sur le sol en traînant des flammes."""
+    rock = (0.38, 0.25, 0.2)
+    rig.sphere((-0.15, 0.0, 0.45), 0.36, rock, rough=0.95)
+    for (x, z, s2) in ((-0.3, 0.35, 0.13), (0.02, 0.58, 0.14), (-0.02, 0.28, 0.1)):
+        rig.sphere((x, -0.2, z), s2, (0.3, 0.19, 0.15), rough=0.95)
+    for (x, z) in ((-0.25, 0.55), (0.0, 0.4), (-0.12, 0.28)):
+        rig.sphere((x, -0.31, z), 0.045, (1.0, 0.55, 0.1), emit=1.4, outline=False)
+    for k, (x, z, r, h) in enumerate(((0.18, 0.78, 0.2, 0.62), (0.38, 0.66, 0.14, 0.5), (0.06, 0.95, 0.13, 0.48), (0.42, 0.92, 0.1, 0.42))):
+        rig.cone((x, 0.03, z), r, h, (1.0, 0.45 + 0.08 * (k % 2), 0.1), rot=(0, math.radians(42), 0), emit=0.9, rough=0.4)
+    for (x, z) in ((-0.55, 0.1), (0.25, 0.1), (-0.5, 0.7), (0.62, 0.45)):
+        rig.sphere((x, 0.0, z), 0.045, (1.0, 0.75, 0.2), emit=1.0, outline=False)
+
+
+def build_war_cry(rig):
+    """Cri des Anciens : un cor de guerre et ses ondes rouges."""
+    bone = (0.92, 0.84, 0.66)
+    gold = (1.0, 0.78, 0.25)
+    for k in range(9):
+        t = k / 8.0
+        a = -0.4 + 1.9 * t
+        rig.sphere((-0.5 + 0.75 * math.sin(a), 0.0, 0.85 - 0.48 * math.cos(a) + 0.05), 0.06 + 0.13 * t, bone, rough=0.7)
+    for (x, z, r) in ((-0.62, 0.45, 0.085), (0.1, 0.55, 0.15)):
+        rig.cylinder((x, 0.0, z), r, 0.06, gold, rot=(0, math.radians(60), 0), rough=0.4, metal=0.3)
+    wave = (1.0, 0.35, 0.4)
+    for r, th in ((0.28, 0.035), (0.46, 0.028), (0.64, 0.02)):
+        rig.arc((0.3, 0.0, 0.95), r, th, wave, rot=(math.radians(90), math.radians(-35), 0), emit=0.8, rough=0.3, outline=False)
+
+
 def render_prop(out, pid, builder, sprite, framing=2.6, target_z=0.8, card_framing=None, card_tz=None):
     """Rend un bâtiment (image du plateau + carte) ou un sort (carte seulement)."""
     sc, cam = fc.setup_scene(192)
@@ -416,6 +466,7 @@ def render_buildings(out):
     render_prop(out, "nid_ronces", build_nest, True, framing=2.4, target_z=0.35)
     render_prop(out, "totem", build_totem, True, framing=2.8, target_z=0.85)
     render_prop(out, "puits", build_well, True, framing=2.8, target_z=0.85)
+    render_prop(out, "tour_fleches", build_arrow_tower, True, framing=2.7, target_z=0.8)
 
 
 def render_spells(out):
@@ -426,6 +477,8 @@ def render_spells(out):
     render_prop(out, "gel_soudain", build_ice, False, framing=2.3, target_z=0.6)
     render_prop(out, "tonnerre", build_blast, False, framing=2.4, target_z=0.6)
     render_prop(out, "nuage_toxique", build_toxic, False, framing=2.3, target_z=0.65)
+    render_prop(out, "meteore", build_meteor, False, framing=2.2, target_z=0.6)
+    render_prop(out, "cri_anciens", build_war_cry, False, framing=2.2, target_z=0.75)
 
 
 def main():

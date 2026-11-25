@@ -255,8 +255,9 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 	for k in ["zone_dps", "zone_hps"]:
 		if data.has(k):
 			data[k] = float(data[k]) * lvl_mult * float(dmg_mult.get(id, 1.0))
-	if data.has("blast_dmg"):
-		data["blast_dmg"] = float(data["blast_dmg"]) * lvl_mult * float(dmg_mult.get(id, 1.0))
+	for k in ["blast_dmg", "meteor_dmg"]:
+		if data.has(k):
+			data[k] = float(data[k]) * lvl_mult * float(dmg_mult.get(id, 1.0))
 	var f: Dictionary = forms[team].get(id, {})
 	if f.get("evo", false) and data.has("evolution"):
 		if evo_ready(team, id):
@@ -387,6 +388,13 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 		"time_zone":
 			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data.get("zone_dps", 0.0)), Color(0.55, 0.45, 0.95, 0.3))
 			z.slow = float(data["zone_slow"])
+		"meteor":
+			var mz = add_zone(team, pos, float(data["meteor_radius"]), float(data["meteor_delay"]), 0.0, Color(1.0, 0.45, 0.1, 0.25))
+			mz.impact = {"dmg": float(data["meteor_dmg"]), "stun": float(data.get("meteor_stun", 0.0))}
+		"rage_zone":
+			var rz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.95, 0.25, 0.35, 0.25))
+			rz.rage = float(data["zone_rage"])
+			rz.haste = float(data["zone_haste"])
 		"heal_zone":
 			var hz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.35, 0.9, 0.5, 0.3))
 			hz.hps = float(data["zone_hps"])
@@ -583,6 +591,27 @@ func try_deploy(mp: Vector2) -> void:
 	dragging = false
 
 
+# Troupes sur lesquelles l'IA peut lancer ce sort : les ennemies pour un sort offensif ; pour un soin, ses troupes blessées ;
+# pour une exaltation, ses troupes (les bâtiments n'en profitent pas).
+func ai_spell_targets(team: int, data: Dictionary) -> Array:
+	var kind: String = data["spell_kind"]
+	var out: Array = []
+	for e in units:
+		if e.hp <= 0.0:
+			continue
+		match kind:
+			"heal_zone":
+				if e.team == team and e.hp < e.max_hp * 0.75:
+					out.append(e)
+			"rage_zone":
+				if e.team == team and not e.is_building:
+					out.append(e)
+			_:
+				if e.team != team:
+					out.append(e)
+	return out
+
+
 func ai_tick(team: int, dt: float) -> void:
 	ai_t[team] -= dt
 	if ai_t[team] > 0.0:
@@ -591,14 +620,11 @@ func ai_tick(team: int, dt: float) -> void:
 	var id: String = hands[team][slot]
 	if elixir[team] >= cards[id]["cost"]:
 		if cards[id].get("type", "troop") == "spell":
-			var foes: Array = []
-			for e in units:
-				if e.team != team and e.hp > 0.0:
-					foes.append(e)
-			if foes.is_empty():
+			var targets := ai_spell_targets(team, cards[id])
+			if targets.is_empty():
 				ai_t[team] = 1.0
 				return
-			play_slot(team, slot, foes.pick_random().position)
+			play_slot(team, slot, targets.pick_random().position)
 			ai_t[team] = randf_range(ai_gap[0], ai_gap[1])
 			return
 		var x := randf_range(700.0, 1050.0)

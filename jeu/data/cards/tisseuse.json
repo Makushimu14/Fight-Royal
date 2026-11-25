@@ -1,0 +1,41 @@
+{
+	"icon": "staff",
+	"name": "Tisseuse d'Éclairs",
+	"rarity": "épique",
+	"type": "troop",
+	"cost": 4,
+	"hp": 420,
+	"dmg": 95,
+	"range": 140,
+	"speed": 34,
+	"atk_speed": 1.4,
+	"count": 1,
+	"radius": 13,
+	"targets": "all",
+	"color": [
+		0.35,
+		0.65,
+		1.0
+	],
+	"chain": {
+		"targets": 3,
+		"reach": 90,
+		"falloff": 0.7
+	},
+	"evolution": {
+		"cycles": 1,
+		"chain": {
+			"targets": 5,
+			"reach": 100,
+			"falloff": 0.75
+		}
+	},
+	"hero": {
+		"ability": "snipe",
+		"name": "Foudre céleste",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 220,
+		"dmg": 550
+	}
+}

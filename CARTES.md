@@ -1,4 +1,4 @@
-# Catalogue des cartes (40 cartes)
+# Catalogue des cartes (50 cartes)
 
 Chaque carte existe en trois formes : normale, évolution (après un cycle de la carte) et héros (capacité activée en cliquant sur le personnage, avec coût d'élixir et temps de recharge). Les formes se cumulent. Les fiches sont dans `jeu/data/cards/*.json`.
 
@@ -67,3 +67,21 @@ Nouveautés techniques du lot : zones de soin (`spell_kind: heal_zone`, capacit�
 Nouveautés techniques du lot : vol de vie (`lifesteal`), aura de dégâts portée par un bâtiment (`aura_dps`), sort de souffle instantané (`spell_kind: blast`), zone de feu ralentissante (`zone_slow` sur `fire_zone`).
 
 Les dégâts et les soins des sorts de zone (Pluie de braises, Nuage Toxique, Gel Soudain, Source de Vie) augmentent avec le niveau de la carte, comme ceux des troupes.
+
+## Lot 5
+
+| Carte | Type, rareté, coût | Pouvoir | Évolution | Héros |
+|---|---|---|---|---|
+| Tisseuse d'Éclairs | troupe, épique, 4 | Son éclair ricoche sur 3 ennemis, de moins en moins fort | 5 ennemis | Foudre céleste : 550 dégâts sur l'ennemi le plus résistant |
+| Lancier de Choc | troupe, rare, 4 | Après 90 px de course il accélère et son prochain coup fait x2,2 | Élan plus court, coup x2,8 | Percée : vitesse et protection |
+| Berserker Nordique | troupe, commune, 3 | Rage sous 60 % de PV : frappe et court plus vite | Rage dès 80 % de PV, plus forte | Fureur : attaque x1,6 pendant 4 s |
+| Porte-Bannière | troupe, commune, 3 | Aura : alliés proches plus rapides à la marche (x1,25) | Aura plus large (x1,4) | Ralliement : alliés plus rapides et plus agressifs |
+| Nécromancienne | troupe, épique, 5 | Tire à distance et relève un squelette toutes les 5 s | Toutes les 3,5 s | Armée des morts : 5 squelettes d'un coup |
+| Moine des Vents | troupe, rare, 3 | Chaque coup repousse la troupe frappée | Recul plus fort | Tornade : repousse tous les ennemis proches |
+| Paladin de l'Aube | troupe, légendaire, 6 | Bouclier de 450 PV et aura de protection | Bouclier de 700, reformé après 7 s | Lumière sacrée : boucliers et protection aux alliés |
+| Tour à Flèches | bâtiment, rare, 4 | Tire sur les troupes ennemies (portée 200), dure 30 s | Tire plus vite et plus loin | Pluie de flèches : frappe de zone (150) |
+| Météore | sort, épique, 5 | S'abat après 1,4 s : 520 dégâts de zone | Zone plus large, étourdit 1 s | Zone cliquable : explosion de feu (230) |
+| Cri des Anciens | sort, commune, 2 | Zone : alliés qui attaquent et marchent 35 % plus vite pendant 5 s | Zone et durée plus grandes | Zone cliquable : fige les ennemis |
+
+Nouveautés techniques du lot : ricochet (`chain`), charge (`charge`), aura de vitesse (`haste_aura`), invocation par une troupe (`spawn_token`), recul (`knockback`), bâtiment armé (bâtiment avec des dégâts), frappe retardée (`spell_kind: meteor`), zone d'exaltation (`spell_kind: rage_zone`). L'IA lance désormais les sorts de soin et d'exaltation sur ses propres troupes.
+
