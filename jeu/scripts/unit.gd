@@ -8,9 +8,6 @@ const Lib := preload("res://scripts/draw_lib.gd")
 const Art := preload("res://scripts/art.gd")
 const Anim := preload("res://scripts/anim.gd")
 
-# Marge au-delà de la portée avant de lâcher une cible : une simple bousculade ne casse pas le verrouillage.
-const LOCK_LEASH := 12.0
-
 var team := 0
 var face := Vector2.RIGHT
 var hit_t := 0.0
@@ -82,8 +79,7 @@ func radius_hit() -> float:
 	return d["radius"]
 
 
-# `src` : l'unité qui frappe (pour qu'une troupe occupée à attaquer une tour réponde à une troupe qui l'attaque).
-func take_damage(a: float, src = null) -> void:
+func take_damage(a: float) -> void:
 	var dmg := a
 	if vuln_t > 0.0:
 		dmg *= 1.0 + vuln_mult
@@ -97,33 +93,12 @@ func take_damage(a: float, src = null) -> void:
 	hp -= dmg
 	idle_t = 0.0
 	hit_t = 0.1
-	_answer_attacker(src)
 
 
-# Une troupe verrouillée sur une tour ne change pas de cible quand un ennemi passe à côté, mais se défend contre une troupe qui la frappe.
-# (Les cartes qui ne visent que les tours, comme le Titan, ignorent toujours les troupes.)
-func _answer_attacker(src) -> void:
-	if src == null or not is_instance_valid(src) or src.team == team or src.hp <= 0.0:
-		return
-	if d["targets"] != "all" or not locked or target == null or not is_instance_valid(target):
-		return
-	if "kind" in target:  # la cible actuelle est une tour
-		target = src
-
-
-# Le verrouillage ne vaut pleinement que tant que la cible est à portée de coup. S'il faut de nouveau marcher vers elle et
-# qu'une autre troupe ennemie est plus proche, la troupe prend la plus proche. Sinon elle continue la poursuite.
+# Règle de ciblage : le verrouillage ne vaut que pendant que la troupe attaque, c'est-à-dire tant que sa cible est à portée
+# de coup. Dès qu'elle n'attaque plus, elle reprend à chaque instant la troupe ennemie la plus proche (voir find_target).
 func _release_unreachable_target() -> void:
-	if not locked or target == null or d["targets"] != "all":
-		return
-	var gap: float = position.distance_to(target.position) - target.radius_hit()
-	if gap <= d["range"] + d["radius"] + LOCK_LEASH:
-		return
-	var other = main.find_target(self)
-	if other == null or other == target or "kind" in other:
-		return
-	if position.distance_to(other.position) - other.radius_hit() < gap:
-		target = other
+	if locked and target != null and position.distance_to(target.position) - target.radius_hit() > d["range"] + d["radius"]:
 		locked = false
 
 
@@ -208,7 +183,7 @@ func _attack() -> void:
 		if d.has("splash"):
 			main.damage_area(team, tp, float(d["splash"]), dmg)
 		else:
-			target.take_damage(dmg, self)
+			target.take_damage(dmg)
 	if d.has("lifesteal"):
 		hp = minf(max_hp, hp + dmg * hits * float(d["lifesteal"]))
 	if d.has("slow_on_hit"):

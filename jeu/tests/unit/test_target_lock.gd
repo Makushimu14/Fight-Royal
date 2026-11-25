@@ -1,5 +1,7 @@
 extends "res://tests/test_case.gd"
-# Verrouillage de cible : il ne vaut que tant que la cible est à portée de coup. Sinon la troupe reprend l'ennemi le plus proche.
+# Règle de ciblage voulue :
+# 1. Une troupe qui n'est pas en train d'attaquer vise la troupe ennemie la plus proche, même posée après une autre.
+# 2. Une troupe qui attaque déjà continue sur sa cible, même si une autre troupe est encore plus proche.
 
 var a: Node
 
@@ -15,86 +17,128 @@ func after_each() -> void:
 	free_arena(a)
 
 
-# Cas signalé : une Brute ignore un Lanceur, le plus proche d'elle, et poursuit une Sentinelle située derrière lui.
-func test_brute_takes_the_closer_lanceur_when_her_target_is_out_of_reach() -> void:
-	a.spawn(0, "brute", Vector2(300, 170))
-	a.spawn(1, "soldat", Vector2(340, 170))
-	var brute = a.units[0]
-	var sentinelle = a.units[1]
-	brute.target = sentinelle
-	brute.cd = 0.0
-	brute.tick(0.05)
-	check(brute.locked, "elle a frappé la Sentinelle")
-	sentinelle.position = Vector2(450, 170)  # la Sentinelle s'éloigne
-	a.spawn(1, "lanceur", Vector2(370, 170))  # le Lanceur est entre les deux
-	var lanceur = a.units[2]
-	brute.tick(0.05)
-	eq(brute.target, lanceur, "elle vise le Lanceur, le plus proche")
+func _put(team: int, id: String, pos: Vector2) -> Node:
+	a.spawn(team, id, pos)
+	var u: Node = a.units[a.units.size() - 1]
+	u.position = pos
+	return u
 
 
-func test_target_still_within_reach_is_kept() -> void:
-	a.spawn(0, "brute", Vector2(300, 170))
-	a.spawn(1, "soldat", Vector2(340, 170))
-	var brute = a.units[0]
-	var first = a.units[1]
-	brute.target = first
-	brute.cd = 0.0
-	brute.tick(0.05)
-	a.spawn(1, "lanceur", Vector2(268, 170))  # un ennemi arrive encore plus près
-	brute.tick(0.05)
-	eq(brute.target, first, "tant qu'elle peut frapper sa cible, elle la garde")
+# Fait attaquer `u` sur `foe` (à portée de coup).
+func _start_attacking(u: Node, foe: Node) -> void:
+	u.target = foe
+	u.cd = 0.0
+	u.tick(0.05)
+	check(u.locked, "elle est en train d'attaquer")
 
 
-func test_a_small_push_does_not_break_the_lock() -> void:
-	a.spawn(0, "brute", Vector2(300, 170))
-	a.spawn(1, "soldat", Vector2(340, 170))
-	var brute = a.units[0]
-	var first = a.units[1]
-	brute.target = first
-	brute.cd = 0.0
-	brute.tick(0.05)
-	first.position += Vector2(8, 0)  # bousculade
-	a.spawn(1, "lanceur", Vector2(262, 170))
-	brute.tick(0.05)
-	eq(brute.target, first)
+func _enemy_tower() -> Node:
+	for t in a.towers:
+		if t.team == 1 and t.kind == "princess":
+			return t
+	return null
 
 
-func test_ranged_troop_releases_a_target_that_left_its_range() -> void:
-	a.spawn(0, "lanceur", Vector2(300, 170))
-	a.spawn(1, "soldat", Vector2(380, 170))
-	var shooter = a.units[0]
-	var first = a.units[1]
-	shooter.target = first
-	shooter.cd = 0.0
+# ---------- 1. La troupe n'attaque pas ----------
+
+func test_walking_troop_switches_to_a_closer_troop_deployed_later() -> void:
+	var brute := _put(0, "brute", Vector2(300, 170))
+	var first := _put(1, "soldat", Vector2(450, 170))
+	brute.tick(0.05)
+	eq(brute.target, first, "elle marche vers la première")
+	var later := _put(1, "lanceur", Vector2(380, 170))
+	brute.tick(0.05)
+	eq(brute.target, later, "la nouvelle, plus proche, prend la place")
+
+
+func test_troop_waiting_for_its_first_hit_takes_the_closest() -> void:
+	var shooter := _put(0, "arbaletrier", Vector2(300, 170))
+	var first := _put(1, "soldat", Vector2(480, 170))
+	shooter.cd = 1.0  # pas encore frappé
 	shooter.tick(0.05)
-	check(shooter.locked)
-	first.position = Vector2(600, 170)
-	a.spawn(1, "brute", Vector2(360, 170))
+	eq(shooter.target, first)
+	var later := _put(1, "lanceur", Vector2(390, 170))
 	shooter.tick(0.05)
-	eq(shooter.target, a.units[2])
+	eq(shooter.target, later)
+
+
+# Cas signalé : la cible déjà frappée n'est plus à portée, un Lanceur est plus proche.
+func test_brute_takes_the_closer_lanceur_when_she_no_longer_attacks() -> void:
+	var brute := _put(0, "brute", Vector2(300, 170))
+	var sentinelle := _put(1, "soldat", Vector2(340, 170))
+	_start_attacking(brute, sentinelle)
+	sentinelle.position = Vector2(450, 170)
+	var lanceur := _put(1, "lanceur", Vector2(370, 170))
+	brute.tick(0.05)
+	eq(brute.target, lanceur)
+
+
+func test_even_a_slight_step_out_of_reach_frees_the_troop() -> void:
+	var brute := _put(0, "brute", Vector2(300, 170))
+	var first := _put(1, "soldat", Vector2(340, 170))
+	_start_attacking(brute, first)
+	first.position += Vector2(8, 0)  # elle ne peut plus frapper
+	var closer := _put(1, "lanceur", Vector2(262, 170))
+	brute.tick(0.05)
+	eq(brute.target, closer)
+
+
+func test_troop_pushed_away_from_a_tower_takes_a_close_troop() -> void:
+	var tower := _enemy_tower()
+	var brute := _put(0, "brute", tower.position + Vector2(-(tower.radius_hit() + 20.0), 0))
+	_start_attacking(brute, tower)
+	brute.position = tower.position + Vector2(-160, 0)
+	var foe := _put(1, "soldat", brute.position + Vector2(40, 0))
+	brute.tick(0.05)
+	eq(brute.target, foe)
 
 
 func test_nearest_enemy_is_measured_edge_to_edge() -> void:
-	# Un gros ennemi dont le bord est plus proche passe avant un petit dont seul le centre est plus proche.
-	a.spawn(0, "brute", Vector2(300, 170))
-	a.spawn(1, "titan", Vector2(390, 170))  # rayon 24 : bord à 66
-	a.spawn(1, "squelettes", Vector2(216, 170))
-	var titan = a.units[1]
-	for k in range(a.units.size() - 1, 1, -1):
-		a.units[k].position = Vector2(220, 170)  # rayon 9 : bord à 71
-	eq(a.find_target(a.units[0]), titan)
+	var brute := _put(0, "brute", Vector2(300, 170))
+	var titan := _put(1, "titan", Vector2(390, 170))  # rayon 24 : bord à 66
+	_put(1, "lanceur", Vector2(216, 170))  # rayon 13 : bord à 71
+	eq(a.find_target(brute), titan)
 
 
-func test_without_a_closer_enemy_the_chase_goes_on() -> void:
-	a.spawn(0, "brute", Vector2(300, 170))
-	a.spawn(1, "soldat", Vector2(340, 170))
-	var brute = a.units[0]
-	var first = a.units[1]
-	brute.target = first
-	brute.cd = 0.0
+# ---------- 2. La troupe attaque déjà ----------
+
+func test_attacking_troop_keeps_its_target_when_another_comes_closer() -> void:
+	var brute := _put(0, "brute", Vector2(300, 170))
+	var first := _put(1, "soldat", Vector2(340, 170))
+	_start_attacking(brute, first)
+	_put(1, "lanceur", Vector2(275, 170))
+	for k in 5:
+		brute.tick(0.05)
+	eq(brute.target, first)
+
+
+func test_ranged_troop_keeps_shooting_its_target() -> void:
+	var shooter := _put(0, "arbaletrier", Vector2(300, 170))
+	var first := _put(1, "soldat", Vector2(480, 170))
+	_start_attacking(shooter, first)
+	_put(1, "lanceur", Vector2(340, 170))
+	for k in 5:
+		shooter.tick(0.05)
+	eq(shooter.target, first)
+
+
+func test_troop_attacking_a_tower_stays_on_it_even_when_hit() -> void:
+	var tower := _enemy_tower()
+	var brute := _put(0, "brute", tower.position + Vector2(-(tower.radius_hit() + 20.0), 0))
+	_start_attacking(brute, tower)
+	var foe := _put(1, "soldat", brute.position + Vector2(-30, 0))
+	foe.target = brute
+	foe._attack()
 	brute.tick(0.05)
-	first.position = Vector2(460, 170)
-	a.spawn(1, "lanceur", Vector2(150, 170))  # plus loin que la cible poursuivie... mais de l'autre côté
-	a.units[2].position = Vector2(80, 170)
+	eq(brute.target, tower)
+
+
+func test_when_its_target_dies_the_troop_takes_the_closest() -> void:
+	var brute := _put(0, "brute", Vector2(300, 170))
+	var first := _put(1, "soldat", Vector2(340, 170))
+	_start_attacking(brute, first)
+	_put(1, "titan", Vector2(440, 170))
+	var close := _put(1, "lanceur", Vector2(262, 170))
+	first.hp = 0.0
 	brute.tick(0.05)
-	eq(brute.target, first, "rien de plus proche : elle poursuit")
+	eq(brute.target, close)

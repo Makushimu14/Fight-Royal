@@ -54,7 +54,7 @@ func apply_status(_kind: String, _dur: float, _val: float = 1.0) -> void:
 	pass
 
 
-func take_damage(a: float, _src = null) -> void:
+func take_damage(a: float) -> void:
 	hp -= a
 	hit_t = 0.1
 	if kind == "king":

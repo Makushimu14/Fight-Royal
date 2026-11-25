@@ -128,9 +128,11 @@ Lors de la réinitialisation de saison :
 
 Bouton « Pause » en haut à gauche pendant un match, ou touche Échap (qui annule d'abord la carte sélectionnée, puis ouvre la pause). Le match est figé (chrono, élixir, troupes, IA) et les clics sont ignorés derrière le panneau. Le panneau propose : Reprendre (ou Échap), réglage des volumes Musique et Effets, Abandonner. L'abandon demande une confirmation, puis donne une défaite : en compétitif elle compte comme une partie perdue (Elo en baisse) ; en entraînement, rien ne change.
 
-## Ciblage : troupe occupée sur une tour
+## Ciblage des troupes
 
-Le verrouillage d'une cible ne vaut pleinement que tant qu'elle est à portée de coup. Si la troupe doit de nouveau marcher vers elle et qu'une autre troupe ennemie est plus proche, elle prend la plus proche (distance mesurée jusqu'au bord) ; s'il n'y en a pas, elle continue la poursuite.
+1. Une troupe qui n'est pas en train d'attaquer vise à chaque instant la troupe ennemie la plus proche d'elle (distance jusqu'au bord) parmi celles qu'elle voit, même si elle a été posée après une autre. Sinon elle va vers les tours.
+2. Une troupe qui attaque déjà (troupe ou tour) continue sur sa cible, même si une autre troupe est encore plus proche, et même si une autre la frappe. Seul l'éclair ennemi la fait changer de cible.
 
-Une troupe qui attaque une tour reste verrouillée dessus : un ennemi qui passe à côté ne la détourne pas (seul l'éclair ennemi la fait changer de cible). En revanche, si une troupe ennemie la frappe, elle se retourne contre elle. Les cartes qui ne visent que les tours (Titan, Colosse de Rouille, Chevaucheur de Foudre, Géant de Glace) ignorent toujours les troupes : c'est leur rôle. Une troupe à distance voit au moins aussi loin qu'elle tire.
+« En train d'attaquer » veut dire : elle a commencé à frapper sa cible et celle-ci reste à portée de coup. Dès qu'il faut de nouveau marcher, la règle 1 s'applique.
 
+Exceptions liées aux cartes : celles qui ne visent que les tours ignorent les troupes ; le Phare Sombre attire les troupes qui n'attaquent pas encore. Une troupe à distance voit au moins aussi loin qu'elle tire.

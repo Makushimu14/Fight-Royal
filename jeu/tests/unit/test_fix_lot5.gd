@@ -1,5 +1,5 @@
 extends "res://tests/test_case.gd"
-# Correctifs de la revue : troupe occupée sur une tour qui se défend, dégâts des sorts de zone selon le niveau, défilement de la collection.
+# Correctifs de la revue : dégâts des sorts de zone selon le niveau, défilement de la collection.
 
 var a: Node
 
@@ -13,92 +13,6 @@ func before_each() -> void:
 
 func after_each() -> void:
 	free_arena(a)
-
-
-func _enemy_tower(team_of_attacker: int):
-	for t in a.towers:
-		if t.team != team_of_attacker and t.kind != "king":
-			return t
-	return null
-
-
-# ---------- Troupe attaquée pendant qu'elle frappe une tour ----------
-
-func test_troop_on_a_tower_answers_a_troop_that_hits_it() -> void:
-	var tower = _enemy_tower(0)
-	a.spawn(0, "soldat", tower.position + Vector2(-60, 0))
-	var mine = a.units[0]
-	mine.target = tower
-	mine.locked = true
-	a.spawn(1, "soldat", mine.position + Vector2(30, 0))
-	var foe = a.units[1]
-	foe.target = mine
-	foe._attack()
-	eq(mine.target, foe, "elle se défend contre la troupe qui la frappe")
-
-
-func test_troop_on_a_tower_ignores_troops_that_do_not_hit_it() -> void:
-	var tower = _enemy_tower(0)
-	a.spawn(0, "soldat", tower.position + Vector2(-60, 0))
-	var mine = a.units[0]
-	mine.target = tower
-	mine.locked = true
-	a.spawn(1, "soldat", mine.position + Vector2(40, 0))
-	mine.tick(0.1)
-	eq(mine.target, tower, "un ennemi qui passe ne la détourne pas de la tour")
-
-
-func test_troop_locked_on_a_troop_keeps_its_target() -> void:
-	a.spawn(0, "soldat", Vector2(300, 300))
-	a.spawn(1, "soldat", Vector2(330, 300))
-	a.spawn(1, "soldat", Vector2(300, 340))
-	var mine = a.units[0]
-	var first = a.units[1]
-	var second = a.units[2]
-	mine.target = first
-	mine.locked = true
-	second.target = mine
-	second._attack()
-	eq(mine.target, first, "elle reste sur sa cible actuelle")
-
-
-func test_tower_only_cards_still_ignore_troops() -> void:
-	var tower = _enemy_tower(0)
-	a.spawn(0, "titan", tower.position + Vector2(-70, 0))
-	var titan = a.units[0]
-	titan.target = tower
-	titan.locked = true
-	a.spawn(1, "soldat", titan.position + Vector2(40, 0))
-	var foe = a.units[1]
-	foe.target = titan
-	foe._attack()
-	eq(titan.target, tower, "le Titan ne vise que les tours")
-
-
-func test_attacker_from_the_same_team_does_not_change_target() -> void:
-	var tower = _enemy_tower(0)
-	a.spawn(0, "soldat", tower.position + Vector2(-60, 0))
-	a.spawn(0, "soldat", tower.position + Vector2(-60, 40))
-	var mine = a.units[0]
-	mine.target = tower
-	mine.locked = true
-	mine.take_damage(10.0, a.units[1])
-	eq(mine.target, tower)
-
-
-func test_dead_or_freed_attacker_is_harmless() -> void:
-	var tower = _enemy_tower(0)
-	a.spawn(0, "soldat", tower.position + Vector2(-60, 0))
-	a.spawn(1, "soldat", Vector2(100, 100))
-	var mine = a.units[0]
-	mine.target = tower
-	mine.locked = true
-	var foe = a.units[1]
-	foe.hp = 0.0
-	mine.take_damage(10.0, foe)
-	eq(mine.target, tower, "attaquant mort ignoré")
-	mine.take_damage(10.0, null)
-	eq(mine.target, tower)
 
 
 # ---------- Dégâts des sorts de zone selon le niveau ----------
