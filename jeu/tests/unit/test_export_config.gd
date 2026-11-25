@@ -42,6 +42,7 @@ func test_preset_includes_cards_and_excludes_tests() -> void:
 	var cfg := _preset()
 	check(str(cfg.get_value("preset.0", "include_filter")).contains("data/cards"), "les fiches de cartes JSON sont incluses")
 	check(str(cfg.get_value("preset.0", "exclude_filter")).contains("tests/"), "les tests ne sont pas embarqués")
+	check(str(cfg.get_value("preset.0", "exclude_filter")).contains("tools/"), "le banc d'essai non plus")
 
 
 func test_product_name_matches_project() -> void:
