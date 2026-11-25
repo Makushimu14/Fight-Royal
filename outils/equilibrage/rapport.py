@@ -56,8 +56,8 @@ def build(report, title="Rapport d'équilibrage"):
         counts[verdict(r["strength"])] = counts.get(verdict(r["strength"]), 0) + 1
     settings = report.get("settings", {})
     out = ["# " + title, ""]
-    out.append("%d matchs IA contre IA (graine %s, niveau %s, formes %s)." % (
-        report["matches"], settings.get("seed", "?"), settings.get("level", 1), "oui" if settings.get("forms") else "non"))
+    out.append("%d matchs IA contre IA (IA %s, graine %s, niveau %s, formes %s)." % (
+        report["matches"], settings.get("ai", "au hasard"), settings.get("seed", "?"), settings.get("level", 1), "oui" if settings.get("forms") else "non"))
     out += ["", "## Comment lire ce rapport", ""]
     out += LIMITS
     out += ["", "## Qualité de la mesure", "",

@@ -50,10 +50,11 @@ def split_blocks(blocks, workers):
     return out
 
 
-def run(matches, workers, seed, godot, step=None, adjust=None, forms=False, level=1, quiet=False):
+def run(matches, workers, seed, godot, step=None, adjust=None, forms=False, level=1, quiet=False, ai="difficile", duel=None):
     """Joue au moins `matches` matchs et renvoie la liste des résultats."""
     info = load_cards()
-    blocks = max(1, math.ceil(matches / matches_per_block(len(info))))
+    per_block = matches_per_block(len(info)) * (2 if duel else 1)
+    blocks = max(1, math.ceil(matches / per_block))
     results = []
     started = time.time()
     with tempfile.TemporaryDirectory() as tmp:
@@ -62,7 +63,9 @@ def run(matches, workers, seed, godot, step=None, adjust=None, forms=False, leve
             out = os.path.join(tmp, "worker_%d.jsonl" % w)
             log = open(os.path.join(tmp, "worker_%d.log" % w), "w", encoding="utf-8")
             cmd = [godot, "--headless", "--path", os.path.join(ROOT, "jeu"), "res://tools/bench.tscn", "--",
-                   "--first=%d" % first, "--blocks=%d" % count, "--seed=%d" % seed, "--level=%d" % level, "--out=%s" % out]
+                   "--first=%d" % first, "--blocks=%d" % count, "--seed=%d" % seed, "--level=%d" % level, "--out=%s" % out, "--ai=%s" % ai]
+            if duel:
+                cmd.append("--duel=%s" % duel)
             if step:
                 cmd.append("--step=%f" % step)
             if adjust:
@@ -80,7 +83,7 @@ def run(matches, workers, seed, godot, step=None, adjust=None, forms=False, leve
                 raise RuntimeError("un processus du banc a échoué (code %s) :\n%s" % (proc.returncode, "\n".join(errors[:10]) or text[-2000:]))
             with open(out, encoding="utf-8") as f:
                 part = [json.loads(line) for line in f if line.strip()]
-            expected = count * matches_per_block(len(info))
+            expected = count * per_block
             if len(part) != expected:
                 raise RuntimeError("résultats incomplets : %d au lieu de %d" % (len(part), expected))
             results.extend(part)
@@ -99,17 +102,25 @@ def main():
     parser.add_argument("--formes", action="store_true", help="toutes les cartes avec évolution et héros")
     parser.add_argument("--reglages", help="fichier JSON {carte: facteur} à essayer sans modifier les fiches")
     parser.add_argument("--sortie", help="écrit le résumé en JSON")
+    parser.add_argument("--ia", default="difficile", choices=["facile", "normale", "difficile"], help="IA des deux camps")
+    parser.add_argument("--duel", help="fait s'affronter deux IA, par exemple difficile,facile")
     parser.add_argument("--bruts", help="écrit aussi les résultats de chaque match (une ligne par match)")
     parser.add_argument("--godot", default=os.environ.get("GODOT", DEFAULT_GODOT))
     args = parser.parse_args()
-    results = run(args.matchs, args.processus, args.graine, args.godot, args.pas, args.reglages, args.formes, args.niveau)
+    results = run(args.matchs, args.processus, args.graine, args.godot, args.pas, args.reglages, args.formes, args.niveau,
+                  ai=args.ia, duel=args.duel)
+    if args.duel:
+        first, second = args.duel.split(",")
+        rate, margin = stats.duel_rate(results)
+        print("%s bat %s : %.1f %% des matchs (± %.1f)" % (first, second, rate, margin))
+        return
     if args.bruts:
         with open(args.bruts, "w", encoding="utf-8", newline="\n") as f:
             for r in results:
                 f.write(json.dumps(r) + "\n")
     report = stats.summary(results, load_cards())
     report["reliability"] = round(stats.split_half_reliability(results), 3)
-    report["settings"] = {"seed": args.graine, "step": args.pas or 1.0 / 15.0, "level": args.niveau, "forms": args.formes,
+    report["settings"] = {"ai": args.ia, "seed": args.graine, "step": args.pas or 1.0 / 15.0, "level": args.niveau, "forms": args.formes,
                           "adjust": os.path.basename(args.reglages) if args.reglages else ""}
     if args.sortie:
         with open(args.sortie, "w", encoding="utf-8", newline="\n") as f:
