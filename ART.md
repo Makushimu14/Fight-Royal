@@ -68,3 +68,10 @@ Les sprites Blender sont fixes (8 directions) ; les mouvements sont simulés à 
 La déformation est appliquée autour des pieds ; l'ombre, l'anneau d'équipe et la barre de vie ne bougent pas. Tests : `test_anim.gd`.
 
 Régénérer la marche : `ONLY=walk bash outils/blender/render_all.sh [id ...]` (environ 7 s par troupe, 32 images). `ONLY=attack` refait les attaques (24 images par troupe) ; `ONLY=dirs` ou `ONLY=card` pour le reste. Une nouvelle troupe a donc ses 8 directions, sa carte et sa marche en une seule commande.
+
+## Animations des sorts
+
+Chaque sort montre les objets qu'il représente (`jeu/scripts/spell_fx.gd`) : nuage d'orage et éclairs, rocher qui tombe et éclats, pluie de flèches plantées au sol, boules de feu et flammes, nuage toxique, cristaux et flocons, horloge aux aiguilles affolées, marais qui bouillonne, tornade et débris, boucliers au-dessus des alliés protégés, rats qui bondissent d'un égout, cor de guerre et ondes sonores, fontaine et croix de soin, météore qui fond sur sa cible. La zone au sol reste dessinée, plus discrète.
+
+Les objets sont des images rendues par Blender (`jeu/art/fx/`, commande `--what fx` de `fr_props.py`). `SpellFx.frame()` décrit l'image à un instant donné sans rien dessiner, ce qui permet de la tester. L'animation est purement visuelle : elle ne change aucune règle, dure autant que la zone du sort et se fige pendant la pause. Un nouveau sort a besoin de sa chorégraphie dans `frame()` ; le test `test_spell_fx.gd` signale un sort qui n'en a pas.
+
