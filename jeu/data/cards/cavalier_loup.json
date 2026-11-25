@@ -1,0 +1,51 @@
+{
+	"icon": "",
+	"name": "Cavalier Loup",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 4,
+	"hp": 950,
+	"dmg": 120,
+	"range": 8,
+	"speed": 76,
+	"atk_speed": 1.1,
+	"count": 1,
+	"radius": 17,
+	"targets": "all",
+	"color": [
+		0.5,
+		0.55,
+		0.6
+	],
+	"deploy_blast": {
+		"radius": 60,
+		"dmg": 90
+	},
+	"evolution": {
+		"cycles": 1,
+		"deploy_blast": {
+			"radius": 80,
+			"dmg": 170
+		}
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Chasse sauvage",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 5,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"haste",
+				3.0,
+				1.5
+			],
+			[
+				"rage",
+				3.0,
+				1.4
+			]
+		]
+	}
+}

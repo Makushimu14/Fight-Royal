@@ -1,0 +1,33 @@
+{
+	"icon": "",
+	"name": "Tornade",
+	"rarity": "rare",
+	"type": "spell",
+	"cost": 3,
+	"color": [
+		0.65,
+		0.8,
+		0.92
+	],
+	"area": 140,
+	"spell_kind": "pull_zone",
+	"zone_radius": 140,
+	"zone_time": 2.5,
+	"zone_dps": 40,
+	"zone_pull": 95,
+	"evolution": {
+		"cycles": 1,
+		"zone_radius": 180,
+		"zone_time": 3.5
+	},
+	"hero": {
+		"ability": "burst",
+		"name": "Œil du cyclone",
+		"radius": 90,
+		"dmg": 180,
+		"time": 0.8,
+		"cost": 2,
+		"cooldown": 0,
+		"mark_time": 6
+	}
+}

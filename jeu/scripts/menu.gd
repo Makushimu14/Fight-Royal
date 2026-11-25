@@ -260,6 +260,26 @@ func show_settings() -> void:
 	vb.add_child(_label("Réglages", 40, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
 	vb.add_child(_volume_row("Musique", Sfx.music_volume, func(v: float): Sfx.set_music_volume(v), false))
 	vb.add_child(_volume_row("Effets sonores", Sfx.sfx_volume, func(v: float): Sfx.set_sfx_volume(v), true))
+	var screen_row := HBoxContainer.new()
+	screen_row.add_theme_constant_override("separation", 14)
+	var screen_label := _label("Affichage", 22)
+	screen_label.custom_minimum_size = Vector2(190, 0)
+	screen_row.add_child(screen_label)
+	var screen_choice := OptionButton.new()
+	screen_choice.name = "DisplayChoice"
+	for text in Display.LABELS:
+		screen_choice.add_item(text)
+	screen_choice.select(Display.MODES.find(Display.mode))
+	screen_choice.custom_minimum_size = Vector2(354, 40)
+	screen_choice.add_theme_font_size_override("font_size", 17)
+	screen_choice.item_selected.connect(func(i: int): Display.set_mode(Display.MODES[i]))
+	screen_row.add_child(screen_choice)
+	vb.add_child(screen_row)
+	vb.add_child(_label("Touche F11 : plein écran ou fenêtre", 15, Color(0.7, 0.8, 0.95), HORIZONTAL_ALIGNMENT_CENTER))
+	if Display.embedded:
+		var warning := _wrapped(Display.EMBEDDED_NOTE, 17, Color(1.0, 0.7, 0.45), 560.0)
+		warning.name = "EmbeddedNote"
+		vb.add_child(warning)
 	vb.add_child(_button("Retour", func():
 		Sfx.save_settings()
 		show_main()))
@@ -462,8 +482,30 @@ func _build_collection() -> void:
 	var tools := HBoxContainer.new()
 	tools.add_theme_constant_override("separation", 8)
 	root.add_child(tools)
+	var title_row := HBoxContainer.new()
+	title_row.add_theme_constant_override("separation", 8)
 	var deck_title := _label("", 18, Color(0.7, 0.85, 1.0))
-	root.add_child(deck_title)
+	deck_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_row.add_child(deck_title)
+	title_row.add_child(_label("Trier les cartes par :", 16, Color(0.7, 0.85, 1.0)))
+	var sort_choice := OptionButton.new()
+	sort_choice.name = "SortChoice"
+	for text in SORT_LABELS:
+		sort_choice.add_item(text)
+	sort_choice.custom_minimum_size = Vector2(150, 34)
+	sort_choice.add_theme_font_size_override("font_size", 16)
+	sort_choice.item_selected.connect(func(i: int):
+		Profile.set_collection_sort(Profile.CARD_SORTS[i])
+		_apply_sort())
+	title_row.add_child(sort_choice)
+	var direction := _button("", func():
+		Profile.toggle_collection_sort_direction()
+		_apply_sort(), 160.0)
+	direction.name = "SortDirection"
+	direction.custom_minimum_size.y = 34
+	direction.add_theme_font_size_override("font_size", 16)
+	title_row.add_child(direction)
+	root.add_child(title_row)
 	var deck_row := HBoxContainer.new()
 	deck_row.add_theme_constant_override("separation", 8)
 	root.add_child(deck_row)
@@ -495,7 +537,7 @@ func _build_collection() -> void:
 	var dv := VBoxContainer.new()
 	dv.add_theme_constant_override("separation", 8)
 	panel.add_child(dv)
-	_collection = {"info": info, "tabs": tabs, "tools": tools, "deck_title": deck_title, "deck_row": deck_row,
+	_collection = {"sort": sort_choice, "direction": direction, "info": info, "tabs": tabs, "tools": tools, "deck_title": deck_title, "deck_row": deck_row,
 		"grid": grid, "detail_scroll": dscroll, "detail": dv, "detail_id": ""}
 
 
@@ -504,6 +546,15 @@ func _empty(node: Node) -> void:
 	for c in node.get_children():
 		node.remove_child(c)
 		c.queue_free()
+
+
+const SORT_LABELS := ["Élixir", "Nom", "Niveau"]  # même ordre que Profile.CARD_SORTS
+
+
+# Nouveau tri choisi : on réordonne la liste et on la montre depuis le début.
+func _apply_sort() -> void:
+	show_collection()
+	_collection["grid"].get_parent().scroll_vertical = 0
 
 
 func _refresh_collection() -> void:
@@ -569,6 +620,8 @@ func _refresh_collection() -> void:
 			empty.custom_minimum_size = Vector2(84, 114)
 			deck_row.add_child(empty)
 
+	_collection["sort"].select(Profile.CARD_SORTS.find(Profile.collection_sort))
+	_collection["direction"].text = "▼ Décroissant" if Profile.collection_sort_desc else "▲ Croissant"
 	_refresh_grid()
 
 	var dv: VBoxContainer = _collection["detail"]
@@ -583,13 +636,15 @@ func _refresh_collection() -> void:
 # Mise à jour de la grille : les tuiles existantes sont seulement redessinées. Elles ne sont recréées que si la liste change.
 func _refresh_grid() -> void:
 	var grid: GridContainer = _collection["grid"]
-	var ids: Array = Profile.cards.keys()
-	ids.sort_custom(func(a, b): return int(Profile.cards[a]["cost"]) < int(Profile.cards[b]["cost"]))
-	ids = ids.filter(func(id): return Profile.owned.has(id))
-	var shown: Array = grid.get_children().map(func(t): return t.id)
-	if shown == ids:
-		for t in grid.get_children():
-			_apply_tile_state(t, t.id)
+	var ids: Array = Profile.sorted_cards(Profile.cards.keys().filter(func(id): return Profile.owned.has(id)))
+	var tiles := {}
+	for t in grid.get_children():
+		tiles[t.id] = t
+	# mêmes cartes : on garde les tuiles et on ne fait que les remettre dans l'ordre
+	if tiles.size() == ids.size() and ids.all(func(id): return tiles.has(id)):
+		for i in ids.size():
+			grid.move_child(tiles[ids[i]], i)
+			_apply_tile_state(tiles[ids[i]], ids[i])
 		return
 	_empty(grid)
 	for id in ids:
@@ -631,6 +686,8 @@ func _stat_line(data: Dictionary, level: int, id: String = "") -> String:
 	for k in ["blast_dmg", "meteor_dmg"]:
 		if data.has(k):
 			parts.append("Dégâts %s" % Profile.fmt(int(float(data[k]) * m * balance)))
+	if data.has("zone_shield"):
+		parts.append("Bouclier %s" % Profile.fmt(int(float(data["zone_shield"]) * m)))
 	if data.has("zone_hps"):
 		parts.append("Soins %s par seconde" % Profile.fmt(int(float(data["zone_hps"]) * m * balance)))
 	if data.has("zone_dps"):

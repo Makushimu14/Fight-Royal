@@ -1,0 +1,41 @@
+{
+	"id": "imperatrice_glaces",
+	"build": "slim",
+	"skin": [
+		0.9,
+		0.93,
+		1.0
+	],
+	"body": [
+		0.7,
+		0.9,
+		1.0
+	],
+	"accent": [
+		0.4,
+		0.75,
+		1.0
+	],
+	"pants": [
+		0.4,
+		0.6,
+		0.85
+	],
+	"head": "crown",
+	"extras": [
+		"cape"
+	],
+	"weapon": "staff",
+	"offhand": "none",
+	"hair": [
+		0.95,
+		0.98,
+		1.0
+	],
+	"orb": [
+		0.7,
+		0.95,
+		1.0
+	],
+	"size": 1.12
+}

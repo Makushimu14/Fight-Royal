@@ -1,0 +1,45 @@
+{
+	"icon": "sword",
+	"name": "Tueur de Colosses",
+	"rarity": "épique",
+	"type": "troop",
+	"cost": 5,
+	"hp": 1200,
+	"dmg": 80,
+	"range": 10,
+	"speed": 40,
+	"atk_speed": 1.2,
+	"count": 1,
+	"radius": 17,
+	"targets": "all",
+	"color": [
+		0.45,
+		0.25,
+		0.5
+	],
+	"giant_slayer": 0.06,
+	"evolution": {
+		"cycles": 1,
+		"giant_slayer": 0.09
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Détermination",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 5,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"rage",
+				4.0,
+				1.4
+			],
+			[
+				"guard",
+				4.0,
+				0.5
+			]
+		]
+	}
+}

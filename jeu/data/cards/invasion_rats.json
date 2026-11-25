@@ -1,0 +1,46 @@
+{
+	"icon": "",
+	"name": "Invasion de Rats",
+	"rarity": "rare",
+	"type": "spell",
+	"cost": 3,
+	"color": [
+		0.55,
+		0.45,
+		0.38
+	],
+	"area": 70,
+	"spell_kind": "summon_zone",
+	"summon_count": 7,
+	"summon_token": {
+		"icon": "dagger",
+		"name": "Rat",
+		"hp": 55,
+		"dmg": 22,
+		"range": 8,
+		"speed": 78,
+		"atk_speed": 0.9,
+		"count": 1,
+		"radius": 7,
+		"targets": "all",
+		"color": [
+			0.55,
+			0.45,
+			0.4
+		],
+		"art_id": "rats"
+	},
+	"evolution": {
+		"cycles": 1,
+		"summon_count": 11
+	},
+	"hero": {
+		"ability": "stasis",
+		"name": "Panique",
+		"radius": 110,
+		"time": 1.2,
+		"cost": 2,
+		"cooldown": 0,
+		"mark_time": 6
+	}
+}

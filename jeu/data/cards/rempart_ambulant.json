@@ -1,0 +1,41 @@
+{
+	"icon": "shield",
+	"name": "Rempart Ambulant",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 5,
+	"hp": 2400,
+	"dmg": 70,
+	"range": 8,
+	"speed": 28,
+	"atk_speed": 1.5,
+	"count": 1,
+	"radius": 21,
+	"targets": "all",
+	"color": [
+		0.55,
+		0.6,
+		0.68
+	],
+	"shield": 500,
+	"evolution": {
+		"cycles": 1,
+		"shield": 900,
+		"shield_regen": 6.0
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Muraille",
+		"cost": 3,
+		"cooldown": 16,
+		"radius": 140,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"shield",
+				0,
+				300
+			]
+		]
+	}
+}

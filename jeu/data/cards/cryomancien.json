@@ -1,0 +1,39 @@
+{
+	"icon": "staff",
+	"name": "Cryomancien",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 4,
+	"hp": 440,
+	"dmg": 80,
+	"range": 130,
+	"speed": 32,
+	"atk_speed": 1.5,
+	"count": 1,
+	"radius": 13,
+	"targets": "all",
+	"color": [
+		0.6,
+		0.82,
+		1.0
+	],
+	"splash": 55,
+	"slow_on_hit": {
+		"mult": 0.6,
+		"time": 1.6
+	},
+	"slow_splash": 55,
+	"evolution": {
+		"cycles": 1,
+		"splash": 85,
+		"slow_splash": 85
+	},
+	"hero": {
+		"ability": "blizzard",
+		"name": "Souffle polaire",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 130,
+		"time": 1.6
+	}
+}

@@ -1,0 +1,44 @@
+{
+	"icon": "sword",
+	"name": "Piquier",
+	"rarity": "commune",
+	"type": "troop",
+	"cost": 2,
+	"hp": 480,
+	"dmg": 70,
+	"range": 18,
+	"speed": 46,
+	"atk_speed": 1.1,
+	"count": 1,
+	"radius": 14,
+	"targets": "all",
+	"color": [
+		0.45,
+		0.55,
+		0.75
+	],
+	"thorns": {
+		"dmg": 25
+	},
+	"evolution": {
+		"cycles": 1,
+		"thorns": {
+			"dmg": 45
+		}
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Mur de piques",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 90,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"guard",
+				3.0,
+				0.4
+			]
+		]
+	}
+}

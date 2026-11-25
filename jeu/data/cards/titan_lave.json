@@ -1,0 +1,41 @@
+{
+	"icon": "",
+	"name": "Titan de Lave",
+	"rarity": "épique",
+	"type": "troop",
+	"cost": 6,
+	"hp": 2600,
+	"dmg": 180,
+	"range": 10,
+	"speed": 24,
+	"atk_speed": 1.8,
+	"count": 1,
+	"radius": 26,
+	"targets": "all",
+	"color": [
+		0.35,
+		0.15,
+		0.1
+	],
+	"splash": 70,
+	"aura_dps": {
+		"radius": 80,
+		"dps": 35
+	},
+	"evolution": {
+		"cycles": 1,
+		"aura_dps": {
+			"radius": 110,
+			"dps": 55
+		}
+	},
+	"hero": {
+		"ability": "inferno",
+		"name": "Éruption",
+		"cost": 3,
+		"cooldown": 16,
+		"radius": 140,
+		"time": 4.0,
+		"dps": 100
+	}
+}

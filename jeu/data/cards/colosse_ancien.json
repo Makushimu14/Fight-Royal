@@ -1,0 +1,43 @@
+{
+	"icon": "",
+	"name": "Colosse Ancien",
+	"rarity": "légendaire",
+	"type": "troop",
+	"cost": 7,
+	"hp": 4200,
+	"dmg": 260,
+	"range": 10,
+	"speed": 20,
+	"atk_speed": 2.0,
+	"count": 1,
+	"radius": 29,
+	"targets": "all",
+	"color": [
+		0.5,
+		0.55,
+		0.42
+	],
+	"splash": 80,
+	"deploy_blast": {
+		"radius": 110,
+		"dmg": 240,
+		"stun": 1.0
+	},
+	"evolution": {
+		"cycles": 1,
+		"deploy_blast": {
+			"radius": 150,
+			"dmg": 380,
+			"stun": 1.5
+		}
+	},
+	"hero": {
+		"ability": "quake",
+		"name": "Colère de la terre",
+		"cost": 3,
+		"cooldown": 20,
+		"radius": 160,
+		"time": 1.6,
+		"dmg": 240
+	}
+}

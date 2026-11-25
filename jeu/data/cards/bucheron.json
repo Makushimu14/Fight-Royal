@@ -1,0 +1,46 @@
+{
+	"icon": "",
+	"name": "Bûcheron",
+	"rarity": "commune",
+	"type": "troop",
+	"cost": 3,
+	"hp": 620,
+	"dmg": 150,
+	"range": 8,
+	"speed": 50,
+	"atk_speed": 1.5,
+	"count": 1,
+	"radius": 15,
+	"targets": "all",
+	"color": [
+		0.6,
+		0.3,
+		0.2
+	],
+	"execute": {
+		"hp_frac": 0.4,
+		"mult": 1.8
+	},
+	"evolution": {
+		"cycles": 1,
+		"execute": {
+			"hp_frac": 0.55,
+			"mult": 2.2
+		}
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Coupe franche",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 40,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"rage",
+				4.0,
+				1.5
+			]
+		]
+	}
+}

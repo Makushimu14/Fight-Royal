@@ -1,0 +1,31 @@
+{
+	"icon": "",
+	"name": "Tempête d'Éclairs",
+	"rarity": "épique",
+	"type": "spell",
+	"cost": 5,
+	"color": [
+		0.75,
+		0.65,
+		1.0
+	],
+	"area": 150,
+	"spell_kind": "chain_bolt",
+	"bolt_targets": 9,
+	"bolt_dmg": 260,
+	"bolt_reach": 150,
+	"evolution": {
+		"cycles": 1,
+		"bolt_targets": 13
+	},
+	"hero": {
+		"ability": "burst",
+		"name": "Foudre finale",
+		"radius": 140,
+		"dmg": 260,
+		"time": 1.0,
+		"cost": 2,
+		"cooldown": 0,
+		"mark_time": 6
+	}
+}

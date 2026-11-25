@@ -1,0 +1,34 @@
+{
+	"icon": "",
+	"name": "Baliste",
+	"rarity": "commune",
+	"type": "building",
+	"cost": 3,
+	"hp": 700,
+	"dmg": 120,
+	"range": 200,
+	"speed": 0,
+	"atk_speed": 1.8,
+	"count": 1,
+	"radius": 21,
+	"targets": "all",
+	"color": [
+		0.6,
+		0.45,
+		0.25
+	],
+	"lifetime": 25,
+	"evolution": {
+		"cycles": 1,
+		"atk_speed": 1.3,
+		"dmg": 150
+	},
+	"hero": {
+		"ability": "volley",
+		"name": "Carreaux en rafale",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 150,
+		"dmg": 170
+	}
+}

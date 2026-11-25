@@ -1,0 +1,40 @@
+{
+	"icon": "",
+	"name": "Porte-Brasier",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 4,
+	"hp": 850,
+	"dmg": 85,
+	"range": 8,
+	"speed": 40,
+	"atk_speed": 1.2,
+	"count": 1,
+	"radius": 16,
+	"targets": "all",
+	"color": [
+		0.85,
+		0.4,
+		0.15
+	],
+	"aura_dps": {
+		"radius": 70,
+		"dps": 28
+	},
+	"evolution": {
+		"cycles": 1,
+		"aura_dps": {
+			"radius": 95,
+			"dps": 40
+		}
+	},
+	"hero": {
+		"ability": "inferno",
+		"name": "Embrasement",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 110,
+		"time": 3.5,
+		"dps": 80
+	}
+}

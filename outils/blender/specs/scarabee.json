@@ -1,0 +1,21 @@
+{
+	"id": "scarabee",
+	"build": "beast",
+	"kind": "beetle",
+	"body": [
+		0.12,
+		0.45,
+		0.42
+	],
+	"accent": [
+		0.95,
+		0.72,
+		0.2
+	],
+	"glow": [
+		1.0,
+		0.45,
+		0.2
+	],
+	"framing": 2.2
+}

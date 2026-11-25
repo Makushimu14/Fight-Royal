@@ -7,6 +7,7 @@ const UnitScript := preload("res://scripts/unit.gd")
 const TowerScript := preload("res://scripts/tower.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const PauseScript := preload("res://scripts/pause_menu.gd")
+const SpellFxScript := preload("res://scripts/spell_fx.gd")
 const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
@@ -54,6 +55,7 @@ var levels := [{}, {}]  # par équipe : id -> niveau de la carte
 var king_levels := [1, 1]
 var hud
 var pause_menu
+var spell_animations: Array = []
 var fx
 var autotest := false
 var shot_path := ""
@@ -196,7 +198,7 @@ func nearest_enemy_unit(team: int, pos: Vector2, rng: float):
 	var best = null
 	var bd := INF
 	for u in units:
-		if u.team == team or u.hp <= 0.0:
+		if u.team == team or u.hp <= 0.0 or u.stealthed:
 			continue
 		var dd: float = pos.distance_to(u.position) - u.radius_hit()
 		if dd <= rng and dd < bd:
@@ -221,7 +223,7 @@ func find_target(u):
 		# Une troupe à longue portée voit au moins aussi loin qu'elle tire (sinon elle ignore des ennemis qu'elle pourrait frapper).
 		var aggro := maxf(AGGRO, float(u.d["range"]) + float(u.d["radius"]))
 		for o in units:
-			if o.team == u.team or o.hp <= 0.0:
+			if o.team == u.team or o.hp <= 0.0 or o.stealthed:
 				continue
 			# distance jusqu'au bord de l'ennemi : c'est le plus proche à l'écran
 			var dd: float = u.position.distance_to(o.position) - o.radius_hit()
@@ -271,6 +273,9 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 			Sfx.play("evo")
 		else:
 			evo_prog[team][id] = int(evo_prog[team].get(id, 0)) + 1
+	scale_effects(data, lvl_mult, float(dmg_mult.get(id, 1.0)))
+	if data.has("zone_shield"):
+		data["zone_shield"] = float(data["zone_shield"]) * lvl_mult
 	if f.get("hero", false) and data.has("hero"):
 		data["hero_ability"] = data["hero"]
 	var kind: String = data.get("type", "troop")
@@ -297,6 +302,34 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 		add_child(u)
 		units.append(u)
 		fx.burst(u.position, Color(0.8, 0.72, 0.6), 4, 26.0, 0.35)
+	if data.has("deploy_blast"):
+		_deploy_blast(team, pos, data["deploy_blast"])
+
+
+# Les dégâts et soins annexes d'une carte (explosions, traînées, auras, épines, créatures invoquées) montent avec son niveau,
+# comme ses points de vie et ses dégâts. Les dégâts suivent aussi l'équilibrage de la saison.
+static func scale_effects(data: Dictionary, lvl_mult: float, balance: float) -> void:
+	for pair in [["death_blast", "dmg"], ["deploy_blast", "dmg"], ["aura_dps", "dps"], ["trail", "dps"], ["puddle", "dps"], ["thorns", "dmg"], ["heal_aura", "hps"]]:
+		if data.has(pair[0]):
+			var effect: Dictionary = data[pair[0]].duplicate()
+			effect[pair[1]] = float(effect[pair[1]]) * lvl_mult * (1.0 if pair[1] == "hps" else balance)
+			data[pair[0]] = effect
+	for key in ["death_token", "spawn_token", "summon_token"]:
+		if data.has(key):
+			var token: Dictionary = data[key].duplicate(true)
+			token["hp"] = float(token["hp"]) * lvl_mult
+			token["dmg"] = float(token["dmg"]) * lvl_mult * balance
+			scale_effects(token, lvl_mult, balance)
+			data[key] = token
+
+
+func _deploy_blast(team: int, pos: Vector2, blast: Dictionary) -> void:
+	var r := float(blast["radius"])
+	damage_area(team, pos, r, float(blast["dmg"]))
+	if float(blast.get("stun", 0.0)) > 0.0:
+		status_area(team, pos, r, "stun", float(blast["stun"]), 1.0)
+	fx.ring(pos, r, Color(1.0, 0.8, 0.4), 0.4)
+	fx.burst(pos, Color(0.75, 0.65, 0.5), 14, 90.0, 0.5)
 
 
 func spawn_token(team: int, token: Dictionary, pos: Vector2, lvl: int = 0) -> void:
@@ -372,9 +405,11 @@ func _echo_data(team: int, data: Dictionary) -> Dictionary:
 
 func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 	Sfx.play("bolt" if data["spell_kind"] == "chain_bolt" else "spell")
+	var shown_points: Array = []  # positions que l'animation doit montrer (éclairs, boucliers)
+	var zones_before := zones.size()
 	match data["spell_kind"]:
 		"chain_bolt":
-			_chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]))
+			shown_points = _chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]))
 		"fire_zone":
 			var col := Color(data["color"], 0.35)
 			var fz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data["zone_dps"]), col)
@@ -388,6 +423,21 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 		"time_zone":
 			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data.get("zone_dps", 0.0)), Color(0.55, 0.45, 0.95, 0.3))
 			z.slow = float(data["zone_slow"])
+		"pull_zone":
+			var pz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data["zone_dps"]), Color(0.7, 0.85, 0.95, 0.3))
+			pz.pull = float(data["zone_pull"])
+		"summon_zone":
+			var count := int(data["summon_count"])
+			for i in count:
+				var ang := TAU * float(i) / float(count)
+				var where := (pos + Vector2(cos(ang), sin(ang)) * float(data["area"]) * 0.45).clamp(ARENA.position + Vector2(10, 10), ARENA.end - Vector2(10, 10))
+				spawn_token(team, data["summon_token"], where, int(levels[team].get(String(data.get("id", "")), 1)))
+		"shield_zone":
+			for u in units:
+				if u.team == team and u.hp > 0.0 and not u.is_building and pos.distance_to(u.position) - u.radius_hit() <= float(data["zone_radius"]):
+					u.add_shield(float(data["zone_shield"]))
+					shown_points.append(u.position)
+			fx.ring(pos, float(data["zone_radius"]), Color(0.75, 0.9, 1.0), 0.6)
 		"meteor":
 			var mz = add_zone(team, pos, float(data["meteor_radius"]), float(data["meteor_delay"]), 0.0, Color(1.0, 0.45, 0.1, 0.25))
 			mz.impact = {"dmg": float(data["meteor_dmg"]), "stun": float(data.get("meteor_stun", 0.0))}
@@ -398,6 +448,10 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 		"heal_zone":
 			var hz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.35, 0.9, 0.5, 0.3))
 			hz.hps = float(data["zone_hps"])
+	# la zone au sol reste visible, mais discrète : ce sont les objets de l'animation qu'on regarde
+	for i in range(zones_before, zones.size()):
+		zones[i].col.a *= 0.45
+	_animate_spell(data, pos, shown_points)
 	if data.has("hero_ability"):
 		var h: Dictionary = data["hero_ability"]
 		var m = add_zone(team, pos, 45.0, float(h["mark_time"]), 0.0, Color(1.0, 0.85, 0.2, 0.12))
@@ -405,7 +459,20 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 	fx.ring(pos, float(data.get("area", 100.0)), Color(data["color"]).lightened(0.2), 0.4)
 
 
-func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> void:
+# Lance l'animation du sort (purement visuelle).
+func _animate_spell(data: Dictionary, pos: Vector2, shown_points: Array):
+	var anim = SpellFxScript.new()
+	var r := float(data.get("zone_radius", data.get("blast_radius", data.get("meteor_radius", data.get("area", 100.0)))))
+	anim.setup(String(data.get("id", "")), pos, r, SpellFxScript.duration_for(data), float(data.get("meteor_delay", 0.0)), shown_points, self)
+	add_child(anim)
+	spell_animations.append(anim)
+	spell_animations = spell_animations.filter(func(a): return is_instance_valid(a) and not a.is_queued_for_deletion())
+	return anim
+
+
+# Renvoie les positions frappées, dans l'ordre.
+func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> Array:
+	var struck: Array = []
 	var hit: Array = []
 	var cur := pos
 	var dd := dmg
@@ -425,11 +492,12 @@ func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> v
 		best.take_damage(dd)
 		if best.has_method("reset_aggro"):
 			best.reset_aggro()  # l'éclair fait changer la cible des troupes touchées
-		fx.bolt(best.position + Vector2(0, -150) if i == 0 else cur, best.position)
 		fx.text(best.position, str(int(dd)), Color(1, 0.95, 0.4))
 		hit.append(best)
+		struck.append(best.position)
 		cur = best.position
 		dd *= 0.85
+	return struck
 
 
 func _trigger_mark(z) -> void:
@@ -603,7 +671,7 @@ func ai_spell_targets(team: int, data: Dictionary) -> Array:
 			"heal_zone":
 				if e.team == team and e.hp < e.max_hp * 0.75:
 					out.append(e)
-			"rage_zone":
+			"rage_zone", "shield_zone":
 				if e.team == team and not e.is_building:
 					out.append(e)
 			_:

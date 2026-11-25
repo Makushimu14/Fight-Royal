@@ -1,0 +1,51 @@
+{
+	"icon": "sword",
+	"name": "Duelliste",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 3,
+	"hp": 560,
+	"dmg": 75,
+	"range": 8,
+	"speed": 56,
+	"atk_speed": 0.8,
+	"count": 1,
+	"radius": 13,
+	"targets": "all",
+	"color": [
+		0.35,
+		0.45,
+		0.85
+	],
+	"ramp": {
+		"step": 0.2,
+		"max": 2.2
+	},
+	"evolution": {
+		"cycles": 1,
+		"ramp": {
+			"step": 0.25,
+			"max": 3.0
+		}
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Feinte",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 5,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"guard",
+				2.5,
+				0.3
+			],
+			[
+				"haste",
+				2.5,
+				1.4
+			]
+		]
+	}
+}

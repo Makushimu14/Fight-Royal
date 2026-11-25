@@ -1,0 +1,45 @@
+{
+	"icon": "",
+	"name": "Golem d'Orage",
+	"rarity": "épique",
+	"type": "troop",
+	"cost": 6,
+	"hp": 2800,
+	"dmg": 140,
+	"range": 10,
+	"speed": 26,
+	"atk_speed": 1.7,
+	"count": 1,
+	"radius": 25,
+	"targets": "towers",
+	"color": [
+		0.35,
+		0.5,
+		0.8
+	],
+	"death_blast": {
+		"radius": 110,
+		"dmg": 200
+	},
+	"death_zone": {
+		"radius": 90,
+		"time": 3.0,
+		"slow": 0.5
+	},
+	"evolution": {
+		"cycles": 1,
+		"death_blast": {
+			"radius": 140,
+			"dmg": 320
+		}
+	},
+	"hero": {
+		"ability": "quake",
+		"name": "Surcharge",
+		"cost": 3,
+		"cooldown": 16,
+		"radius": 130,
+		"time": 1.2,
+		"dmg": 190
+	}
+}

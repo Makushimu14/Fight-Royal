@@ -1,0 +1,40 @@
+{
+	"icon": "dagger",
+	"name": "Maraudeur",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 3,
+	"hp": 400,
+	"dmg": 145,
+	"range": 8,
+	"speed": 66,
+	"atk_speed": 1.2,
+	"count": 1,
+	"radius": 12,
+	"targets": "all",
+	"color": [
+		0.35,
+		0.35,
+		0.3
+	],
+	"stealth": true,
+	"execute": {
+		"hp_frac": 0.3,
+		"mult": 1.4
+	},
+	"evolution": {
+		"cycles": 1,
+		"execute": {
+			"hp_frac": 0.5,
+			"mult": 1.8
+		}
+	},
+	"hero": {
+		"ability": "snipe",
+		"name": "Poignard lancé",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 160,
+		"dmg": 380
+	}
+}

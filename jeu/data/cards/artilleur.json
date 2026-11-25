@@ -1,0 +1,33 @@
+{
+	"icon": "",
+	"name": "Artilleur Nain",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 5,
+	"hp": 620,
+	"dmg": 175,
+	"range": 190,
+	"speed": 28,
+	"atk_speed": 2.2,
+	"count": 1,
+	"radius": 15,
+	"targets": "all",
+	"color": [
+		0.55,
+		0.4,
+		0.3
+	],
+	"splash": 62,
+	"evolution": {
+		"cycles": 1,
+		"splash": 90
+	},
+	"hero": {
+		"ability": "volley",
+		"name": "Salve de mortier",
+		"cost": 3,
+		"cooldown": 16,
+		"radius": 140,
+		"dmg": 200
+	}
+}

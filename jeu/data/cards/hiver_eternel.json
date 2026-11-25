@@ -1,0 +1,31 @@
+{
+	"icon": "",
+	"name": "Hiver Éternel",
+	"rarity": "épique",
+	"type": "spell",
+	"cost": 5,
+	"color": [
+		0.75,
+		0.9,
+		1.0
+	],
+	"area": 140,
+	"spell_kind": "blast",
+	"blast_radius": 140,
+	"blast_dmg": 90,
+	"blast_stun": 2.5,
+	"evolution": {
+		"cycles": 1,
+		"blast_radius": 175,
+		"blast_stun": 3.2
+	},
+	"hero": {
+		"ability": "stasis",
+		"name": "Givre tenace",
+		"radius": 140,
+		"time": 1.6,
+		"cost": 2,
+		"cooldown": 0,
+		"mark_time": 6
+	}
+}

@@ -52,6 +52,11 @@ var save_path := SAVE_PATH  # modifiable par les tests pour ne pas toucher au vr
 
 # Paramètres de la prochaine partie (0 facile, 1 normal, 2 difficile)
 var match_difficulty := 1
+
+# Tri des cartes dans la collection (préférence sauvegardée).
+const CARD_SORTS := ["cost", "name", "level"]
+var collection_sort := "cost"
+var collection_sort_desc := false
 var match_mode := "training"  # "training" (sans Elo ni récompense) ou "ranked"
 var opponent := {}  # adversaire de la prochaine partie classée (voir opponents.gd)
 
@@ -437,11 +442,61 @@ static func fmt(n: int) -> String:
 # ---------- Sauvegarde ----------
 
 # Nouveau profil : 8 cartes de départ au niveau 1. Avec dev = true, tout est débloqué (tests).
+# Change le tri. Le niveau se lit d'abord du plus haut au plus bas ; le coût et le nom dans l'ordre croissant.
+func set_collection_sort(key: String) -> void:
+	if not CARD_SORTS.has(key):
+		return
+	collection_sort = key
+	collection_sort_desc = key == "level"
+	save_profile()
+
+
+func toggle_collection_sort_direction() -> void:
+	collection_sort_desc = not collection_sort_desc
+	save_profile()
+
+
+# Nom comparable : sans majuscules ni accents (« Épouvantail » se range à la lettre E).
+static func sort_name(text: String) -> String:
+	var out := text.to_lower()
+	for pair in [["à", "a"], ["â", "a"], ["ä", "a"], ["é", "e"], ["è", "e"], ["ê", "e"], ["ë", "e"], ["î", "i"], ["ï", "i"],
+			["ô", "o"], ["ö", "o"], ["ù", "u"], ["û", "u"], ["ü", "u"], ["ç", "c"], ["œ", "oe"]]:
+		out = out.replace(pair[0], pair[1])
+	return out
+
+
+# Les cartes données, rangées selon le tri choisi. À valeur égale : coût croissant puis nom.
+func sorted_cards(ids: Array) -> Array:
+	var keys := {}
+	for id in ids:
+		var cost := int(cards[id]["cost"])
+		var label := sort_name(String(cards[id]["name"]))
+		var main_key: Variant = cost
+		if collection_sort == "name":
+			main_key = label
+		elif collection_sort == "level":
+			main_key = level_of(id)
+		keys[id] = [main_key, cost, label]
+	var out := ids.duplicate()
+	var desc := collection_sort_desc
+	out.sort_custom(func(a, b):
+		var ka: Array = keys[a]
+		var kb: Array = keys[b]
+		if ka[0] != kb[0]:
+			return ka[0] > kb[0] if desc else ka[0] < kb[0]
+		if ka[1] != kb[1]:
+			return ka[1] < kb[1]
+		return ka[2] < kb[2])
+	return out
+
+
 func _default_profile(dev: bool = false) -> void:
 	coins = 2000 if dev else 0
 	king_level = 1
 	owned = {}
 	chests = []
+	collection_sort = "cost"
+	collection_sort_desc = false
 	_empty_decks()
 	var ids: Array = cards.keys() if dev else STARTER_CARDS
 	for id in ids:
@@ -477,6 +532,8 @@ func save_profile() -> void:
 		"chests": chests,
 		"decks": decks,
 		"active_deck": active_deck,
+		"collection_sort": collection_sort,
+		"collection_sort_desc": collection_sort_desc,
 		"elo": elo,
 		"ranked_games": ranked_games,
 		"season": season,
@@ -612,5 +669,9 @@ func _load_decks(parsed: Dictionary) -> void:
 				forms_in[id] = {"evo": bool(raw_forms[id].get("evo", false)), "hero": bool(raw_forms[id].get("hero", false))}
 		decks.append({"name": String(src.get("name", "Deck %d" % (i + 1))), "cards": cards_in, "forms": forms_in})
 	active_deck = clampi(int(parsed.get("active_deck", 0)), 0, DECK_COUNT - 1)
+	collection_sort = String(parsed.get("collection_sort", "cost"))
+	if not CARD_SORTS.has(collection_sort):
+		collection_sort = "cost"
+	collection_sort_desc = bool(parsed.get("collection_sort_desc", false))
 	deck = decks[active_deck]["cards"]
 	deck_forms = decks[active_deck]["forms"]
