@@ -294,7 +294,7 @@ func test_tower_images_exist_for_both_teams() -> void:
 			var path: String = Art.TOWER_PATH % [kind, team]
 			check(FileAccess.file_exists(path), "image : " + path)
 			var img := Image.load_from_file(ProjectSettings.globalize_path(path))
-			eq(img.get_width(), 192)
+			eq(img.get_width(), 288)
 			eq(img.get_pixel(0, 0).a, 0.0, "coin transparent : " + path)
 	check(FileAccess.file_exists(Art.RUINS_PATH), "ruines")
 
@@ -313,8 +313,8 @@ func test_blue_and_red_towers_have_different_dominant_colors() -> void:
 	var red := Image.load_from_file(ProjectSettings.globalize_path(Art.TOWER_PATH % ["princess", "red"]))
 	var blue_score := 0.0
 	var red_score := 0.0
-	for y in range(0, 192, 3):
-		for x in range(0, 192, 3):
+	for y in range(0, 288, 3):
+		for x in range(0, 288, 3):
 			var cb := blue.get_pixel(x, y)
 			var cr := red.get_pixel(x, y)
 			if cb.a > 0.5:

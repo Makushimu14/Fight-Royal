@@ -260,6 +260,26 @@ func show_settings() -> void:
 	vb.add_child(_label("Réglages", 40, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
 	vb.add_child(_volume_row("Musique", Sfx.music_volume, func(v: float): Sfx.set_music_volume(v), false))
 	vb.add_child(_volume_row("Effets sonores", Sfx.sfx_volume, func(v: float): Sfx.set_sfx_volume(v), true))
+	var screen_row := HBoxContainer.new()
+	screen_row.add_theme_constant_override("separation", 14)
+	var screen_label := _label("Affichage", 22)
+	screen_label.custom_minimum_size = Vector2(190, 0)
+	screen_row.add_child(screen_label)
+	var screen_choice := OptionButton.new()
+	screen_choice.name = "DisplayChoice"
+	for text in Display.LABELS:
+		screen_choice.add_item(text)
+	screen_choice.select(Display.MODES.find(Display.mode))
+	screen_choice.custom_minimum_size = Vector2(354, 40)
+	screen_choice.add_theme_font_size_override("font_size", 17)
+	screen_choice.item_selected.connect(func(i: int): Display.set_mode(Display.MODES[i]))
+	screen_row.add_child(screen_choice)
+	vb.add_child(screen_row)
+	vb.add_child(_label("Touche F11 : plein écran ou fenêtre", 15, Color(0.7, 0.8, 0.95), HORIZONTAL_ALIGNMENT_CENTER))
+	if Display.embedded:
+		var warning := _wrapped(Display.EMBEDDED_NOTE, 17, Color(1.0, 0.7, 0.45), 560.0)
+		warning.name = "EmbeddedNote"
+		vb.add_child(warning)
 	vb.add_child(_button("Retour", func():
 		Sfx.save_settings()
 		show_main()))
