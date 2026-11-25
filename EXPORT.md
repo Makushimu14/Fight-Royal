@@ -35,4 +35,4 @@ Prérequis : Godot 4.7.1 et ses modèles d'export (Éditeur → Gérer les modè
 
 ## Version
 
-Au changement de version, mettre à jour `application/file_version` et `product_version` dans `jeu/export_presets.cfg` et dans `outils/exporter_windows.ps1`.
+Avant chaque PR de version, mettre à jour `application/file_version` et `application/product_version` dans `jeu/export_presets.cfg`. Le script d'export y lit le numéro : il n'y a rien d'autre à modifier.
