@@ -37,7 +37,7 @@ Créer un fichier `{"carte": facteur}`, par exemple `{"chevaucheur": 0.85, "tote
 - Sensibilité : une carte renforcée (x1,8) passe de 46 à 67, une carte affaiblie (x0,55) de 56 à 43, les autres bougent de 1,2 point en moyenne.
 - La durée d'une étape de simulation ne fausse pas le classement : 0,91 d'accord entre 1/15 s et 1/30 s.
 
-## Comparaison des deux IA (25/11/2026, 24 000 matchs chacune)
+## Comparaison des deux IA (25/11/2026, 24 000 matchs chacune, avant la correction ci-dessous)
 
 La première mesure utilisait l'IA au hasard, la seconde l'IA tactique « difficile » (rapport actuel). Les deux ne s'accordent qu'à 0,59 : la façon de jouer change beaucoup la force des cartes.
 
@@ -51,6 +51,50 @@ La première mesure utilisait l'IA au hasard, la seconde l'IA tactique « diffic
 - Cartes sous-évaluées : Vague Temporelle 29 → 44, Puits Maudit 30 → 45, Tornade 39 → 57.
 - **Trop fortes avec les deux IA** (verdict le plus sûr) : Colosse Ancien, Colosse de Braise, Chevalier-Dragon, Titan de Lave, Chevalier Maudit, Paladin de l'Aube.
 - **Trop faibles avec les deux IA** : Pantin Écho, Cri des Anciens.
+
+## Corriger des cartes (`reglage.py`)
+
+Un **facteur** rend une carte plus forte ou plus faible : points de vie, dégâts, boucliers, effets annexes, créatures invoquées, évolution comprise, ainsi que la part copiée par le Pantin Écho et le bonus des zones d'exaltation. Le coût, la vitesse, la portée et les capacités de héros ne changent pas. Le banc mesure la fiche corrigée telle qu'elle sera écrite.
+
+```bash
+python outils/equilibrage/reglage.py regler --cartes titan,moine --journal essais.json --essais 4
+python outils/equilibrage/reglage.py appliquer recettes.json
+```
+
+- `regler` enchaîne des essais et propose à chaque fois le facteur suivant, jusqu'à une force entre 45 et 55.
+- Une **recette** précise la correction : `{"carte": {"facteur": 0.4, "pv": 0.6, "retouches": {"champ": valeur}}}`. `pv` règle les points de vie à part, `retouches` impose des valeurs précises (durée, rayon…).
+- Une recette part des fiches actuelles : on ne l'applique qu'une fois. Les fichiers `corrections_<date>.json` gardent la trace de ce qui a été appliqué.
+
+## Première correction (25/11/2026)
+
+Les huit cartes jugées extrêmes par les deux IA ont été corrigées (`corrections_2026-11-25.json`). Force avant et après, sur 24 000 matchs :
+
+| Carte | Avant | Après | Changement principal |
+|---|---|---|---|
+| Colosse Ancien | 95,2 | 53,9 | PV 4200 → 2440, dégâts 260 → 99, frappe d'arrivée 240 → 91 |
+| Colosse de Braise | 92,5 | 52,8 | PV 3600 → 2230, dégâts 220 → 84, traînée et explosion réduites |
+| Chevalier-Dragon | 82,6 | 51,2 | PV 1800 → 1030, dégâts 170 → 97 |
+| Titan de Lave | 82,3 | 50,1 | PV 2600 → 1870, dégâts 180 → 77, aura 35 → 15 |
+| Chevalier Maudit | 73,0 | 49,2 | PV 2100 → 1410, dégâts 190 → 130 |
+| Paladin de l'Aube | 70,4 | 47,8 | PV 1900 → 1340, dégâts 165 → 115, bouclier 450 → 320 |
+| Pantin Écho | 35,9 | 45,9 | PV 300 → 600, dégâts 40 → 80, copie 50 % → 85 % |
+| Cri des Anciens | 29,7 | 43,1 | bonus 35 % → 63 %, rayon 130 → 185, durée 5 → 7 s |
+
+- Pour les trois colosses (Ancien, Braise, Lave), les points de vie ont été moins réduits que les dégâts, pour qu'ils restent des colosses : en divisant tout par le même nombre, une carte à 7 aurait eu moins de points de vie que le Titan à 5.
+- Le Cri des Anciens reste un peu faible malgré une forte hausse : l'IA exploite peut-être mal ce genre de sort.
+- Corriger les plus fortes fait monter les cartes qui les affrontaient. Les nouvelles cartes en tête sont l'Archer Fantôme, le Météore, le Chevaucheur de Foudre et la Soigneuse : elles seraient la cible d'une deuxième passe. Il reste 48 cartes sur 100 hors de la zone « correcte » (54 avant).
+
+### Effet sur le rythme des matchs
+
+Les six grosses cartes étaient celles qui faisaient tomber les tours. Après correction, entre deux IA « difficile » (24 000 matchs) :
+
+| | Avant | Après |
+|---|---|---|
+| Matchs sans aucune tour détruite | 53 % | 81 % |
+| Égalités | 7 % | 14 % |
+| Durée moyenne | 214 s | 233 s |
+
+Vérifié sur 2 400 matchs par jeu de fiches : avec les anciennes fiches, les matchs **sans** aucune des six cartes finissaient déjà à 80 % sans tour détruite. La correction n'a donc pas créé ce défaut, elle l'a rendu visible : avec les autres cartes, l'IA n'arrive pas à percer. Pistes : attaque de l'IA, dégâts des cartes qui visent les tours (le Titan de pierre reste à 35), solidité des tours. Entre un joueur et l'IA, rien n'a été mesuré.
 
 ## Limites
 
