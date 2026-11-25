@@ -17,7 +17,7 @@ import json
 import math
 import os
 import sys
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 # ---------------------------------------------------------------- arguments
 
@@ -93,6 +93,22 @@ class Rig:
         bpy.context.scene.collection.objects.link(self.root)
         self.limbs = {}  # jambes animables : (côté) -> (cylindre, pied, y de la hanche)
         self.upper = None
+        # forme des jambes (hauteur de hanche et de cheville, longueur, avancée du pied au repos, foulée, levée)
+        self.leg = {"hip": 0.33, "ankle": 0.07, "length": 0.26, "foot_x": 0.06, "stride": 0.22, "lift": 0.11}
+        self.upper_base = 0.0  # rehaussement permanent du haut du corps
+        self.arm_parts = {-1: [], 1: []}  # objets de chaque bras (-1 = droit, côté de l'arme), arme comprise
+        self.shoulder = {}  # côté -> position de l'épaule (centre de rotation)
+        self.pivots = {}
+        self.held = None  # objet tenu orientable à part : {"names", "hand"} (marteau des golems)
+
+    def snapshot(self):
+        return {o.name for o in self.root.children}
+
+    def tag_arms(self, before):
+        """Range dans le bras du bon côté tous les objets créés depuis `before` (d'après leur côté y)."""
+        for o in self.root.children:
+            if o.name not in before:
+                self.arm_parts[-1 if o.location.y < 0.0 else 1].append(o.name)
 
     def add(self, obj, color, rough=0.6, metal=0.0, emit=0.0, smooth=True, bevel=0.0, outline=True):
         obj.parent = self.root
@@ -203,10 +219,13 @@ def build_humanoid(rig, spec):
     rig.sphere((0, 0, 0.5), (0.25 * w, 0.28 * w, 0.31), body, rough=0.7)
     rig.cylinder((0, 0, 0.36), 0.27 * w, 0.06, accent if spec.get("belt", True) else body, scale_xy=(1.0, 1.05), rough=0.7)
     # bras
+    before_arms = rig.snapshot()
     for s in (-1, 1):
+        rig.shoulder[s] = (0.0, 0.31 * s * w, 0.57)
         rig.sphere((0.0, 0.31 * s * w, 0.57), (0.1, 0.1, 0.1), body, rough=0.7)
         rig.cylinder((0.07, 0.33 * s * w, 0.47), 0.065, 0.2, body, rot=(math.radians(-14 * s), math.radians(20), 0), rough=0.7)
         rig.sphere((0.12, 0.35 * s * w, 0.38), 0.075, skin, rough=0.6)
+    rig.tag_arms(before_arms)
     # tête
     rig.sphere((0.02, 0, 0.93), (0.27, 0.27, 0.27), skin, rough=0.55)
     for s in (-1, 1):
@@ -295,6 +314,7 @@ def build_humanoid(rig, spec):
             rig.sphere((0.0, 0.33 * s * w, 0.62), (0.13, 0.12, 0.09), metal, rough=0.5, metal=0.3)
 
     # arme dans la main droite (côté -y)
+    before_weapons = rig.snapshot()
     weapon = spec.get("weapon", "none")
     wcol = col(spec, "weapon_color", (0.82, 0.85, 0.92))
     hand = (0.12, -0.35 * w, 0.38)
@@ -344,6 +364,7 @@ def build_humanoid(rig, spec):
         rig.cylinder((0.2, 0.37 * w, 0.5), 0.24, 0.05, scol, rot=(0, math.radians(90), 0), scale_xy=(1.0, 1.15), rough=0.5)
         rig.cylinder((0.225, 0.37 * w, 0.5), 0.26, 0.025, metal, rot=(0, math.radians(90), 0), scale_xy=(1.0, 1.15), rough=0.5, metal=0.3)
         rig.sphere((0.25, 0.37 * w, 0.5), 0.06, metal, rough=0.45, metal=0.3)
+    rig.tag_arms(before_weapons)
 
 
 def build_ghost(rig, spec):
@@ -364,9 +385,12 @@ def build_ghost(rig, spec):
         rig.sphere((0.345, 0.1 * sd, z0 + 0.99), (0.02, 0.02, 0.035), eye, emit=4.0, outline=False)
     rig.sphere((0.33, 0.0, z0 + 0.82), (0.04, 0.07, 0.05), (0.08, 0.06, 0.12), rough=0.5, outline=False)
     # bras fantomatiques
+    before_arms = rig.snapshot()
     for sd in (-1, 1):
+        rig.shoulder[sd] = (0.05, 0.36 * sd, z0 + 0.64)
         rig.sphere((0.05, 0.36 * sd, z0 + 0.5), (0.09, 0.09, 0.2), sheet, emit=0.5)
         rig.sphere((0.12, 0.38 * sd, z0 + 0.34), 0.08, sheet, emit=0.6)
+    rig.tag_arms(before_arms)
     # couronne
     rig.cylinder((0.05, 0.0, z0 + 1.22), 0.2, 0.09, gold, rough=0.35)
     for k in range(5):
@@ -381,10 +405,14 @@ def build_golem(rig, spec):
     light = tuple(min(1.0, c * 1.15) for c in stone)
     moss = col(spec, "accent", (0.35, 0.55, 0.28))
     glow = col(spec, "glow", (1.0, 0.8, 0.25))
-    # jambes courtes et larges
+    # vraies jambes : une cuisse épaisse et un gros pied de pierre par côté (animées par la marche) ; le torse est rehaussé
+    rig.leg = {"hip": 0.52, "ankle": 0.09, "length": 0.42, "foot_x": 0.07, "stride": 0.27, "lift": 0.15}
+    rig.upper_base = 0.14
     for s in (-1, 1):
-        rig.cube((0.0, 0.22 * s, 0.2), (0.17, 0.15, 0.2), dark, bevel=0.07, rough=0.95)
-        rig.cube((0.08, 0.22 * s, 0.06), (0.22, 0.18, 0.07), stone, bevel=0.05, rough=0.95)
+        hip_y = 0.25 * s
+        thigh = rig.cylinder((0.0, hip_y, 0.31), 0.13, 0.42, dark, rough=0.95)
+        foot = rig.cube((0.07, hip_y, 0.09), (0.22, 0.16, 0.09), stone, bevel=0.06, rough=0.95)
+        rig.limbs[s] = (thigh, foot, hip_y)
     # torse arrondi
     rig.sphere((0.0, 0.0, 0.66), (0.36, 0.42, 0.34), stone, rough=0.95)
     rig.sphere((0.12, 0.0, 0.5), (0.3, 0.36, 0.22), dark, rough=0.95)
@@ -392,10 +420,13 @@ def build_golem(rig, spec):
     for p in ((-0.12, 0.24, 0.98), (0.1, -0.28, 0.92), (-0.24, -0.1, 0.5), (0.3, 0.2, 0.55)):
         rig.sphere(p, (0.12, 0.1, 0.045), moss, rough=0.9)
     # épaules et bras énormes
+    before_arms = rig.snapshot()
     for s in (-1, 1):
+        rig.shoulder[s] = (0.0, 0.5 * s, 0.86)
         rig.sphere((0.0, 0.5 * s, 0.86), (0.23, 0.2, 0.2), stone, rough=0.95)
         rig.sphere((0.12, 0.58 * s, 0.52), (0.16, 0.14, 0.27), dark, rough=0.95)
         rig.sphere((0.2, 0.6 * s, 0.24), (0.2, 0.17, 0.18), stone, rough=0.95)
+    rig.tag_arms(before_arms)
     # tête
     rig.sphere((0.16, 0.0, 1.06), (0.24, 0.26, 0.21), stone, rough=0.95)
     rig.cube((0.3, 0.0, 1.14), (0.1, 0.24, 0.05), dark, bevel=0.03, rough=0.95)
@@ -404,26 +435,28 @@ def build_golem(rig, spec):
     rig.cube((0.35, 0.0, 0.95), (0.03, 0.12, 0.025), dark, rough=0.95)
     rig.sphere((-0.06, 0.1, 1.27), (0.13, 0.11, 0.05), moss, rough=0.9)
     # marteau posé sur l'épaule droite
+    before_weapons = rig.snapshot()
     if spec.get("weapon", "hammer") == "hammer":
         hand = (0.2, -0.6, 0.24)
         rig.cylinder((hand[0] - 0.08, hand[1] - 0.02, hand[2] + 0.5), 0.06, 1.1, (0.42, 0.28, 0.15), rot=(0, math.radians(-28), 0), rough=0.8)
         head = (hand[0] - 0.4, hand[1] - 0.05, hand[2] + 1.05)
         rig.cube(head, (0.17, 0.27, 0.17), dark, bevel=0.06, rough=0.9)
         rig.cube((head[0], head[1], head[2]), (0.18, 0.28, 0.06), stone, bevel=0.03, rough=0.9)
+        held = [o.name for o in rig.root.children if o.name not in before_weapons]
+        rig.tag_arms(before_weapons)
+        rig.held = {"names": held, "hand": hand}
 
 
-# ---------------------------------------------------------------- cycle de marche
+# ---------------------------------------------------------------- cycle de marche et attaque
 
 WALK_FRAMES = 4  # images par cycle de marche (phases 0, 90, 180, 270 degrés)
-HIP_Z = 0.33
-ANKLE_Z = 0.07
-LEG_LEN = 0.26
-STRIDE = 0.22  # amplitude avant/arrière du pied
-LIFT = 0.11  # hauteur du pied pendant le balancement
+ATTACK_FRAMES = 3  # préparation, frappe, retour
+# Les images d'attaque sont plus larges (armes levées ou abattues) à la même échelle ; le jeu agrandit son cadre d'autant.
+ATTACK_FRAME_SCALE = 1.35
 
 
 def split_upper(rig):
-    """Regroupe tout ce qui n'est pas une jambe sous un objet « haut du corps » qu'on pourra faire rebondir."""
+    """Regroupe le haut du corps sous un objet qu'on peut faire rebondir et pencher, et chaque bras sous un pivot à l'épaule."""
     legs = set()
     for leg, foot, _y in rig.limbs.values():
         legs.add(leg.name)
@@ -434,30 +467,127 @@ def split_upper(rig):
     for o in list(rig.root.children):
         if o is not rig.upper and o.name not in legs:
             o.parent = rig.upper
+    for side, names in rig.arm_parts.items():
+        if not names or side not in rig.shoulder:
+            continue
+        pivot = bpy.data.objects.new("arm%d" % side, None)
+        bpy.context.scene.collection.objects.link(pivot)
+        pivot.parent = rig.upper
+        shoulder = Vector(rig.shoulder[side])
+        pivot.location = shoulder
+        for name in names:
+            o = bpy.data.objects[name]
+            o.parent = pivot
+            o.matrix_parent_inverse = Matrix.Translation(-shoulder)
+        rig.pivots[side] = pivot
+    rig.held_pivot = None
+    if rig.held is not None and -1 in rig.pivots:
+        hand = Vector(rig.held["hand"])
+        grip = bpy.data.objects.new("held", None)
+        bpy.context.scene.collection.objects.link(grip)
+        grip.parent = rig.pivots[-1]
+        grip.location = hand - Vector(rig.shoulder[-1])
+        for name in rig.held["names"]:
+            o = bpy.data.objects[name]
+            o.parent = grip
+            o.matrix_parent_inverse = Matrix.Translation(-hand)
+        rig.held_pivot = grip
+    rig.rest = {s_: (leg.location.copy(), leg.rotation_euler.copy(), leg.scale.copy(), foot.location.copy())
+                for s_, (leg, foot, _y) in rig.limbs.items()}
+    rig.upper.location = (0.0, 0.0, rig.upper_base)
+
+
+def place_leg(rig, side, ax, az, hip_lift):
+    """Place le pied en (ax, az) et étire la jambe entre la hanche et ce pied."""
+    leg, foot, hip_y = rig.limbs[side]
+    hip = rig.leg["hip"] + hip_lift
+    foot.location = (ax, hip_y, az)
+    dx, dz = ax, az - hip
+    leg.location = (ax * 0.5, hip_y, (az + hip) * 0.5)
+    leg.rotation_euler = (0.0, math.atan2(dx, dz), 0.0)
+    leg.scale = (leg.scale[0], leg.scale[1], math.hypot(dx, dz) / rig.leg["length"])
+
+
+def rest_pose(rig):
+    for side, (leg, foot, _y) in rig.limbs.items():
+        loc, rot, scale, floc = rig.rest[side]
+        leg.location, leg.rotation_euler, leg.scale, foot.location = loc, rot, scale, floc
+    for side, pivot in rig.pivots.items():
+        pivot.location = Vector(rig.shoulder[side])
+        pivot.rotation_euler = (0.0, 0.0, 0.0)
+    if rig.held_pivot is not None:
+        rig.held_pivot.rotation_euler = (0.0, 0.0, 0.0)
+    rig.upper.location = (0.0, 0.0, rig.upper_base)
+    rig.upper.rotation_euler = (0.0, 0.0, 0.0)
 
 
 def pose_walk(rig, spec, phase):
-    """Pose le personnage à la phase `phase` (radians) du cycle de marche : jambes qui se croisent, corps qui rebondit."""
+    """Pose à la phase `phase` (radians) du cycle de marche : jambes qui se croisent, corps qui rebondit."""
+    rest_pose(rig)
     build = spec.get("build", "normal")
     bob = 0.0
-    if build == "golem":
-        bob = 0.045 * math.cos(2.0 * phase)
-        rig.upper.rotation_euler = (0.06 * math.sin(phase), 0.0, 0.0)  # balancement d'un côté à l'autre
-    elif build == "ghost":
+    roll = 0.0
+    if build == "ghost":
         bob = 0.07 * math.sin(phase)
     else:
-        bob = 0.03 * math.cos(2.0 * phase)
-        for s, (leg, foot, hip_y) in rig.limbs.items():
-            ph = phase + (0.0 if s < 0 else math.pi)
-            ax = 0.06 + STRIDE * math.sin(ph)
-            az = ANKLE_Z + LIFT * max(0.0, math.cos(ph))
-            foot.location = (ax, hip_y, az)
-            dx, dz = ax - 0.0, az - (HIP_Z + bob)
-            dist = math.hypot(dx, dz)
-            leg.location = (ax * 0.5, hip_y, (az + HIP_Z + bob) * 0.5)
-            leg.rotation_euler = (0.0, math.atan2(dx, dz), 0.0)
-            leg.scale = (leg.scale[0], leg.scale[1], dist / LEG_LEN)
-    rig.upper.location = (0.0, 0.0, bob)
+        bob = (0.04 if build == "golem" else 0.03) * math.cos(2.0 * phase)
+        if build == "golem":
+            roll = 0.07 * math.sin(phase)  # le colosse se balance d'un pied sur l'autre
+        for side in rig.limbs:
+            ph = phase + (0.0 if side < 0 else math.pi)
+            ax = rig.leg["foot_x"] + rig.leg["stride"] * math.sin(ph)
+            az = rig.leg["ankle"] + rig.leg["lift"] * max(0.0, math.cos(ph))
+            place_leg(rig, side, ax, az, bob)
+        for side, pivot in rig.pivots.items():
+            swing = 14.0 if build == "golem" else 9.0
+            pivot.rotation_euler = (0.0, math.radians(swing * math.sin(phase) * side), 0.0)
+    rig.upper.location = (0.0, 0.0, rig.upper_base + bob)
+    rig.upper.rotation_euler = (roll, 0.0, 0.0)
+
+
+# Poses d'attaque : (angle du bras droit, angle du bras gauche, recul du bras droit, inclinaison du buste), en degrés.
+# Un angle négatif lève le bras vers l'avant puis au-dessus de la tête ; une inclinaison positive penche vers l'avant.
+# Direction voulue de l'objet tenu pendant les 3 images (0 = comme au repos, en arrière et vers le haut ; 125 = abattu devant).
+HELD_ANGLES = [-15, 125, 60]
+
+ATTACK_POSES = {
+    "melee": [(-125, 10, 0.0, -11), (38, -12, 0.0, 18), (6, 0, 0.0, 6)],
+    "dagger": [(-110, -30, 0.0, -9), (34, -85, 0.0, 16), (0, -20, 0.0, 5)],
+    "bow": [(-28, -32, -0.16, -4), (-28, -32, 0.05, -10), (-12, -16, 0.0, -3)],
+    "crossbow": [(-20, -18, -0.06, 2), (-34, -26, -0.12, -12), (-16, -10, -0.03, -4)],
+    "staff": [(-70, -30, 0.0, -9), (42, -55, 0.0, 15), (8, -14, 0.0, 4)],
+    "golem": [(-135, -135, 0.0, -14), (22, 22, 0.0, 24), (-28, -28, 0.0, 9)],
+    "ghost": [(-105, -105, 0.0, -14), (25, 25, 0.0, 26), (-25, -25, 0.0, 8)],
+}
+
+
+def attack_style(spec):
+    build = spec.get("build", "normal")
+    if build in ("golem", "ghost"):
+        return build
+    weapon = spec.get("weapon", "none")
+    return weapon if weapon in ("dagger", "bow", "crossbow", "staff") else "melee"
+
+
+def pose_attack(rig, spec, frame):
+    """Image `frame` de l'attaque : 0 préparation, 1 frappe, 2 retour. Les pieds se plantent en position de combat."""
+    rest_pose(rig)
+    right, left, pull, lean = ATTACK_POSES[attack_style(spec)][frame]
+    for side, angle in ((-1, right), (1, left)):
+        if side in rig.pivots:
+            pivot = rig.pivots[side]
+            pivot.rotation_euler = (0.0, math.radians(angle), 0.0)
+            if side < 0:
+                pivot.location = Vector(rig.shoulder[side]) + Vector((pull, 0.0, 0.0))
+    if rig.held_pivot is not None:
+        # on retire la rotation du bras pour que l'objet tenu prenne exactement la direction voulue
+        rig.held_pivot.rotation_euler = (0.0, math.radians(HELD_ANGLES[frame] - right), 0.0)
+    lunge = (0.0, 0.07, 0.03)[frame]
+    for side in rig.limbs:
+        ax = rig.leg["foot_x"] + (rig.leg["stride"] * 0.55 + lunge if side > 0 else -rig.leg["stride"] * 0.45)
+        place_leg(rig, side, ax, rig.leg["ankle"], 0.0)
+    rig.upper.location = ((-0.02, 0.07, 0.02)[frame], 0.0, rig.upper_base)
+    rig.upper.rotation_euler = (0.0, math.radians(lean), 0.0)
 
 
 # ---------------------------------------------------------------- scène, caméra, rendu
@@ -561,6 +691,15 @@ def main():
             for k in range(8):
                 rig.root.rotation_euler = (0, 0, math.radians(-45 * k))
                 render(os.path.join(out, "units", cid, "walk_%d_%d.png" % (k, f)))
+    if opts["only"] in ("all", "attack"):
+        sc.render.resolution_x = int(round(opts["size"] * ATTACK_FRAME_SCALE))
+        sc.render.resolution_y = sc.render.resolution_x
+        aim_camera(cam, 52.0, framing * ATTACK_FRAME_SCALE, 0.5 * size_k)
+        for f in range(ATTACK_FRAMES):
+            pose_attack(rig, spec, f)
+            for k in range(8):
+                rig.root.rotation_euler = (0, 0, math.radians(-45 * k))
+                render(os.path.join(out, "units", cid, "atk_%d_%d.png" % (k, f)))
     print("FR_CHAR_OK", cid)
 
 

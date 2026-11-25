@@ -5,6 +5,9 @@ extends RefCounted
 const UNIT_PATH := "res://art/units/%s/dir_%d.png"
 const WALK_PATH := "res://art/units/%s/walk_%d_%d.png"
 const WALK_FRAMES := 4  # images par cycle de marche (voir outils/blender/fr_char.py)
+const ATTACK_PATH := "res://art/units/%s/atk_%d_%d.png"
+const ATTACK_FRAMES := 3  # préparation, frappe, retour
+const ATTACK_SCALE := 1.35  # identique à ATTACK_FRAME_SCALE dans outils/blender/fr_char.py
 const CARD_PATH := "res://art/cards/%s.png"
 const ARENA_PATH := "res://art/arena/background.png"
 const TOWER_PATH := "res://art/towers/%s_%s.png"
@@ -23,6 +26,7 @@ const SPRITE_PER_RADIUS := 6.0
 
 static var _units := {}
 static var _walks := {}
+static var _attacks := {}
 static var _cards := {}
 static var _props := {}
 
@@ -51,26 +55,43 @@ static func unit_textures(id: String) -> Array:
 	return list
 
 
-# Images de marche d'une troupe : WALK_FRAMES x 8 directions, rangées à l'indice image * 8 + direction.
-# Tableau vide si la troupe n'a pas de cycle de marche (elle garde alors l'image fixe et le rebond par code).
-static func walk_textures(id: String) -> Array:
+# Images animées d'une troupe : `frames` images x 8 directions, rangées à l'indice image * 8 + direction.
+# Tableau vide si une image manque (la troupe garde alors l'image fixe et les animations par code).
+static func _frame_set(id: String, pattern: String, frames: int, cache: Dictionary) -> Array:
 	if id == "":
 		return []
-	if _walks.has(id):
-		return _walks[id]
+	if cache.has(id):
+		return cache[id]
 	var list: Array = []
-	for f in WALK_FRAMES:
+	var complete := true
+	for f in frames:
 		for k in DIRECTIONS:
-			var path := WALK_PATH % [id, k, f]
-			if not ResourceLoader.exists(path):
-				list = []
-				break
-			list.append(load(path))
-		if list.size() != (f + 1) * DIRECTIONS:
-			list = []
-			break
-	_walks[id] = list
+			var path := pattern % [id, k, f]
+			if complete and ResourceLoader.exists(path):
+				list.append(load(path))
+			else:
+				complete = false
+	if not complete:
+		list = []
+	cache[id] = list
 	return list
+
+
+# Cycle de marche (voir outils/blender/fr_char.py).
+static func walk_textures(id: String) -> Array:
+	return _frame_set(id, WALK_PATH, WALK_FRAMES, _walks)
+
+
+# Attaque : préparation, frappe, retour. Ces images couvrent un cadre ATTACK_SCALE fois plus large.
+static func attack_textures(id: String) -> Array:
+	return _frame_set(id, ATTACK_PATH, ATTACK_FRAMES, _attacks)
+
+
+# Cadre d'une image d'attaque : même centre et même échelle que l'image normale, en plus grand.
+static func attack_rect(radius: float) -> Rect2:
+	var r := sprite_rect(radius)
+	var size := r.size * ATTACK_SCALE
+	return Rect2(r.get_center() - size / 2.0, size)
 
 
 static func has_unit_art(id: String) -> bool:
@@ -142,5 +163,6 @@ static func _prop(path: String):
 static func clear_cache() -> void:
 	_units = {}
 	_walks = {}
+	_attacks = {}
 	_cards = {}
 	_props = {}
