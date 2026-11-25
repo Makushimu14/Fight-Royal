@@ -276,6 +276,10 @@ func show_settings() -> void:
 	screen_row.add_child(screen_choice)
 	vb.add_child(screen_row)
 	vb.add_child(_label("Touche F11 : plein écran ou fenêtre", 15, Color(0.7, 0.8, 0.95), HORIZONTAL_ALIGNMENT_CENTER))
+	if Display.embedded:
+		var warning := _wrapped(Display.EMBEDDED_NOTE, 17, Color(1.0, 0.7, 0.45), 560.0)
+		warning.name = "EmbeddedNote"
+		vb.add_child(warning)
 	vb.add_child(_button("Retour", func():
 		Sfx.save_settings()
 		show_main()))

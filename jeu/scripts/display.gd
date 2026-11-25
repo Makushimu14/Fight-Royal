@@ -8,15 +8,20 @@ const MODES := ["fullscreen", "window_large", "window_small"]
 const LABELS := ["Plein écran", "Grande fenêtre (jusqu'à 1920×1080)", "Petite fenêtre (1280×720)"]
 const SIZES := {"window_large": Vector2i(1920, 1080), "window_small": Vector2i(1280, 720)}
 const TITLE_BAR := 40  # place gardée pour la barre de titre de la fenêtre
+# Message affiché quand le jeu tourne à l'intérieur de l'éditeur Godot, où il ne peut pas changer de taille.
+const EMBEDDED_NOTE := "Le jeu est affiché à l'intérieur de l'éditeur Godot : il ne peut pas changer de taille. Dans l'onglet « Jeu » de l'éditeur, ouvre le menu ⋮ et décoche l'intégration du jeu au prochain lancement (« Embed Game on Next Play »), puis relance. L'exécutable n'est pas concerné."
 
 var mode := "fullscreen"
 var save_path := "user://display.json"
 var enabled := true  # faux sans fenêtre (tests) ou pendant les captures : on ne touche pas à la fenêtre
 var _last_window := "window_large"
+var embedded := false  # jeu intégré à la fenêtre de l'éditeur Godot
+var _note: CanvasLayer
 
 
 func _ready() -> void:
 	enabled = should_control_window(DisplayServer.get_name(), OS.get_cmdline_user_args(), OS.get_cmdline_args())
+	embedded = Engine.is_embedded_in_editor()
 	load_settings()
 	apply()
 
@@ -40,7 +45,8 @@ static func window_size_for(kind: String, usable: Vector2i) -> Vector2i:
 
 
 func apply() -> void:
-	if not enabled:
+	# dans l'éditeur, Godot refuse tout changement de fenêtre : le choix reste sauvegardé pour les lancements normaux
+	if not enabled or embedded:
 		return
 	if mode == "fullscreen":
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
@@ -70,7 +76,28 @@ func toggle_fullscreen() -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F11:
 		toggle_fullscreen()
+		if embedded:
+			show_embedded_note()
 		get_viewport().set_input_as_handled()
+
+
+# Explication affichée quelques secondes quand F11 ne peut rien faire.
+func show_embedded_note(seconds: float = 9.0) -> void:
+	if _note != null and is_instance_valid(_note):
+		return
+	_note = CanvasLayer.new()
+	_note.layer = 100
+	var panel := PanelContainer.new()
+	panel.position = Vector2(190, 90)
+	var label := Label.new()
+	label.text = EMBEDDED_NOTE
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.custom_minimum_size = Vector2(900, 0)
+	label.add_theme_font_size_override("font_size", 20)
+	panel.add_child(label)
+	_note.add_child(panel)
+	add_child(_note)
+	get_tree().create_timer(seconds).timeout.connect(_note.queue_free)
 
 
 func save_settings() -> void:

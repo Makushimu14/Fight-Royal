@@ -18,6 +18,7 @@ func before_each() -> void:
 
 
 func after_each() -> void:
+	Display.embedded = false
 	DirAccess.remove_absolute(Display.save_path)
 	Display.save_path = _saved_path
 	Display.mode = _saved_mode
@@ -117,3 +118,34 @@ func test_large_images_are_sharp_at_1080p() -> void:
 	check(Art.arena_texture().get_width() >= int(1080 * 1.5), "arène")
 	var king: Texture2D = Art.tower_texture("king", 0)
 	check(king.get_width() >= int(Art.tower_rect(32.0).size.x * 1.5), "tour du roi : %d px" % king.get_width())
+
+
+# Lancé depuis l'éditeur, le jeu est intégré à sa fenêtre : Godot refuse de le redimensionner. Le jeu doit le dire.
+func test_settings_explain_why_nothing_changes_inside_the_editor() -> void:
+	Display.embedded = true
+	var menu: Control = load("res://scenes/menu.tscn").instantiate()
+	host.add_child(menu)
+	menu.show_settings()
+	var note: Label = menu.content.find_child("EmbeddedNote", true, false)
+	check(note != null, "avertissement affiché")
+	check(note.text.contains("Embed Game on Next Play") and note.autowrap_mode != TextServer.AUTOWRAP_OFF)
+	Display.embedded = false
+	menu.show_settings()
+	check(menu.content.find_child("EmbeddedNote", true, false) == null, "pas d'avertissement hors de l'éditeur")
+	host.remove_child(menu)
+	menu.free()
+
+
+func test_f11_inside_the_editor_shows_the_explanation_once() -> void:
+	Display.embedded = true
+	var key := InputEventKey.new()
+	key.keycode = KEY_F11
+	key.pressed = true
+	Display._input(key)
+	var first = Display._note
+	check(first != null and is_instance_valid(first), "message affiché")
+	Display._input(key)
+	check(Display._note == first, "un seul message à la fois")
+	first.queue_free()
+	Display._note = null
+	eq(Display.mode, "fullscreen", "le choix reste mémorisé pour les lancements normaux")

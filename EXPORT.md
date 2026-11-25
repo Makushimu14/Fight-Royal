@@ -18,6 +18,7 @@ Prérequis : Godot 4.7.1 et ses modèles d'export (Éditeur → Gérer les modè
 - `tests/*` et les fichiers `.uid` exclus.
 - Sauvegardes (profil, ligue) dans `user://` : `%APPDATA%\Godot\app_userdata\Fight Royal\`, donc hors du dossier du jeu.
 - Affichage : plein écran au lancement, à la résolution de l'écran (1920×1080 sur un écran de cette taille). Dans Réglages : plein écran, grande fenêtre (jusqu'à 1920×1080, réduite en 16:9 si elle ne tient pas) ou petite fenêtre (1280×720) ; touche F11 pour basculer. Choix sauvegardé dans `user://display.json`.
+- **Lancé depuis l'éditeur Godot**, le jeu est par défaut intégré à la fenêtre de l'éditeur et ne peut alors changer ni de taille ni de mode (journal : `Embedded window only supports Windowed mode`). Pour tester l'affichage : onglet « Jeu » de l'éditeur, menu ⋮, décocher « Embed Game on Next Play », puis relancer. Le jeu l'indique dans Réglages et quand on appuie sur F11. L'exécutable exporté n'est pas concerné.
 - Le jeu est conçu sur une base de 1280×720 mise à l'échelle (`canvas_items`) : textes et formes sont redessinés à la vraie résolution. Le fond du menu (1920×1080), l'arène (1620×780) et les tours (288 px) sont rendus assez grands pour la 1080p.
 
 ## Icône
