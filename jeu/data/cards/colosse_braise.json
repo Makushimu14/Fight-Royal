@@ -4,8 +4,8 @@
 	"rarity": "légendaire",
 	"type": "troop",
 	"cost": 7,
-	"hp": 3600,
-	"dmg": 220,
+	"hp": 2230,
+	"dmg": 84,
 	"range": 8,
 	"speed": 22,
 	"atk_speed": 1.8,
@@ -21,19 +21,19 @@
 	"trail": {
 		"radius": 34,
 		"time": 2.5,
-		"dps": 40,
+		"dps": 15,
 		"interval": 0.4
 	},
 	"death_blast": {
 		"radius": 120,
-		"dmg": 160
+		"dmg": 61
 	},
 	"evolution": {
 		"cycles": 1,
 		"trail": {
 			"radius": 48,
 			"time": 4.0,
-			"dps": 60,
+			"dps": 23,
 			"interval": 0.4
 		}
 	},

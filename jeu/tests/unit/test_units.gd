@@ -616,26 +616,31 @@ func test_spell_hero_mark_expires() -> void:
 
 # ---------- Copie ----------
 
-func test_echo_copies_last_troop_at_half_stats() -> void:
+func test_echo_copies_a_share_of_the_last_troop() -> void:
 	a.last_troop[0] = "brute"
+	var brute: Dictionary = a.cards["brute"]
+	var share: float = float(a.cards["pantin_echo"]["echo_frac"])
 	var e := put(0, "pantin_echo", Vector2(400, 300))
 	eq(e.d["name"], "Écho")
-	near(e.max_hp, 450.0, 0.01)
-	near(float(e.d["dmg"]), 125.0, 0.01)
-	near(float(e.d["range"]), 8.0)
+	near(e.max_hp, float(brute["hp"]) * share, 0.01)
+	near(float(e.d["dmg"]), float(brute["dmg"]) * share, 0.01)
+	near(float(e.d["range"]), float(brute["range"]))
 
 
 func test_echo_without_previous_troop_keeps_own_stats() -> void:
 	var e := put(0, "pantin_echo", Vector2(400, 300))
 	eq(e.d["name"], "Pantin Écho")
-	near(e.max_hp, 300.0, 0.01)
+	near(e.max_hp, float(a.cards["pantin_echo"]["hp"]), 0.01)
 
 
 func test_echo_evolved_copies_more() -> void:
 	evolved("pantin_echo")
 	a.last_troop[0] = "brute"
+	var card: Dictionary = a.cards["pantin_echo"]
+	var share: float = float(card["evolution"]["echo_frac"])
+	check(share > float(card["echo_frac"]), "l'évolution copie davantage")
 	var e := put(0, "pantin_echo", Vector2(400, 300))
-	near(e.max_hp, 675.0, 0.01, "75 pour cent des PV")
+	near(e.max_hp, float(a.cards["brute"]["hp"]) * share, 0.01)
 
 
 func test_last_troop_tracking() -> void:

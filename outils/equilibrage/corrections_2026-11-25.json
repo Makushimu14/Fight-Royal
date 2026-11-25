@@ -1,0 +1,45 @@
+{
+ "colosse_ancien": {
+  "facteur": 0.38,
+  "pv": 0.58
+ },
+ "colosse_braise": {
+  "facteur": 0.38,
+  "pv": 0.62
+ },
+ "titan_lave": {
+  "facteur": 0.43,
+  "pv": 0.72
+ },
+ "chevalier_dragon": {
+  "facteur": 0.572
+ },
+ "chevalier_maudit": {
+  "facteur": 0.672
+ },
+ "paladin": {
+  "facteur": 0.706
+ },
+ "pantin_echo": {
+  "facteur": 2.0,
+  "retouches": {
+   "echo_frac": 0.85,
+   "evolution": {
+    "echo_frac": 0.95
+   }
+  }
+ },
+ "cri_anciens": {
+  "facteur": 1.8,
+  "retouches": {
+   "area": 185,
+   "zone_radius": 185,
+   "zone_time": 7.0,
+   "evolution": {
+    "area": 215,
+    "zone_radius": 215,
+    "zone_time": 9.5
+   }
+  }
+ }
+}

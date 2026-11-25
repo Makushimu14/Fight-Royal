@@ -54,6 +54,20 @@ static func adjust_card(card: Dictionary, factor: float) -> void:
 		card["zone_time"] = float(card["zone_time"]) * factor
 
 
+# Un réglage est un facteur, ou une fiche de carte complète qui remplace l'originale (outils/equilibrage/reglage.py).
+static func apply_adjustment(cards: Dictionary, id: String, value: Variant) -> void:
+	if not value is Dictionary:
+		adjust_card(cards[id], float(value))
+		return
+	var card: Dictionary = (value as Dictionary).duplicate(true)
+	CardDB._convert_colors(card)
+	for key in ["cost", "count"]:
+		if card.has(key):
+			card[key] = int(card[key])
+	card["id"] = id
+	cards[id] = card
+
+
 static func play(parent: Node, cards: Dictionary, config: Dictionary, step: float) -> Dictionary:
 	var arena = MainScene.instantiate()
 	arena.sim_config = config
@@ -93,7 +107,7 @@ func _ready() -> void:
 			return
 		for id in adjust:
 			if cards.has(id):
-				adjust_card(cards[id], float(adjust[id]))
+				apply_adjustment(cards, id, adjust[id])
 	var out := FileAccess.open(out_path, FileAccess.WRITE)
 	if out == null:
 		push_error("Impossible d'écrire " + out_path)

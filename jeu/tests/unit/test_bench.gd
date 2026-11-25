@@ -154,3 +154,30 @@ func test_a_hugely_boosted_deck_wins() -> void:
 		if r["winner"] == (1 if swapped else 0):
 			wins += 1
 	check(wins >= 5, "le deck renforcé gagne : %d sur 6" % wins)
+
+
+# reglage.py envoie des fiches complètes : le banc doit les lire comme celles du dossier des cartes.
+func test_a_full_card_replaces_the_original() -> void:
+	var cards := CardDB.load_all()
+	var raw: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/paladin.json"))
+	raw["hp"] = 999
+	Bench.apply_adjustment(cards, "paladin", raw)
+	eq(int(cards["paladin"]["hp"]), 999)
+	eq(cards["paladin"]["id"], "paladin")
+	eq(typeof(cards["paladin"]["color"]), TYPE_COLOR)
+	eq(typeof(cards["paladin"]["cost"]), TYPE_INT)
+	eq(typeof(raw["color"]), TYPE_ARRAY, "le réglage reçu n'est pas modifié")
+
+
+func test_a_number_still_scales_the_card() -> void:
+	var cards := CardDB.load_all()
+	var hp := float(cards["titan"]["hp"])
+	Bench.apply_adjustment(cards, "titan", 0.5)
+	near(float(cards["titan"]["hp"]), hp * 0.5, 0.01)
+
+
+# La zone dessinée sous la souris (« area ») doit être la zone réellement exaltée.
+func test_rage_spell_preview_matches_its_zone() -> void:
+	var cry: Dictionary = CardDB.load_all()["cri_anciens"]
+	near(float(cry["area"]), float(cry["zone_radius"]))
+	near(float(cry["evolution"]["area"]), float(cry["evolution"]["zone_radius"]))

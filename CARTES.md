@@ -12,7 +12,7 @@ Chaque carte existe en trois formes : normale, évolution (après un cycle de la
 | Colosse de Rouille | troupe, rare, 6 | Vise les tours ; libère 3 Ferrailleurs à sa mort | 5 Ferrailleurs | Séisme : dégâts et étourdissement |
 | Roi Fantôme | troupe, légendaire, 5 | Ressuscite une fois à 50 % | Ressuscite deux fois | Terreur : étourdit les ennemis proches |
 | Braisillon | troupe, commune, 2 | Rapide, laisse une traînée de feu | Traînée plus large et plus longue | Embrasement : zone de feu |
-| Pantin Écho | troupe, épique, 3 | Copie la dernière troupe alliée à 50 % | 75 % | Réplique : clone temporaire |
+| Pantin Écho | troupe, épique, 3 | Copie la dernière troupe alliée à 85 % | 95 % | Réplique : clone temporaire |
 | Phare Sombre | bâtiment, rare, 4 | Attire les troupes ennemies, dure 30 s | Ralentit les ennemis proches | Impulsion : repousse les troupes |
 | Éclair en Chaîne | sort, commune, 3 | Frappe 4 cibles, dégâts décroissants | 6 cibles | Zone cliquable : frappe de zone étourdissante |
 | Vague Temporelle | sort, épique, 4 | Ralentit toutes les troupes d'une zone | Zone et durée plus grandes | Zone cliquable : fige les troupes |
@@ -42,7 +42,7 @@ Chaque carte existe en trois formes : normale, évolution (après un cycle de la
 | Lutins Voltigeurs | troupe, commune, 3 | Essaim de 4, rapides et fragiles | 6 lutins | Piqué général : frappe de zone (120) |
 | Mage des Cendres | troupe, épique, 5 | Tir de zone à distance, flaque de feu sous la cible | Flaque plus large et plus brûlante | Brasier infernal : zone de feu (110/s pendant 4 s) |
 | Assassin de l'Ombre | troupe, épique, 3 | Très gros coups, marque la cible (+30 % de dégâts subis) | +50 % | Coup fatal : 700 dégâts sur l'ennemi le plus résistant |
-| Chevalier Maudit | troupe, légendaire, 6 | Rage sous 50 % de PV, explose à sa mort (200 de zone) | Ressuscite une fois à 40 % | Spectre du chevalier : clone temporaire |
+| Chevalier Maudit | troupe, légendaire, 6 | Rage sous 50 % de PV, explose à sa mort (135 de zone) | Ressuscite une fois à 40 % | Spectre du chevalier : clone temporaire |
 | Totem Gardien | bâtiment, rare, 4 | Aura : alliés proches à -20 % de dégâts subis, dure 30 s | -30 %, aura plus large | Bénédiction : alliés protégés et plus rapides |
 | Source de Vie | sort, rare, 3 | Zone de soin : 70 PV/s aux alliés pendant 5 s | Zone et durée plus grandes | Zone cliquable : soin instantané de 500 |
 | Gel Soudain | sort, commune, 2 | Petite zone qui ralentit de 80 % et inflige 40 dégâts par seconde pendant 3 s | Zone et durée plus grandes | Zone cliquable : fige les troupes |
@@ -59,7 +59,7 @@ Nouveautés techniques du lot : zones de soin (`spell_kind: heal_zone`, capacit�
 | Lanceur de Haches | troupe, commune, 3 | Haches à dégâts de zone | Zone plus large | Tourbillon : repousse les ennemis proches |
 | Géant de Glace | troupe, épique, 6 | Vise les tours ; chaque coup ralentit, zone de givre à sa mort | Zone de givre plus grande et plus longue | Blizzard : gèle une zone |
 | Danseuse des Lames | troupe, rare, 3 | Rapide, un coup sur deux frappe deux fois | Plus rapide, attaque plus vite | Danse des lames : alliés plus agressifs |
-| Colosse de Braise | troupe, légendaire, 7 | Dégâts de zone, traînée de feu, explose à sa mort (160) | Traînée plus large et plus brûlante | Séisme : dégâts et étourdissement |
+| Colosse de Braise | troupe, légendaire, 7 | Dégâts de zone, traînée de feu, explose à sa mort (61) | Traînée plus large et plus brûlante | Séisme : dégâts et étourdissement |
 | Puits Maudit | bâtiment, rare, 4 | Aura : brûle les ennemis proches (35/s), dure 20 s | Aura plus large (55/s) | Éruption maudite : zone de feu (110/s pendant 4 s) |
 | Coup de Tonnerre | sort, rare, 4 | Souffle instantané : 320 dégâts de zone et étourdissement | Zone et étourdissement plus grands | Zone cliquable : frappe de zone étourdissante |
 | Nuage Toxique | sort, commune, 3 | Zone de poison : 45 dégâts par seconde pendant 6 s, ralentit de 20 % | Zone et durée plus grandes | Zone cliquable : explosion toxique (200) |
@@ -78,10 +78,10 @@ Les dégâts et les soins des sorts de zone (Pluie de braises, Nuage Toxique, Ge
 | Porte-Bannière | troupe, commune, 3 | Aura : alliés proches plus rapides à la marche (x1,25) | Aura plus large (x1,4) | Ralliement : alliés plus rapides et plus agressifs |
 | Nécromancienne | troupe, épique, 5 | Tire à distance et relève un squelette toutes les 5 s | Toutes les 3,5 s | Armée des morts : 5 squelettes d'un coup |
 | Moine des Vents | troupe, rare, 3 | Chaque coup repousse la troupe frappée | Recul plus fort | Tornade : repousse tous les ennemis proches |
-| Paladin de l'Aube | troupe, légendaire, 6 | Bouclier de 450 PV et aura de protection | Bouclier de 700, reformé après 7 s | Lumière sacrée : boucliers et protection aux alliés |
+| Paladin de l'Aube | troupe, légendaire, 6 | Bouclier de 320 PV et aura de protection | Bouclier de 495, reformé après 7 s | Lumière sacrée : boucliers et protection aux alliés |
 | Tour à Flèches | bâtiment, rare, 4 | Tire sur les troupes ennemies (portée 200), dure 30 s | Tire plus vite et plus loin | Pluie de flèches : frappe de zone (150) |
 | Météore | sort, épique, 5 | S'abat après 1,4 s : 520 dégâts de zone | Zone plus large, étourdit 1 s | Zone cliquable : explosion de feu (230) |
-| Cri des Anciens | sort, commune, 2 | Zone : alliés qui attaquent et marchent 35 % plus vite pendant 5 s | Zone et durée plus grandes | Zone cliquable : fige les ennemis |
+| Cri des Anciens | sort, commune, 2 | Zone : alliés qui attaquent et marchent 63 % plus vite pendant 7 s | Zone et durée plus grandes | Zone cliquable : fige les ennemis |
 
 Nouveautés techniques du lot : ricochet (`chain`), charge (`charge`), aura de vitesse (`haste_aura`), invocation par une troupe (`spawn_token`), recul (`knockback`), bâtiment armé (bâtiment avec des dégâts), frappe retardée (`spell_kind: meteor`), zone d'exaltation (`spell_kind: rage_zone`). L'IA lance désormais les sorts de soin et d'exaltation sur ses propres troupes.
 

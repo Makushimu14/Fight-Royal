@@ -225,6 +225,8 @@ func test_giant_slayer_hurts_big_targets_more() -> void:
 	var hs: float = small.hp
 	_hit(s, small)
 	var on_small: float = hs - small.hp
+	big.max_hp = 4200.0  # le bonus dépend des PV de la cible : on les fixe pour ne pas dépendre de la fiche
+	big.hp = 4200.0
 	var hb: float = big.hp
 	_hit(s, big)
 	check(hb - big.hp > on_small + 150.0, "bien plus fort contre un géant : %d contre %d" % [hb - big.hp, on_small])
@@ -234,7 +236,8 @@ func test_deploy_blast_strikes_on_arrival() -> void:
 	var foe := _put(1, "titan", Vector2(420, 300))
 	var ally := _put(0, "titan", Vector2(420, 340))
 	a.spawn(0, "colosse_ancien", Vector2(400, 300))
-	check(foe.max_hp - foe.hp >= 240.0 and foe.stun_t > 0.5, "frappe et étourdit à l'arrivée")
+	var blast: float = float(a.cards["colosse_ancien"]["deploy_blast"]["dmg"])
+	check(foe.max_hp - foe.hp >= blast and foe.stun_t > 0.5, "frappe et étourdit à l'arrivée")
 	eq(ally.hp, ally.max_hp)
 
 
