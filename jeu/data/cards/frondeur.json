@@ -1,0 +1,39 @@
+{
+	"icon": "",
+	"name": "Frondeur",
+	"rarity": "commune",
+	"type": "troop",
+	"cost": 2,
+	"hp": 260,
+	"dmg": 48,
+	"range": 130,
+	"speed": 42,
+	"atk_speed": 1.0,
+	"count": 1,
+	"radius": 11,
+	"targets": "all",
+	"color": [
+		0.7,
+		0.55,
+		0.35
+	],
+	"stun_every": {
+		"every": 4,
+		"time": 0.6
+	},
+	"evolution": {
+		"cycles": 1,
+		"stun_every": {
+			"every": 3,
+			"time": 0.8
+		}
+	},
+	"hero": {
+		"ability": "volley",
+		"name": "Pluie de cailloux",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 100,
+		"dmg": 110
+	}
+}

@@ -1,0 +1,30 @@
+{
+	"icon": "",
+	"name": "Volée de Flèches",
+	"rarity": "commune",
+	"type": "spell",
+	"cost": 3,
+	"color": [
+		0.75,
+		0.6,
+		0.35
+	],
+	"area": 130,
+	"spell_kind": "blast",
+	"blast_radius": 130,
+	"blast_dmg": 190,
+	"blast_stun": 0.0,
+	"evolution": {
+		"cycles": 1,
+		"blast_radius": 165
+	},
+	"hero": {
+		"ability": "fire_burst",
+		"name": "Seconde volée",
+		"radius": 130,
+		"dmg": 170,
+		"cost": 2,
+		"cooldown": 0,
+		"mark_time": 6
+	}
+}

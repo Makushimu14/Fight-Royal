@@ -1,0 +1,41 @@
+{
+	"icon": "staff",
+	"name": "Chamane d'Orage",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 4,
+	"hp": 460,
+	"dmg": 85,
+	"range": 130,
+	"speed": 34,
+	"atk_speed": 1.3,
+	"count": 1,
+	"radius": 13,
+	"targets": "all",
+	"color": [
+		0.25,
+		0.7,
+		0.75
+	],
+	"chain": {
+		"targets": 2,
+		"reach": 75,
+		"falloff": 0.7
+	},
+	"evolution": {
+		"cycles": 1,
+		"chain": {
+			"targets": 3,
+			"reach": 80,
+			"falloff": 0.75
+		}
+	},
+	"hero": {
+		"ability": "blizzard",
+		"name": "Coup de tonnerre",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 120,
+		"time": 1.3
+	}
+}

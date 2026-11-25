@@ -1,0 +1,33 @@
+{
+	"icon": "",
+	"name": "Harponneuse",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 4,
+	"hp": 520,
+	"dmg": 120,
+	"range": 160,
+	"speed": 34,
+	"atk_speed": 1.8,
+	"count": 1,
+	"radius": 13,
+	"targets": "all",
+	"color": [
+		0.25,
+		0.55,
+		0.65
+	],
+	"pull": 70,
+	"evolution": {
+		"cycles": 1,
+		"pull": 110
+	},
+	"hero": {
+		"ability": "roots",
+		"name": "Filet lesté",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 120,
+		"time": 2.0
+	}
+}

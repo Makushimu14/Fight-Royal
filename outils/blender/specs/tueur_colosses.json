@@ -1,0 +1,37 @@
+{
+	"id": "tueur_colosses",
+	"build": "heavy",
+	"skin": [
+		1.0,
+		0.8,
+		0.65
+	],
+	"body": [
+		0.4,
+		0.2,
+		0.46
+	],
+	"accent": [
+		0.9,
+		0.75,
+		0.3
+	],
+	"pants": [
+		0.2,
+		0.12,
+		0.24
+	],
+	"head": "mask",
+	"extras": [
+		"shoulder_pads",
+		"cape"
+	],
+	"weapon": "axe",
+	"offhand": "none",
+	"weapon_color": [
+		0.75,
+		0.6,
+		0.95
+	],
+	"size": 1.06
+}

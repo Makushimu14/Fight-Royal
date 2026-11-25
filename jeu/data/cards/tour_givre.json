@@ -1,0 +1,40 @@
+{
+	"icon": "",
+	"name": "Tour de Givre",
+	"rarity": "épique",
+	"type": "building",
+	"cost": 4,
+	"hp": 800,
+	"dmg": 45,
+	"range": 175,
+	"speed": 0,
+	"atk_speed": 1.4,
+	"count": 1,
+	"radius": 21,
+	"targets": "all",
+	"color": [
+		0.65,
+		0.85,
+		1.0
+	],
+	"lifetime": 28,
+	"splash": 60,
+	"slow_on_hit": {
+		"mult": 0.55,
+		"time": 1.6
+	},
+	"slow_splash": 60,
+	"evolution": {
+		"cycles": 1,
+		"splash": 90,
+		"slow_splash": 90
+	},
+	"hero": {
+		"ability": "blizzard",
+		"name": "Gel profond",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 150,
+		"time": 1.6
+	}
+}

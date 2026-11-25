@@ -1,0 +1,45 @@
+{
+	"icon": "staff",
+	"name": "Impératrice des Glaces",
+	"rarity": "légendaire",
+	"type": "troop",
+	"cost": 6,
+	"hp": 900,
+	"dmg": 110,
+	"range": 160,
+	"speed": 30,
+	"atk_speed": 1.5,
+	"count": 1,
+	"radius": 16,
+	"targets": "all",
+	"color": [
+		0.7,
+		0.88,
+		1.0
+	],
+	"splash": 70,
+	"slow_on_hit": {
+		"mult": 0.55,
+		"time": 1.8
+	},
+	"slow_splash": 70,
+	"stun_every": {
+		"every": 5,
+		"time": 1.0
+	},
+	"evolution": {
+		"cycles": 1,
+		"stun_every": {
+			"every": 3,
+			"time": 1.4
+		}
+	},
+	"hero": {
+		"ability": "blizzard",
+		"name": "Hiver royal",
+		"cost": 3,
+		"cooldown": 20,
+		"radius": 170,
+		"time": 2.2
+	}
+}

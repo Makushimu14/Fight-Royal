@@ -1,0 +1,39 @@
+{
+	"icon": "sword",
+	"name": "Samouraï",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 4,
+	"hp": 900,
+	"dmg": 180,
+	"range": 10,
+	"speed": 48,
+	"atk_speed": 1.3,
+	"count": 1,
+	"radius": 16,
+	"targets": "all",
+	"color": [
+		0.75,
+		0.2,
+		0.2
+	],
+	"execute": {
+		"hp_frac": 0.5,
+		"mult": 1.6
+	},
+	"evolution": {
+		"cycles": 1,
+		"execute": {
+			"hp_frac": 0.65,
+			"mult": 1.9
+		}
+	},
+	"hero": {
+		"ability": "snipe",
+		"name": "Coup du dragon",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 110,
+		"dmg": 500
+	}
+}

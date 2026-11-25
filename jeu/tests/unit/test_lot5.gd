@@ -39,8 +39,8 @@ func _tick_zones(seconds: float) -> void:
 		left -= 0.1
 
 
-func test_catalogue_has_fifty_cards() -> void:
-	eq(a.cards.size(), 50)
+func test_catalogue_contains_the_lot5_cards() -> void:
+	check(a.cards.size() >= 50)
 	for id in LOT5:
 		check(a.cards.has(id), "carte présente : " + id)
 

@@ -1,0 +1,25 @@
+{
+	"id": "golem_orage",
+	"build": "golem",
+	"body": [
+		0.32,
+		0.42,
+		0.66
+	],
+	"accent": [
+		0.55,
+		0.75,
+		1.0
+	],
+	"glow": [
+		0.55,
+		0.9,
+		1.0
+	],
+	"weapon": "none",
+	"extras": [
+		"crystals"
+	],
+	"size": 1.2,
+	"framing": 3.3
+}

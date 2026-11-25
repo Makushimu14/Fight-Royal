@@ -51,7 +51,7 @@ Pour ajouter une forme (arme, tête, accessoire), on l'ajoute dans `outils/blend
 Petits personnages à grosse tête, couleurs vives avec un peu d'auto-éclairage, contours noirs par coque inversée (la méthode Freestyle ne fonctionne pas en mode ligne de commande), éclairage de dessin animé (soleil chaud, remplissage froid, contre-jour). Les sprites sont dessinés dans le jeu avec une ombre et un anneau d'équipe bleu ou rouge sous les pieds.
 
 ## Cartes illustrées
-Les 50 cartes ont leur illustration : 36 troupes (8 directions sur le plateau, plus la marche et l'attaque), 5 bâtiments (une image sur le plateau) et 9 sorts (illustration de carte). L'arène, les tours et les menus sont habillés aussi. Animations et sons : voir plus bas et SONS.md.
+Les 100 cartes ont leur illustration : 72 troupes (8 directions sur le plateau, plus la marche et l'attaque), 11 bâtiments (une image sur le plateau) et 17 sorts (illustration de carte). Les personnages sont construits sur quatre bases : humanoïde, golem, fantôme et bête à quatre pattes (`build_beast` : rat, loup, crapaud, scarabée, cavalier sur loup, avec une marche en diagonale et un coup de gueule). L'arène, les tours et les menus sont habillés aussi. Animations et sons : voir plus bas et SONS.md.
 
 ## Animations (procédurales)
 

@@ -1,0 +1,42 @@
+{
+	"icon": "",
+	"name": "Bobine d'Orage",
+	"rarity": "rare",
+	"type": "building",
+	"cost": 4,
+	"hp": 750,
+	"dmg": 55,
+	"range": 170,
+	"speed": 0,
+	"atk_speed": 1.2,
+	"count": 1,
+	"radius": 21,
+	"targets": "all",
+	"color": [
+		0.3,
+		0.7,
+		0.95
+	],
+	"lifetime": 28,
+	"chain": {
+		"targets": 2,
+		"reach": 80,
+		"falloff": 0.7
+	},
+	"evolution": {
+		"cycles": 1,
+		"chain": {
+			"targets": 4,
+			"reach": 90,
+			"falloff": 0.75
+		}
+	},
+	"hero": {
+		"ability": "blizzard",
+		"name": "Décharge",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 140,
+		"time": 1.3
+	}
+}

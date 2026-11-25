@@ -10,6 +10,7 @@ var col := Color(1, 1, 1, 0.3)
 var main
 var slow := 1.0
 var hps := 0.0  # soins par seconde aux alliés de la zone (Source de Vie)
+var pull := 0.0  # pixels par seconde vers le centre (Tornade)
 var rage := 1.0  # accélération d'attaque et de marche des alliés dans la zone (Cri des anciens)
 var haste := 1.0
 var impact := {}  # frappe retardée : {"dmg", "stun"} appliqués quand le délai s'achève (Météore)
@@ -35,6 +36,10 @@ func tick(delta: float) -> void:
 		main.status_area(team, position, radius, "slow", 0.3, slow)
 	if hps > 0.0:
 		main.heal_area(team, position, radius, hps * delta)
+	if pull > 0.0:
+		for u in main.units:
+			if u.team != team and u.hp > 0.0 and not u.is_building and position.distance_to(u.position) <= radius + u.radius_hit():
+				u.position = u.position.move_toward(position, pull * delta)
 	if rage > 1.0:
 		main.ally_status_area(team, position, radius, "rage", 0.3, rage)
 	if haste > 1.0:

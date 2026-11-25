@@ -1,0 +1,39 @@
+{
+	"icon": "sword",
+	"name": "Miliciens",
+	"rarity": "commune",
+	"type": "troop",
+	"cost": 3,
+	"hp": 240,
+	"dmg": 55,
+	"range": 8,
+	"speed": 48,
+	"atk_speed": 1.1,
+	"count": 3,
+	"radius": 11,
+	"targets": "all",
+	"color": [
+		0.65,
+		0.55,
+		0.4
+	],
+	"evolution": {
+		"cycles": 1,
+		"count": 4
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Aux armes",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 120,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"rage",
+				4.0,
+				1.35
+			]
+		]
+	}
+}

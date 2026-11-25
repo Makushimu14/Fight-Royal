@@ -631,6 +631,8 @@ func _stat_line(data: Dictionary, level: int, id: String = "") -> String:
 	for k in ["blast_dmg", "meteor_dmg"]:
 		if data.has(k):
 			parts.append("Dégâts %s" % Profile.fmt(int(float(data[k]) * m * balance)))
+	if data.has("zone_shield"):
+		parts.append("Bouclier %s" % Profile.fmt(int(float(data["zone_shield"]) * m)))
 	if data.has("zone_hps"):
 		parts.append("Soins %s par seconde" % Profile.fmt(int(float(data["zone_hps"]) * m * balance)))
 	if data.has("zone_dps"):

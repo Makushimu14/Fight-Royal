@@ -1,0 +1,47 @@
+{
+	"id": "chevalier_dragon",
+	"build": "heavy",
+	"skin": [
+		1.0,
+		0.8,
+		0.65
+	],
+	"body": [
+		0.15,
+		0.52,
+		0.34
+	],
+	"accent": [
+		0.95,
+		0.75,
+		0.22
+	],
+	"pants": [
+		0.1,
+		0.28,
+		0.2
+	],
+	"head": "horns",
+	"extras": [
+		"wings",
+		"shoulder_pads"
+	],
+	"weapon": "spear",
+	"offhand": "none",
+	"metal": [
+		0.2,
+		0.62,
+		0.42
+	],
+	"weapon_color": [
+		1.0,
+		0.65,
+		0.2
+	],
+	"wing": [
+		0.16,
+		0.45,
+		0.3
+	],
+	"size": 1.18
+}

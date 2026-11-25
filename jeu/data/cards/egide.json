@@ -1,0 +1,29 @@
+{
+	"icon": "",
+	"name": "Égide",
+	"rarity": "rare",
+	"type": "spell",
+	"cost": 3,
+	"color": [
+		0.7,
+		0.85,
+		1.0
+	],
+	"area": 130,
+	"spell_kind": "shield_zone",
+	"zone_radius": 130,
+	"zone_shield": 300,
+	"evolution": {
+		"cycles": 1,
+		"zone_radius": 170
+	},
+	"hero": {
+		"ability": "heal_burst",
+		"name": "Bénédiction",
+		"radius": 130,
+		"heal": 350,
+		"cost": 2,
+		"cooldown": 0,
+		"mark_time": 6
+	}
+}

@@ -1,0 +1,69 @@
+{
+	"icon": "club",
+	"name": "Dresseur de Bêtes",
+	"rarity": "épique",
+	"type": "troop",
+	"cost": 4,
+	"hp": 720,
+	"dmg": 100,
+	"range": 8,
+	"speed": 44,
+	"atk_speed": 1.2,
+	"count": 1,
+	"radius": 15,
+	"targets": "all",
+	"color": [
+		0.55,
+		0.4,
+		0.2
+	],
+	"death_token": {
+		"icon": "dagger",
+		"name": "Louveteau",
+		"hp": 200,
+		"dmg": 60,
+		"range": 8,
+		"speed": 70,
+		"atk_speed": 0.9,
+		"count": 1,
+		"radius": 10,
+		"targets": "all",
+		"color": [
+			0.55,
+			0.55,
+			0.62
+		],
+		"art_id": "meute_loups"
+	},
+	"death_count": 2,
+	"evolution": {
+		"cycles": 1,
+		"death_count": 4
+	},
+	"hero": {
+		"ability": "summon",
+		"name": "Siffler la meute",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 150,
+		"count": 3,
+		"token": {
+			"icon": "dagger",
+			"name": "Louveteau",
+			"hp": 200,
+			"dmg": 60,
+			"range": 8,
+			"speed": 70,
+			"atk_speed": 0.9,
+			"count": 1,
+			"radius": 10,
+			"targets": "all",
+			"color": [
+				0.55,
+				0.55,
+				0.62
+			],
+			"art_id": "meute_loups"
+		}
+	}
+}

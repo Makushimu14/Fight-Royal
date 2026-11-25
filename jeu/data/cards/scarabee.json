@@ -1,0 +1,40 @@
+{
+	"icon": "",
+	"name": "Scarabée Cuirassé",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 3,
+	"hp": 1000,
+	"dmg": 70,
+	"range": 8,
+	"speed": 38,
+	"atk_speed": 1.2,
+	"count": 1,
+	"radius": 17,
+	"targets": "all",
+	"color": [
+		0.2,
+		0.55,
+		0.5
+	],
+	"thorns": {
+		"dmg": 30
+	},
+	"shield": 150,
+	"evolution": {
+		"cycles": 1,
+		"thorns": {
+			"dmg": 55
+		},
+		"shield": 320
+	},
+	"hero": {
+		"ability": "quake",
+		"name": "Charge de la carapace",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 100,
+		"time": 1.0,
+		"dmg": 130
+	}
+}

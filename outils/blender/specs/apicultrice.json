@@ -1,0 +1,35 @@
+{
+	"id": "apicultrice",
+	"build": "slim",
+	"skin": [
+		1.0,
+		0.8,
+		0.65
+	],
+	"body": [
+		0.98,
+		0.8,
+		0.22
+	],
+	"accent": [
+		0.2,
+		0.17,
+		0.12
+	],
+	"pants": [
+		0.35,
+		0.28,
+		0.12
+	],
+	"head": "hat",
+	"extras": [
+		"scarf"
+	],
+	"weapon": "staff",
+	"offhand": "none",
+	"orb": [
+		1.0,
+		0.8,
+		0.2
+	]
+}

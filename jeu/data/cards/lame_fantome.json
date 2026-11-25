@@ -1,0 +1,34 @@
+{
+	"icon": "",
+	"name": "Lame Fantôme",
+	"rarity": "épique",
+	"type": "troop",
+	"cost": 4,
+	"hp": 600,
+	"dmg": 150,
+	"range": 8,
+	"speed": 60,
+	"atk_speed": 1.0,
+	"count": 1,
+	"radius": 14,
+	"targets": "all",
+	"color": [
+		0.55,
+		0.75,
+		0.85
+	],
+	"stealth": true,
+	"lifesteal": 0.2,
+	"evolution": {
+		"cycles": 1,
+		"lifesteal": 0.45
+	},
+	"hero": {
+		"ability": "terror",
+		"name": "Voile spectral",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 110,
+		"time": 1.6
+	}
+}

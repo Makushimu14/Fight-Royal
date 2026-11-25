@@ -1,0 +1,46 @@
+{
+	"icon": "",
+	"name": "Sapeurs",
+	"rarity": "commune",
+	"type": "troop",
+	"cost": 3,
+	"hp": 260,
+	"dmg": 40,
+	"range": 8,
+	"speed": 70,
+	"atk_speed": 1.0,
+	"count": 2,
+	"radius": 11,
+	"targets": "towers",
+	"color": [
+		0.4,
+		0.4,
+		0.45
+	],
+	"death_blast": {
+		"radius": 70,
+		"dmg": 180
+	},
+	"evolution": {
+		"cycles": 1,
+		"death_blast": {
+			"radius": 85,
+			"dmg": 260
+		}
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Au pas de course",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 60,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"haste",
+				3.0,
+				1.6
+			]
+		]
+	}
+}

@@ -1,0 +1,36 @@
+{
+	"id": "rempart_ambulant",
+	"build": "heavy",
+	"skin": [
+		1.0,
+		0.8,
+		0.65
+	],
+	"body": [
+		0.48,
+		0.52,
+		0.62
+	],
+	"accent": [
+		0.25,
+		0.4,
+		0.75
+	],
+	"pants": [
+		0.25,
+		0.27,
+		0.33
+	],
+	"head": "helmet",
+	"extras": [
+		"shoulder_pads"
+	],
+	"weapon": "club",
+	"offhand": "shield",
+	"shield_color": [
+		0.5,
+		0.55,
+		0.68
+	],
+	"size": 1.18
+}

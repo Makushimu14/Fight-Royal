@@ -1,0 +1,25 @@
+{
+	"id": "titan_lave",
+	"build": "golem",
+	"body": [
+		0.22,
+		0.13,
+		0.11
+	],
+	"accent": [
+		0.95,
+		0.35,
+		0.05
+	],
+	"glow": [
+		1.0,
+		0.55,
+		0.05
+	],
+	"weapon": "none",
+	"extras": [
+		"spikes"
+	],
+	"size": 1.24,
+	"framing": 3.3
+}
