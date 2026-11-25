@@ -17,8 +17,8 @@ func after_each() -> void:
 	free_arena(a)
 
 
-func test_catalogue_has_forty_cards() -> void:
-	eq(a.cards.size(), 40)
+func test_catalogue_contains_the_lot4_cards() -> void:
+	check(a.cards.size() >= 40)
 	for id in LOT4:
 		check(a.cards.has(id), "carte présente : " + id)
 

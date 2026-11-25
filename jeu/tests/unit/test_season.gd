@@ -426,7 +426,7 @@ func test_deck_adaptation_avoids_nerfed_cards() -> void:
 			with_adapt += 1
 		if Opponents.pick_deck(ids, mult, false, Profile.rng).has("titan"):
 			without += 1
-	check(with_adapt < without - 80, "carte nerfée moins souvent jouée : %d contre %d" % [with_adapt, without])
+	check(with_adapt < without * 0.4, "carte nerfée moins souvent jouée : %d contre %d" % [with_adapt, without])  # proportionnel : vaut pour tout nombre de cartes
 
 
 func test_easy_ai_does_not_adapt() -> void:

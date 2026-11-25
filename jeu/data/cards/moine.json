@@ -1,0 +1,33 @@
+{
+	"icon": "",
+	"name": "Moine des Vents",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 3,
+	"hp": 780,
+	"dmg": 85,
+	"range": 8,
+	"speed": 52,
+	"atk_speed": 0.9,
+	"count": 1,
+	"radius": 14,
+	"targets": "all",
+	"color": [
+		0.95,
+		0.7,
+		0.25
+	],
+	"knockback": 26,
+	"evolution": {
+		"cycles": 1,
+		"knockback": 42
+	},
+	"hero": {
+		"ability": "impulse",
+		"name": "Tornade",
+		"cost": 2,
+		"cooldown": 15,
+		"radius": 130,
+		"push": 140
+	}
+}

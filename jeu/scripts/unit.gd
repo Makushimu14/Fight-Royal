@@ -1,7 +1,7 @@
 extends Node2D
 # Troupe ou bâtiment déployé dans l'arène. Les capacités viennent des champs de la fiche (d).
 # Champs optionnels : regen, regen_share, slow_on_hit, slow_splash, splash, puddle, trail, shield, shield_regen,
-# burst, frenzy, enrage, mark, guard_aura, lifesteal, aura_dps, death_blast, death_zone, death_token, revives, spawn_token,
+# burst, frenzy, enrage, mark, guard_aura, lifesteal, aura_dps, chain, charge, knockback, haste_aura, death_blast, death_zone, death_token, revives, spawn_token,
 # hero_ability (capacité active du héros), evolved (forme évolution active).
 
 const Lib := preload("res://scripts/draw_lib.gd")
@@ -44,6 +44,7 @@ var rage_t := 0.0
 var rage_mult := 1.0
 var frenzy_hits := 0
 var attack_count := 0
+var charge_dist := 0.0  # élan accumulé en marchant, dépensé par le coup suivant (charge)
 var spawn_t := 1.0
 # Animation
 var age := 0.0
@@ -94,6 +95,67 @@ func take_damage(a: float) -> void:
 	hp -= dmg
 	idle_t = 0.0
 	hit_t = 0.1
+
+
+# Invoque des jetons à intervalle régulier (Nid de ronces, Nécromancienne).
+func _tick_spawner(delta: float) -> void:
+	if not d.has("spawn_token"):
+		return
+	spawn_t -= delta
+	if spawn_t <= 0.0:
+		spawn_t = float(d["spawn_interval"])
+		main.spawn_token(team, d["spawn_token"], position + Vector2(face.x * (radius_hit() + 14.0), randf_range(-16.0, 16.0)), int(d.get("level", 1)))
+
+
+# Bâtiment armé : tire sur la troupe ennemie la plus proche à sa portée.
+func _tick_turret(delta: float) -> void:
+	if stun_t > 0.0:
+		return
+	cd = maxf(0.0, cd - delta * (slow_mult if slow_t > 0.0 else 1.0) * attack_speed_factor())
+	if cd > 0.0:
+		return
+	var foe = main.nearest_enemy_unit(team, position, float(d["range"]))
+	if foe == null:
+		return
+	cd = d["atk_speed"]
+	face = (foe.position - position).normalized()
+	foe.take_damage(float(d["dmg"]))
+	Sfx.play("tower_shoot")
+	main.fx.projectile(position + Vector2(0, -radius_hit()), foe.position, Color(d["color"]).lightened(0.4))
+	main.fx.text(foe.position, str(int(d["dmg"])), Color(0.7, 0.85, 1.0) if team == 0 else Color(1.0, 0.65, 0.55))
+
+
+# Ricochet : après la cible, l'attaque saute d'ennemi en ennemi, de moins en moins forte.
+func _chain_attack(from: Vector2, dmg: float) -> void:
+	var c: Dictionary = d["chain"]
+	var hit: Array = [target]
+	var cur := from
+	var power := dmg
+	for i in int(c["targets"]) - 1:
+		var best = null
+		var bd := float(c["reach"])
+		for e in main.units:
+			if e.team == team or e.hp <= 0.0 or hit.has(e):
+				continue
+			var dist: float = cur.distance_to(e.position)
+			if dist <= bd:
+				bd = dist
+				best = e
+		if best == null:
+			return
+		power *= float(c["falloff"])
+		best.take_damage(power)
+		main.fx.bolt(cur, best.position)
+		hit.append(best)
+		cur = best.position
+
+
+# Recul : repousse une troupe frappée (ni les bâtiments ni les tours).
+func _knock_back(foe, push: float) -> void:
+	if "kind" in foe or foe.is_building:
+		return
+	var away: Vector2 = (foe.position - position).normalized()
+	foe.position = (foe.position + away * push).clamp(main.ARENA.position + Vector2(10, 10), main.ARENA.end - Vector2(10, 10))
 
 
 # Règle de ciblage : le verrouillage ne vaut que pendant que la troupe attaque, c'est-à-dire tant que sa cible est à portée
@@ -162,8 +224,15 @@ func attack_speed_factor() -> float:
 	return f
 
 
+# Vrai quand la troupe a pris assez d'élan : elle accélère et son prochain coup est renforcé.
+func is_charged() -> bool:
+	return d.has("charge") and charge_dist >= float(d["charge"]["distance"])
+
+
 func move_speed_factor() -> float:
 	var f := (slow_mult if slow_t > 0.0 else 1.0) * (haste_mult if haste_t > 0.0 else 1.0)
+	if is_charged():
+		f *= float(d["charge"].get("speed", 1.0))
 	if enraged():
 		f *= float(d["enrage"]["speed_mult"])
 	return f
@@ -176,6 +245,10 @@ func _attack() -> void:
 	attack_count += 1
 	var tp: Vector2 = target.position
 	var dmg: float = d["dmg"]
+	if is_charged():
+		dmg *= float(d["charge"]["mult"])
+		main.fx.ring(tp, 34.0, Color(1.0, 0.85, 0.3), 0.3)
+	charge_dist = 0.0
 	# Rafale : une attaque sur N touche deux fois.
 	var hits := 1
 	if d.has("burst") and attack_count % int(d["burst"]["every"]) == 0:
@@ -185,6 +258,10 @@ func _attack() -> void:
 			main.damage_area(team, tp, float(d["splash"]), dmg)
 		else:
 			target.take_damage(dmg)
+	if d.has("chain"):
+		_chain_attack(tp, dmg)
+	if d.has("knockback"):
+		_knock_back(target, float(d["knockback"]))
 	if d.has("lifesteal"):
 		hp = minf(max_hp, hp + dmg * hits * float(d["lifesteal"]))
 	if d.has("slow_on_hit"):
@@ -260,6 +337,9 @@ func tick(delta: float) -> void:
 		if life_t <= 0.0:
 			hp = 0.0
 			return
+	if d.has("haste_aura"):
+		var ha: Dictionary = d["haste_aura"]
+		main.ally_status_area(team, position, float(ha["radius"]), "haste", 0.3, float(ha["mult"]))
 	if is_building:
 		if d.has("guard_aura"):
 			var bg: Dictionary = d["guard_aura"]
@@ -270,11 +350,9 @@ func tick(delta: float) -> void:
 		if d.has("aura_slow"):
 			var a: Dictionary = d["aura_slow"]
 			main.status_area(team, position, float(a["radius"]), "slow", 0.3, float(a["mult"]))
-		if d.has("spawn_token"):
-			spawn_t -= delta
-			if spawn_t <= 0.0:
-				spawn_t = float(d["spawn_interval"])
-				main.spawn_token(team, d["spawn_token"], position + Vector2(face.x * (radius_hit() + 14.0), randf_range(-16.0, 16.0)), int(d.get("level", 1)))
+		_tick_spawner(delta)
+		if float(d["dmg"]) > 0.0:
+			_tick_turret(delta)
 		queue_redraw()
 		return
 	if d.has("guard_aura"):
@@ -284,6 +362,7 @@ func tick(delta: float) -> void:
 		in_reach = false
 		queue_redraw()
 		return
+	_tick_spawner(delta)
 	cd = maxf(0.0, cd - delta * slow_f * attack_speed_factor())
 	if target != null and (not is_instance_valid(target) or target.hp <= 0.0):
 		target = null
@@ -310,6 +389,7 @@ func tick(delta: float) -> void:
 		if dir.length() > 1.0:
 			face = dir.normalized()
 		var step: float = d["speed"] * delta * move_speed_factor()
+		charge_dist += minf(step, dir.length())
 		if dir.length() > step:
 			position += dir.normalized() * step
 		else:

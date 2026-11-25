@@ -1,0 +1,48 @@
+{
+	"id": "paladin",
+	"build": "heavy",
+	"skin": [
+		1.0,
+		0.82,
+		0.68
+	],
+	"body": [
+		0.92,
+		0.82,
+		0.45
+	],
+	"accent": [
+		0.98,
+		0.98,
+		0.92
+	],
+	"pants": [
+		0.5,
+		0.42,
+		0.2
+	],
+	"metal": [
+		0.95,
+		0.85,
+		0.5
+	],
+	"head": "helmet",
+	"extras": [
+		"plume",
+		"shoulder_pads",
+		"cape"
+	],
+	"weapon": "sword",
+	"weapon_color": [
+		0.98,
+		0.98,
+		1.0
+	],
+	"offhand": "shield",
+	"shield_color": [
+		0.97,
+		0.93,
+		0.75
+	],
+	"size": 1.12
+}

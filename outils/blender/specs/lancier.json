@@ -1,0 +1,31 @@
+{
+	"id": "lancier",
+	"build": "normal",
+	"skin": [
+		1.0,
+		0.8,
+		0.64
+	],
+	"body": [
+		0.78,
+		0.62,
+		0.28
+	],
+	"accent": [
+		0.75,
+		0.2,
+		0.2
+	],
+	"pants": [
+		0.3,
+		0.22,
+		0.14
+	],
+	"head": "helmet",
+	"extras": [
+		"plume",
+		"shoulder_pads"
+	],
+	"weapon": "spear",
+	"offhand": "none"
+}
