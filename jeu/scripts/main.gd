@@ -56,6 +56,12 @@ var king_levels := [1, 1]
 var hud
 var pause_menu
 var spell_animations: Array = []
+# Mode simulation (banc d'équilibrage) : à renseigner AVANT d'ajouter la scène à l'arbre.
+# {"decks": [[8 ids], [8 ids]], "level": 1, "forms": false, "seed": n, "gap": [min, max]}
+# Les deux camps sont joués par la même IA, sans affichage, sons ni effets ; on avance le match avec run_sim().
+var sim_config: Dictionary = {}
+var sim := false
+var winner := -2  # -2 : match en cours ; 0 ou 1 : camp vainqueur ; -1 : égalité
 var fx
 var autotest := false
 var shot_path := ""
@@ -65,6 +71,9 @@ var elapsed := 0.0
 
 
 func _ready() -> void:
+	if not sim_config.is_empty():
+		_ready_sim()
+		return
 	randomize()
 	var args := OS.get_cmdline_user_args()
 	autotest = "--autotest" in args
@@ -155,6 +164,54 @@ func _ready() -> void:
 		add_child(pause_menu)
 		if "--paused" in args:  # aide de test : capture d'écran du menu pause
 			pause_game.call_deferred()
+
+
+func _ready_sim() -> void:
+	sim = true
+	seed(int(sim_config.get("seed", 1)))
+	set_physics_process(false)
+	set_process(false)
+	set_process_input(false)
+	if cards.is_empty():
+		cards = CardDB.load_all()
+	var level := int(sim_config.get("level", 1))
+	king_levels[0] = level
+	king_levels[1] = level
+	ai_gap = sim_config.get("gap", [2.0, 5.0])
+	ranked = false
+	dmg_mult = {}
+	_build_towers()
+	for t in 2:
+		var deck: Array = (sim_config["decks"][t] as Array).duplicate()
+		deck.shuffle()
+		for id in deck:
+			var with_forms: bool = sim_config.get("forms", false)
+			forms[t][id] = {"evo": with_forms, "hero": with_forms}
+			levels[t][id] = level
+			evo_prog[t][id] = 0
+		hands[t] = deck.slice(0, 4)
+		queues[t] = deck.slice(4, 8)
+	fx = FxScript.new()
+	fx.muted = true
+	add_child(fx)
+
+
+# Joue le match jusqu'au bout et renvoie son résultat.
+func run_sim(step: float = 1.0 / 15.0) -> Dictionary:
+	var guard := 0
+	while state == "playing" and guard < 20000:
+		_physics_process(step)
+		guard += 1
+	var tower_hp := [0.0, 0.0]
+	for t in 2:
+		var left := 0.0
+		var full := 0.0
+		for tw in towers:
+			if tw.team == t:
+				left += maxf(0.0, tw.hp)
+				full += tw.max_hp
+		tower_hp[t] = snappedf(left / maxf(full, 1.0), 0.001)
+	return {"winner": winner, "crowns": [crowns(0), crowns(1)], "tower_hp": tower_hp, "duration": snappedf(elapsed, 0.1)}
 
 
 func _build_towers() -> void:
@@ -461,6 +518,8 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 
 # Lance l'animation du sort (purement visuelle).
 func _animate_spell(data: Dictionary, pos: Vector2, shown_points: Array):
+	if sim:
+		return null
 	var anim = SpellFxScript.new()
 	var r := float(data.get("zone_radius", data.get("blast_radius", data.get("meteor_radius", data.get("area", 100.0)))))
 	anim.setup(String(data.get("id", "")), pos, r, SpellFxScript.duration_for(data), float(data.get("meteor_delay", 0.0)), shown_points, self)
@@ -735,7 +794,7 @@ func _physics_process(delta: float) -> void:
 		elixir[t] = minf(10.0, elixir[t] + rate * delta)
 	ai_tick(1, delta)
 	ai_heroes(1)
-	if autotest:
+	if autotest or sim:
 		ai_tick(0, delta)
 		ai_heroes(0)
 	for u in units:
@@ -750,7 +809,8 @@ func _physics_process(delta: float) -> void:
 	_separate()
 	_cleanup()
 	_check_towers()
-	hud.queue_redraw()
+	if hud != null:
+		hud.queue_redraw()
 
 
 func _separate() -> void:
@@ -807,6 +867,8 @@ func _cleanup() -> void:
 
 # Effets de mort : silhouette qui s'efface et petits débris.
 func _death_effect(u) -> void:
+	if sim:
+		return
 	var col := Color(u.d["color"]).lightened(0.3)
 	if u.has_art():
 		var r: float = u.d["radius"]
@@ -880,8 +942,11 @@ func _end_by_time() -> void:
 		_end_game(-1, "Égalité parfaite")
 
 
-func _end_game(winner: int, reason: String) -> void:
+func _end_game(winning_team: int, reason: String) -> void:
 	state = "over"
+	winner = winning_team
+	if sim:
+		return
 	if pause_menu != null:
 		pause_menu.button.visible = false
 	result_sub = "%s  (%d - %d)" % [reason, crowns(0), crowns(1)]
