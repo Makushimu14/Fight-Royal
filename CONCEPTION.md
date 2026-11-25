@@ -127,3 +127,12 @@ Lors de la réinitialisation de saison :
 ## Pause
 
 Bouton « Pause » en haut à gauche pendant un match, ou touche Échap (qui annule d'abord la carte sélectionnée, puis ouvre la pause). Le match est figé (chrono, élixir, troupes, IA) et les clics sont ignorés derrière le panneau. Le panneau propose : Reprendre (ou Échap), réglage des volumes Musique et Effets, Abandonner. L'abandon demande une confirmation, puis donne une défaite : en compétitif elle compte comme une partie perdue (Elo en baisse) ; en entraînement, rien ne change.
+
+## Ciblage des troupes
+
+1. Une troupe qui n'est pas en train d'attaquer vise à chaque instant la troupe ennemie la plus proche d'elle (distance jusqu'au bord) parmi celles qu'elle voit, même si elle a été posée après une autre. Sinon elle va vers les tours.
+2. Une troupe qui attaque déjà (troupe ou tour) continue sur sa cible, même si une autre troupe est encore plus proche, et même si une autre la frappe. Seul l'éclair ennemi la fait changer de cible.
+
+« En train d'attaquer » veut dire : elle a commencé à frapper sa cible et celle-ci reste à portée de coup. Dès qu'il faut de nouveau marcher, la règle 1 s'applique.
+
+Exceptions liées aux cartes : celles qui ne visent que les tours ignorent les troupes ; le Phare Sombre attire les troupes qui n'attaquent pas encore. Une troupe à distance voit au moins aussi loin qu'elle tire.

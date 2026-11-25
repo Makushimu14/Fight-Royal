@@ -1,4 +1,4 @@
-# Catalogue des cartes (30 cartes)
+# Catalogue des cartes (40 cartes)
 
 Chaque carte existe en trois formes : normale, évolution (après un cycle de la carte) et héros (capacité activée en cliquant sur le personnage, avec coût d'élixir et temps de recharge). Les formes se cumulent. Les fiches sont dans `jeu/data/cards/*.json`.
 
@@ -45,7 +45,25 @@ Chaque carte existe en trois formes : normale, évolution (après un cycle de la
 | Chevalier Maudit | troupe, légendaire, 6 | Rage sous 50 % de PV, explose à sa mort (200 de zone) | Ressuscite une fois à 40 % | Spectre du chevalier : clone temporaire |
 | Totem Gardien | bâtiment, rare, 4 | Aura : alliés proches à -20 % de dégâts subis, dure 30 s | -30 %, aura plus large | Bénédiction : alliés protégés et plus rapides |
 | Source de Vie | sort, rare, 3 | Zone de soin : 70 PV/s aux alliés pendant 5 s | Zone et durée plus grandes | Zone cliquable : soin instantané de 500 |
-| Gel Soudain | sort, commune, 2 | Petite zone qui ralentit de 80 % pendant 3 s | Zone et durée plus grandes | Zone cliquable : fige les troupes |
+| Gel Soudain | sort, commune, 2 | Petite zone qui ralentit de 80 % et inflige 40 dégâts par seconde pendant 3 s | Zone et durée plus grandes | Zone cliquable : fige les troupes |
 
 Nouveautés techniques du lot : zones de soin (`spell_kind: heal_zone`, capacité `heal_burst`) et aura de protection portée par un bâtiment.
 
+## Lot 4
+
+| Carte | Type, rareté, coût | Pouvoir | Évolution | Héros |
+|---|---|---|---|---|
+| Vampire des Brumes | troupe, rare, 4 | Vol de vie : récupère 50 % des dégâts infligés | 90 % | Regard glacial : étourdit les ennemis proches |
+| Soigneuse de Clairière | troupe, commune, 3 | Tire à distance, soigne les alliés proches | Soins plus forts et zone plus large | Bulle protectrice : bouclier de 250 aux alliés proches |
+| Archer Fantôme | troupe, épique, 4 | Longue portée, bouclier de 120, rafale (un tir sur trois double) | Un tir sur deux | Pluie spectrale : frappe de zone (160) |
+| Lanceur de Haches | troupe, commune, 3 | Haches à dégâts de zone | Zone plus large | Tourbillon : repousse les ennemis proches |
+| Géant de Glace | troupe, épique, 6 | Vise les tours ; chaque coup ralentit, zone de givre à sa mort | Zone de givre plus grande et plus longue | Blizzard : gèle une zone |
+| Danseuse des Lames | troupe, rare, 3 | Rapide, un coup sur deux frappe deux fois | Plus rapide, attaque plus vite | Danse des lames : alliés plus agressifs |
+| Colosse de Braise | troupe, légendaire, 7 | Dégâts de zone, traînée de feu, explose à sa mort (160) | Traînée plus large et plus brûlante | Séisme : dégâts et étourdissement |
+| Puits Maudit | bâtiment, rare, 4 | Aura : brûle les ennemis proches (35/s), dure 20 s | Aura plus large (55/s) | Éruption maudite : zone de feu (110/s pendant 4 s) |
+| Coup de Tonnerre | sort, rare, 4 | Souffle instantané : 320 dégâts de zone et étourdissement | Zone et étourdissement plus grands | Zone cliquable : frappe de zone étourdissante |
+| Nuage Toxique | sort, commune, 3 | Zone de poison : 45 dégâts par seconde pendant 6 s, ralentit de 20 % | Zone et durée plus grandes | Zone cliquable : explosion toxique (200) |
+
+Nouveautés techniques du lot : vol de vie (`lifesteal`), aura de dégâts portée par un bâtiment (`aura_dps`), sort de souffle instantané (`spell_kind: blast`), zone de feu ralentissante (`zone_slow` sur `fire_zone`).
+
+Les dégâts et les soins des sorts de zone (Pluie de braises, Nuage Toxique, Gel Soudain, Source de Vie) augmentent avec le niveau de la carte, comme ceux des troupes.

@@ -223,8 +223,9 @@ func find_target(u):
 		for o in units:
 			if o.team == u.team or o.hp <= 0.0:
 				continue
-			var dd: float = u.position.distance_to(o.position)
-			if dd - o.radius_hit() <= aggro and dd < bd:
+			# distance jusqu'au bord de l'ennemi : c'est le plus proche à l'écran
+			var dd: float = u.position.distance_to(o.position) - o.radius_hit()
+			if dd <= aggro and dd < bd:
 				bd = dd
 				best = o
 		if best != null:
@@ -251,6 +252,11 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 		data["hp"] = float(data["hp"]) * lvl_mult
 	if data.has("bolt_dmg"):
 		data["bolt_dmg"] = float(data["bolt_dmg"]) * lvl_mult * float(dmg_mult.get(id, 1.0))
+	for k in ["zone_dps", "zone_hps"]:
+		if data.has(k):
+			data[k] = float(data[k]) * lvl_mult * float(dmg_mult.get(id, 1.0))
+	if data.has("blast_dmg"):
+		data["blast_dmg"] = float(data["blast_dmg"]) * lvl_mult * float(dmg_mult.get(id, 1.0))
 	var f: Dictionary = forms[team].get(id, {})
 	if f.get("evo", false) and data.has("evolution"):
 		if evo_ready(team, id):
@@ -369,9 +375,17 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 		"chain_bolt":
 			_chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]))
 		"fire_zone":
-			add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data["zone_dps"]), Color(1.0, 0.4, 0.1, 0.35))
+			var col := Color(data["color"], 0.35)
+			var fz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data["zone_dps"]), col)
+			if data.has("zone_slow"):
+				fz.slow = float(data["zone_slow"])
+		"blast":
+			damage_area(team, pos, float(data["blast_radius"]), float(data["blast_dmg"]))
+			status_area(team, pos, float(data["blast_radius"]), "stun", float(data["blast_stun"]), 1.0)
+			fx.burst(pos, Color(1.0, 0.95, 0.5), 18, 90.0, 0.5)
+			fx.ring(pos, float(data["blast_radius"]), Color(1.0, 0.9, 0.4), 0.45)
 		"time_zone":
-			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.55, 0.45, 0.95, 0.3))
+			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data.get("zone_dps", 0.0)), Color(0.55, 0.45, 0.95, 0.3))
 			z.slow = float(data["zone_slow"])
 		"heal_zone":
 			var hz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.35, 0.9, 0.5, 0.3))

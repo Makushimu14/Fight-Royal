@@ -350,6 +350,50 @@ def build_ice(rig):
         rig.sphere((x, 0.0, z), 0.04, (1, 1, 1), emit=1.0, outline=False)
 
 
+def build_well(rig):
+    """Puits Maudit : margelle de pierre, eau violette lumineuse, arche de bois et seau."""
+    stone = (0.55, 0.5, 0.58)
+    wood = (0.42, 0.28, 0.16)
+    glow = (0.7, 0.3, 0.95)
+    rig.cylinder((0, 0, 0.22), 0.5, 0.44, stone, rough=0.95)
+    rig.cylinder((0, 0, 0.46), 0.52, 0.06, (0.4, 0.36, 0.45), rough=0.95)
+    rig.cylinder((0, 0, 0.44), 0.4, 0.04, glow, emit=1.2, rough=0.2, outline=False)
+    for sd in (-1, 1):
+        rig.cylinder((0, 0.44 * sd, 0.95), 0.045, 1.0, wood, rough=0.85)
+    rig.cube((0, 0, 1.47), (0.06, 0.55, 0.06), wood, rough=0.85)
+    rig.cone((0, 0, 1.62), 0.5, 0.25, (0.3, 0.2, 0.4), radius2=0.05, rough=0.85)
+    rig.cylinder((0, 0, 1.15), 0.012, 0.6, (0.8, 0.75, 0.6), outline=False)
+    rig.cylinder((0, 0, 0.88), 0.1, 0.16, wood, rough=0.85)
+    for (x, y) in ((0.2, 0.1), (-0.2, -0.15), (0.05, -0.25)):
+        rig.sphere((x, y, 0.6), 0.045, glow, emit=1.0, outline=False)
+
+
+def build_blast(rig):
+    """Coup de Tonnerre : une onde de choc dorée qui jaillit d'un impact."""
+    gold = (1.0, 0.85, 0.3)
+    core = (1.0, 0.97, 0.7)
+    rig.sphere((0, 0, 0.6), 0.28, core, emit=1.4, rough=0.3)
+    for k in range(10):
+        a = k * 2.0 * math.pi / 10.0
+        r = 0.55 if k % 2 == 0 else 0.4
+        rig.cone((r * math.cos(a), 0.0, 0.6 + r * math.sin(a)), 0.09, 0.5, gold, rot=(0, math.pi / 2.0 - a + math.pi, 0), emit=0.9, rough=0.4)
+    bpy.ops.mesh.primitive_torus_add(major_radius=0.85, minor_radius=0.04, major_segments=48, minor_segments=8, location=(0, 0, 0.6), rotation=(math.radians(90), 0, 0))
+    o = bpy.context.active_object
+    rig.add(o, gold, emit=0.8, rough=0.3, outline=False)
+
+
+def build_toxic(rig):
+    """Nuage Toxique : un nuage vert épais, des bulles et des gouttes de poison."""
+    green = (0.55, 0.8, 0.3)
+    dark = (0.35, 0.6, 0.2)
+    for loc, sc, c in (((-0.3, 0.0, 0.7), 0.3, green), ((0.0, 0.05, 0.85), 0.38, green), ((0.32, 0.0, 0.7), 0.3, dark), ((0.0, -0.1, 0.65), 0.32, dark), ((-0.05, 0.0, 0.55), 0.3, green)):
+        rig.sphere(loc, sc, c, rough=0.9)
+    for (x, z, s2) in ((-0.35, 0.3, 0.07), (0.1, 0.25, 0.05), (0.38, 0.35, 0.06), (-0.1, 0.12, 0.04)):
+        rig.sphere((x, 0.0, z), s2, (0.7, 1.0, 0.3), emit=1.0, rough=0.3, outline=False)
+    rig.sphere((0.0, -0.18, 0.78), 0.08, (0.95, 0.95, 0.85), rough=0.6)
+    rig.sphere((0.0, -0.2, 0.7), 0.05, (0.95, 0.95, 0.85), rough=0.6)
+
+
 def render_prop(out, pid, builder, sprite, framing=2.6, target_z=0.8, card_framing=None, card_tz=None):
     """Rend un bâtiment (image du plateau + carte) ou un sort (carte seulement)."""
     sc, cam = fc.setup_scene(192)
@@ -371,6 +415,7 @@ def render_buildings(out):
     render_prop(out, "phare_sombre", build_phare, True, framing=3.0, target_z=0.95)
     render_prop(out, "nid_ronces", build_nest, True, framing=2.4, target_z=0.35)
     render_prop(out, "totem", build_totem, True, framing=2.8, target_z=0.85)
+    render_prop(out, "puits", build_well, True, framing=2.8, target_z=0.85)
 
 
 def render_spells(out):
@@ -379,6 +424,8 @@ def render_spells(out):
     render_prop(out, "pluie_braises", build_rain, False, framing=2.4, target_z=0.55)
     render_prop(out, "source_vie", build_fountain, False, framing=2.4, target_z=0.6)
     render_prop(out, "gel_soudain", build_ice, False, framing=2.3, target_z=0.6)
+    render_prop(out, "tonnerre", build_blast, False, framing=2.4, target_z=0.6)
+    render_prop(out, "nuage_toxique", build_toxic, False, framing=2.3, target_z=0.65)
 
 
 def main():

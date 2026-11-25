@@ -51,13 +51,13 @@ Pour ajouter une forme (arme, tête, accessoire), on l'ajoute dans `outils/blend
 Petits personnages à grosse tête, couleurs vives avec un peu d'auto-éclairage, contours noirs par coque inversée (la méthode Freestyle ne fonctionne pas en mode ligne de commande), éclairage de dessin animé (soleil chaud, remplissage froid, contre-jour). Les sprites sont dessinés dans le jeu avec une ombre et un anneau d'équipe bleu ou rouge sous les pieds.
 
 ## Cartes illustrées
-Les 30 cartes ont leur illustration : 22 troupes (8 directions sur le plateau), 3 bâtiments (une image sur le plateau) et 5 sorts (illustration de carte). L'arène, les tours et les menus sont habillés aussi. Animations et sons : voir plus bas et SONS.md.
+Les 40 cartes ont leur illustration : 29 troupes (8 directions sur le plateau, plus le cycle de marche), 4 bâtiments (une image sur le plateau) et 7 sorts (illustration de carte). L'arène, les tours et les menus sont habillés aussi. Animations et sons : voir plus bas et SONS.md.
 
 ## Animations (procédurales)
 
 Les sprites Blender sont fixes (8 directions) ; les mouvements sont simulés à l'affichage, sans nouvelle image (`jeu/scripts/anim.gd`) :
 
-- **Marche** : rebond et léger étirement, proportionnels à la vitesse lissée (`move_amt`).
+- **Marche** : vrais cycles de marche rendus par Blender (4 images par direction, `walk_<direction>_<image>.png`) : jambes qui se croisent, pied qui se lève, corps qui rebondit ; golems qui se balancent, fantômes qui flottent. L'image est choisie selon la distance parcourue (`walk_dist`, 7 px par image) pour que les pieds ne glissent pas. Une troupe sans cycle garde l'image fixe et le rebond par code.
 - **Repos** : respiration discrète.
 - **Coup** : élan vers la cible et écrasement qui retombe en 0,24 s (`atk_anim`).
 - **Apparition** : la troupe ou le bâtiment grandit depuis les pieds avec un léger rebond (0,32 s) et soulève un peu de poussière.
@@ -66,3 +66,5 @@ Les sprites Blender sont fixes (8 directions) ; les mouvements sont simulés à 
 - **Menus** : fondu d'entrée de chaque écran.
 
 La déformation est appliquée autour des pieds ; l'ombre, l'anneau d'équipe et la barre de vie ne bougent pas. Tests : `test_anim.gd`.
+
+Régénérer la marche : `ONLY=walk bash outils/blender/render_all.sh [id ...]` (environ 7 s par troupe, 32 images). `ONLY=dirs` ou `ONLY=card` pour le reste. Une nouvelle troupe a donc ses 8 directions, sa carte et sa marche en une seule commande.

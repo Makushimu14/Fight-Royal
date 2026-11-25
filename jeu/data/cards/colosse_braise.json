@@ -1,0 +1,48 @@
+{
+	"icon": "hammer",
+	"name": "Colosse de Braise",
+	"rarity": "légendaire",
+	"type": "troop",
+	"cost": 7,
+	"hp": 3600,
+	"dmg": 220,
+	"range": 8,
+	"speed": 22,
+	"atk_speed": 1.8,
+	"count": 1,
+	"radius": 27,
+	"targets": "all",
+	"color": [
+		0.9,
+		0.35,
+		0.1
+	],
+	"splash": 80,
+	"trail": {
+		"radius": 34,
+		"time": 2.5,
+		"dps": 40,
+		"interval": 0.4
+	},
+	"death_blast": {
+		"radius": 120,
+		"dmg": 160
+	},
+	"evolution": {
+		"cycles": 1,
+		"trail": {
+			"radius": 48,
+			"time": 4.0,
+			"dps": 60,
+			"interval": 0.4
+		}
+	},
+	"hero": {
+		"ability": "quake",
+		"cost": 2,
+		"cooldown": 18,
+		"radius": 130,
+		"time": 1.2,
+		"dmg": 200
+	}
+}

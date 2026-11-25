@@ -1,0 +1,33 @@
+{
+	"icon": "sword",
+	"name": "Vampire des Brumes",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 4,
+	"hp": 800,
+	"dmg": 120,
+	"range": 8,
+	"speed": 42,
+	"atk_speed": 1.1,
+	"count": 1,
+	"radius": 16,
+	"targets": "all",
+	"color": [
+		0.55,
+		0.15,
+		0.35
+	],
+	"lifesteal": 0.5,
+	"evolution": {
+		"cycles": 1,
+		"lifesteal": 0.9
+	},
+	"hero": {
+		"ability": "terror",
+		"name": "Regard glacial",
+		"cost": 2,
+		"cooldown": 15,
+		"radius": 130,
+		"time": 1.8
+	}
+}
