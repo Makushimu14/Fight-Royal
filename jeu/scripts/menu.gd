@@ -351,6 +351,23 @@ func show_season_summary() -> void:
 const STAR_COLORS := [Color(0.75, 0.75, 0.8), Color(0.45, 0.85, 0.5), Color(0.4, 0.65, 1.0), Color(0.75, 0.45, 1.0), Color(1.0, 0.82, 0.25)]
 
 
+const CHESTS_PER_ROW := 7
+const CHEST_ROW_HEIGHT := 62
+const CHEST_LIST_HEIGHT := 340  # au-delà, la liste des coffres défile ; les boutons restent à l'écran
+const UNLOCK_LINE_HEIGHT := 40
+const UNLOCK_LIST_HEIGHT := 140
+
+
+# Place `inner` dans une zone à défilement vertical de la taille donnée.
+func _scrollable(inner: Control, node_name: String, size: Vector2) -> ScrollContainer:
+	var scroll := ScrollContainer.new()
+	scroll.name = node_name
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.custom_minimum_size = size
+	scroll.add_child(inner)
+	return scroll
+
+
 func show_chests() -> void:
 	_clear()
 	var vb := _center_panel(16)
@@ -361,12 +378,14 @@ func show_chests() -> void:
 		vb.add_child(_label("%d coffre(s) en attente" % Profile.chests.size(), 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
 		var row := HFlowContainer.new()
 		row.alignment = FlowContainer.ALIGNMENT_CENTER
-		row.custom_minimum_size = Vector2(560, 0)
+		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		for s in Profile.chests:
 			var box := PanelContainer.new()
+			box.mouse_filter = Control.MOUSE_FILTER_PASS  # la molette fait défiler la liste, même sur un coffre
 			box.add_child(_label("%d ★" % int(s), 26, STAR_COLORS[int(s) - 1]))
 			row.add_child(box)
-		vb.add_child(row)
+		var rows := ceili(Profile.chests.size() / float(CHESTS_PER_ROW))
+		vb.add_child(_scrollable(row, "ChestScroll", Vector2(600, mini(rows * CHEST_ROW_HEIGHT, CHEST_LIST_HEIGHT))))
 		vb.add_child(_button("Ouvrir le premier coffre", func(): show_chest_result(Profile.open_chest())))
 	vb.add_child(_button("Retour", show_main))
 
@@ -392,9 +411,15 @@ func show_chest_result(res: Dictionary) -> void:
 			col.add_child(_label("+%s exemplaires" % Profile.fmt(int(d["copies"])), 13, Color(0.7, 0.75, 0.9), HORIZONTAL_ALIGNMENT_CENTER))
 		row.add_child(col)
 	vb.add_child(row)
+	var unlock_list := VBoxContainer.new()
+	unlock_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for u in res["unlocks"]:
 		var form_name := "Évolution" if u["form"] == "evo" else "Héros"
-		vb.add_child(_label("%s débloqué : %s" % [form_name, Profile.cards[u["id"]]["name"]], 24, Color(0.4, 1.0, 0.6) if u["form"] == "evo" else Color(1.0, 0.85, 0.3), HORIZONTAL_ALIGNMENT_CENTER))
+		unlock_list.add_child(_label("%s débloqué : %s" % [form_name, Profile.cards[u["id"]]["name"]], 24, Color(0.4, 1.0, 0.6) if u["form"] == "evo" else Color(1.0, 0.85, 0.3), HORIZONTAL_ALIGNMENT_CENTER))
+	if res["unlocks"].is_empty():
+		unlock_list.free()
+	else:
+		vb.add_child(_scrollable(unlock_list, "UnlockScroll", Vector2(600, mini(res["unlocks"].size() * UNLOCK_LINE_HEIGHT, UNLOCK_LIST_HEIGHT))))
 	vb.add_child(_button("Continuer", show_chests))
 
 
