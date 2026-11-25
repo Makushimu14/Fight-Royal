@@ -8,6 +8,7 @@ const TowerScript := preload("res://scripts/tower.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const PauseScript := preload("res://scripts/pause_menu.gd")
 const SpellFxScript := preload("res://scripts/spell_fx.gd")
+const AiBrain := preload("res://scripts/ai_brain.gd")
 const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
@@ -47,7 +48,8 @@ var result_text := ""
 var result_sub := ""
 var reward_text := ""
 var ai_t := [2.0, 3.0]
-var ai_gap := [2.0, 5.0]
+var ai_gap := [2.0, 5.0]  # délai entre deux actions de l'IA au hasard
+var ai_profiles: Array = [AiBrain.PRESETS["facile"], AiBrain.PRESETS["facile"]]  # façon de jouer de chaque camp
 var ai_form_chance := 0.6  # chance qu'une carte de l'IA soit en évolution ou en héros
 var ranked := false
 var opponent := {}
@@ -61,7 +63,10 @@ var spell_animations: Array = []
 # Les deux camps sont joués par la même IA, sans affichage, sons ni effets ; on avance le match avec run_sim().
 var sim_config: Dictionary = {}
 var sim := false
+var sim_plays: Array = [{}, {}]  # simulation : nombre de fois où chaque camp a joué chaque carte
 var winner := -2  # -2 : match en cours ; 0 ou 1 : camp vainqueur ; -1 : égalité
+var ai_push: Array = [{}, {}]  # IA : vague d'attaque en cours {"lane", "until"}
+var ai_waiting: Array = [{}, {}]  # IA : instant du match depuis lequel chaque carte attend dans la main
 var fx
 var autotest := false
 var shot_path := ""
@@ -91,6 +96,8 @@ func _ready() -> void:
 	king_levels[1] = maxi(1, int(king_levels[0]) + [-2, 0, 2][diff])
 	var gaps := [[4.0, 8.0], [2.0, 5.0], [1.3, 3.0]]
 	ai_gap = gaps[diff]
+	var level_name: String = ["facile", "normale", "difficile"][diff]
+	ai_profiles = [AiBrain.PRESETS[level_name], AiBrain.PRESETS[level_name]]
 	ranked = Profile.match_mode == "ranked" and not autotest
 	if ranked:
 		# Mode compétitif : l'adversaire est un joueur fictif d'Elo proche, sa force dépend de son Elo.
@@ -99,6 +106,7 @@ func _ready() -> void:
 		opponent = Profile.opponent
 		king_levels[1] = int(opponent["level"])
 		ai_gap = opponent["gap"]
+		ai_profiles[1] = AiBrain.for_strength(Opponents.strength(int(opponent["elo"])))
 		ai_form_chance = float(opponent["form_chance"])
 	dmg_mult = Profile.dmg_mult
 	_build_towers()
@@ -178,6 +186,8 @@ func _ready_sim() -> void:
 	king_levels[0] = level
 	king_levels[1] = level
 	ai_gap = sim_config.get("gap", [2.0, 5.0])
+	var names: Array = sim_config.get("ai", ["facile", "facile"])
+	ai_profiles = [AiBrain.PRESETS[names[0]], AiBrain.PRESETS[names[1]]]
 	ranked = false
 	dmg_mult = {}
 	_build_towers()
@@ -211,7 +221,7 @@ func run_sim(step: float = 1.0 / 15.0) -> Dictionary:
 				left += maxf(0.0, tw.hp)
 				full += tw.max_hp
 		tower_hp[t] = snappedf(left / maxf(full, 1.0), 0.001)
-	return {"winner": winner, "crowns": [crowns(0), crowns(1)], "tower_hp": tower_hp, "duration": snappedf(elapsed, 0.1)}
+	return {"winner": winner, "crowns": [crowns(0), crowns(1)], "tower_hp": tower_hp, "duration": snappedf(elapsed, 0.1), "plays": sim_plays.duplicate(true)}
 
 
 func _build_towers() -> void:
@@ -697,6 +707,8 @@ func ai_heroes(team: int) -> void:
 func play_slot(team: int, slot: int, pos: Vector2) -> void:
 	var id: String = hands[team][slot]
 	elixir[team] -= cards[id]["cost"]
+	if sim:
+		sim_plays[team][id] = int(sim_plays[team].get(id, 0)) + 1
 	spawn(team, id, pos)
 	if ranked:
 		Profile.record_card_use(id)
@@ -743,25 +755,20 @@ func ai_tick(team: int, dt: float) -> void:
 	ai_t[team] -= dt
 	if ai_t[team] > 0.0:
 		return
-	var slot := randi() % 4
-	var id: String = hands[team][slot]
-	if elixir[team] >= cards[id]["cost"]:
-		if cards[id].get("type", "troop") == "spell":
-			var targets := ai_spell_targets(team, cards[id])
-			if targets.is_empty():
-				ai_t[team] = 1.0
-				return
-			play_slot(team, slot, targets.pick_random().position)
-			ai_t[team] = randf_range(ai_gap[0], ai_gap[1])
+	var profile: Dictionary = ai_profiles[team]
+	if profile["kind"] == "random":
+		var move := AiBrain.random_action(self, team)
+		if move.is_empty():
+			ai_t[team] = 0.5
 			return
-		var x := randf_range(700.0, 1050.0)
-		if team == 0:
-			x = 1280.0 - x
-		var y: float = BRIDGES[randi() % 2] + randf_range(-30.0, 30.0)
-		play_slot(team, slot, Vector2(x, y))
+		play_slot(team, int(move["slot"]), move["pos"])
 		ai_t[team] = randf_range(ai_gap[0], ai_gap[1])
-	else:
-		ai_t[team] = 0.5
+		return
+	var action := AiBrain.decide(self, team, profile)
+	if not action.is_empty():
+		play_slot(team, int(action["slot"]), action["pos"])
+	var think: Array = profile["think"]
+	ai_t[team] = randf_range(float(think[0]), float(think[1]))
 
 
 # ---------- Boucle ----------

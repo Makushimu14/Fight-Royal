@@ -33,6 +33,18 @@ def margin_95(rate, games):
     return 1.96 * math.sqrt(max(rate * (1.0 - rate), 0.0025) / games)
 
 
+def duel_rate(matches):
+    """Taux de victoire (en %) de la première IA d'un duel, et sa marge à 95 %. Égalité = demi-victoire."""
+    if not matches:
+        return 0.0, 100.0
+    total = 0.0
+    for m in matches:
+        s = score_of(m)
+        total += s if m["first_ai_team"] == 0 else 1.0 - s
+    rate = total / len(matches)
+    return 100.0 * rate, 100.0 * margin_95(rate, len(matches))
+
+
 def sigmoid(x):
     if x < -35.0:
         return 0.0

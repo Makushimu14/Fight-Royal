@@ -14,16 +14,14 @@ VERY_STRONG, STRONG, WEAK, VERY_WEAK = 62.0, 56.0, 44.0, 38.0
 
 # La force mesurée est celle d'une carte entre les mains de l'IA qui joue les matchs.
 LIMITS = [
-    "La force est mesurée **entre les mains de l'IA actuelle**, qui joue de façon simple :",
-    "- elle choisit au hasard une carte de sa main et la joue dès qu'elle en a l'élixir ;",
-    "- elle pose troupes et bâtiments à un endroit au hasard de son camp, sans regarder où sont les ennemis ;",
-    "- elle lance ses sorts sur une troupe au hasard, sans viser les groupes ni attendre le bon moment.",
+    "La force est mesurée **entre les mains de l'IA qui joue les matchs**. Avec l'IA « difficile » (voir IA.md), "
+    "elle défend dans le couloir attaqué, choisit une carte adaptée, vise ses sorts et attaque en vagues.",
     "",
-    "Une carte qui demande du placement ou du moment (bâtiment, sort de contrôle, soutien) est donc **sous-estimée**, "
-    "et une carte qui fonce seule sur les tours est **surestimée**, car cette IA ne défend pas. "
-    "Mesuré le 25/11/2026 : environ une tourelle posée sur quatre ne tire pas une seule fois.",
+    "Elle reste moins habile qu'un joueur : elle ne retient pas le jeu de l'adversaire, n'anticipe pas ses cartes et "
+    "ne prépare pas de combinaisons. Une carte qui demande ce genre de finesse peut être sous-estimée.",
     "",
-    "Les verdicts sont fiables pour comparer des cartes de même rôle ; entre rôles différents, à confirmer avec une IA plus habile.",
+    "Les verdicts les plus sûrs sont ceux qui restent les mêmes quand on change d'IA : voir « Comparaison des deux IA » "
+    "dans EQUILIBRAGE.md.",
 ]
 
 
@@ -56,8 +54,8 @@ def build(report, title="Rapport d'équilibrage"):
         counts[verdict(r["strength"])] = counts.get(verdict(r["strength"]), 0) + 1
     settings = report.get("settings", {})
     out = ["# " + title, ""]
-    out.append("%d matchs IA contre IA (graine %s, niveau %s, formes %s)." % (
-        report["matches"], settings.get("seed", "?"), settings.get("level", 1), "oui" if settings.get("forms") else "non"))
+    out.append("%d matchs IA contre IA (IA %s, graine %s, niveau %s, formes %s)." % (
+        report["matches"], settings.get("ai", "au hasard"), settings.get("seed", "?"), settings.get("level", 1), "oui" if settings.get("forms") else "non"))
     out += ["", "## Comment lire ce rapport", ""]
     out += LIMITS
     out += ["", "## Qualité de la mesure", "",
