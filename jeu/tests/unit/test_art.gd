@@ -7,14 +7,14 @@ const SPECS_DIR := "res://../outils/blender/specs"
 
 const BUILDS := ["normal", "heavy", "slim", "golem", "ghost"]
 const HEADS := ["helmet", "hood", "bare", "hat", "goblin", "flame", "skull", "puppet"]
-const WEAPONS := ["sword", "bow", "club", "hammer", "crossbow", "dagger", "staff", "none"]
+const WEAPONS := ["sword", "bow", "club", "hammer", "crossbow", "dagger", "staff", "spear", "banner", "none"]
 const OFFHANDS := ["shield", "none"]
 const EXTRAS := ["plume", "shoulder_pads", "cape", "quiver", "flask", "moss", "scarf", "ribs", "strings"]
 const COLOR_KEYS := ["skin", "body", "accent", "pants", "boots", "hair", "metal", "weapon_color", "shield_color", "glow", "orb", "flame", "moss"]
 # Troupes illustrées (8 directions), bâtiments (une image sur le plateau) et sorts (illustration de carte seulement).
-const ILLUSTRATED := ["alchimiste", "arbaletrier", "archer_fantome", "archere_givre", "archers", "assassin", "braisillon", "brute", "chevalier_maudit", "chevaucheur", "colosse_braise", "colosse_rouille", "danseuse", "faucheuse", "forgeron", "garde", "gardien_mousse", "geant_glace", "gobelins", "lanceur", "lutins", "mage_cendres", "pantin_echo", "roi_fantome", "soigneuse", "soldat", "squelettes", "titan", "vampire"]
-const BUILDINGS := ["nid_ronces", "phare_sombre", "totem", "puits"]
-const SPELLS := ["eclair_chaine", "pluie_braises", "vague_temporelle", "source_vie", "gel_soudain", "tonnerre", "nuage_toxique"]
+const ILLUSTRATED := ["alchimiste", "arbaletrier", "archer_fantome", "archere_givre", "archers", "assassin", "banniere", "berserker", "braisillon", "brute", "chevalier_maudit", "chevaucheur", "colosse_braise", "colosse_rouille", "danseuse", "faucheuse", "forgeron", "garde", "gardien_mousse", "geant_glace", "gobelins", "lanceur", "lancier", "lutins", "mage_cendres", "moine", "necromancienne", "paladin", "pantin_echo", "roi_fantome", "soigneuse", "soldat", "squelettes", "tisseuse", "titan", "vampire"]
+const BUILDINGS := ["nid_ronces", "phare_sombre", "totem", "puits", "tour_fleches"]
+const SPELLS := ["eclair_chaine", "pluie_braises", "vague_temporelle", "source_vie", "gel_soudain", "tonnerre", "nuage_toxique", "meteore", "cri_anciens"]
 
 var a: Node
 
@@ -360,8 +360,8 @@ func test_towers_fall_back_without_art() -> void:
 
 # ---------- Bâtiments et sorts ----------
 
-func test_all_forty_cards_have_an_illustration() -> void:
-	eq(Profile.cards.size(), 40)
+func test_all_fifty_cards_have_an_illustration() -> void:
+	eq(Profile.cards.size(), 50)
 	for id in Profile.cards:
 		check(Art.card_texture(id) != null, "illustration de carte : " + id)
 

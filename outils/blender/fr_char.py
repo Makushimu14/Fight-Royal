@@ -353,6 +353,17 @@ def build_humanoid(rig, spec):
     elif weapon == "club":
         rig.cylinder((hand[0] + 0.1, hand[1], hand[2] + 0.2), 0.035, 0.5, (0.45, 0.3, 0.15), rot=(0, math.radians(25), 0), rough=0.8)
         rig.sphere((hand[0] + 0.24, hand[1], hand[2] + 0.45), 0.12, (0.4, 0.27, 0.14), rough=0.8)
+    elif weapon == "spear":
+        # longue hampe tenue à l'horizontale, pointe en avant
+        rig.cylinder((hand[0] + 0.2, hand[1], hand[2] + 0.05), 0.025, 0.95, (0.48, 0.32, 0.16), rot=(0, math.radians(90), 0), rough=0.8)
+        rig.cone((hand[0] + 0.75, hand[1], hand[2] + 0.05), 0.065, 0.2, wcol, rot=(0, math.radians(90), 0), metal=0.3, rough=0.45)
+        rig.cylinder((hand[0] + 0.62, hand[1], hand[2] + 0.05), 0.045, 0.05, accent, rot=(0, math.radians(90), 0), rough=0.7)
+    elif weapon == "banner":
+        # étendard : mât, traverse et toile aux couleurs d'accent
+        rig.cylinder((hand[0] + 0.03, hand[1] - 0.04, hand[2] + 0.55), 0.025, 1.3, (0.45, 0.3, 0.15), rough=0.8)
+        rig.sphere((hand[0] + 0.03, hand[1] - 0.04, hand[2] + 1.23), 0.06, (0.95, 0.8, 0.3), rough=0.4, metal=0.3)
+        rig.cube((hand[0] + 0.03, hand[1] - 0.25, hand[2] + 0.92), (0.02, 0.22, 0.2), accent, rough=0.8, bevel=0.01)
+        rig.sphere((hand[0] + 0.05, hand[1] - 0.25, hand[2] + 0.94), (0.025, 0.08, 0.08), (0.98, 0.9, 0.5), rough=0.6)
     elif weapon == "hammer":
         rig.cylinder((hand[0] + 0.05, hand[1], hand[2] + 0.2), 0.04, 0.6, (0.4, 0.27, 0.14), rot=(0, math.radians(15), 0), rough=0.8)
         rig.cube((hand[0] + 0.15, hand[1], hand[2] + 0.52), (0.1, 0.17, 0.1), (0.55, 0.57, 0.62), rough=0.5, metal=0.4)
@@ -556,6 +567,7 @@ ATTACK_POSES = {
     "bow": [(-28, -32, -0.16, -4), (-28, -32, 0.05, -10), (-12, -16, 0.0, -3)],
     "crossbow": [(-20, -18, -0.06, 2), (-34, -26, -0.12, -12), (-16, -10, -0.03, -4)],
     "staff": [(-70, -30, 0.0, -9), (42, -55, 0.0, 15), (8, -14, 0.0, 4)],
+    "spear": [(-12, -8, -0.22, -7), (6, -16, 0.26, 17), (0, -6, 0.04, 5)],
     "golem": [(-135, -135, 0.0, -14), (22, 22, 0.0, 24), (-28, -28, 0.0, 9)],
     "ghost": [(-105, -105, 0.0, -14), (25, 25, 0.0, 26), (-25, -25, 0.0, 8)],
 }
@@ -566,7 +578,7 @@ def attack_style(spec):
     if build in ("golem", "ghost"):
         return build
     weapon = spec.get("weapon", "none")
-    return weapon if weapon in ("dagger", "bow", "crossbow", "staff") else "melee"
+    return weapon if weapon in ("dagger", "bow", "crossbow", "staff", "spear") else "melee"
 
 
 def pose_attack(rig, spec, frame):

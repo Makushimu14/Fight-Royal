@@ -1,0 +1,51 @@
+{
+	"icon": "club",
+	"name": "Porte-Bannière",
+	"rarity": "commune",
+	"type": "troop",
+	"cost": 3,
+	"hp": 700,
+	"dmg": 65,
+	"range": 8,
+	"speed": 42,
+	"atk_speed": 1.2,
+	"count": 1,
+	"radius": 15,
+	"targets": "all",
+	"color": [
+		0.9,
+		0.3,
+		0.35
+	],
+	"haste_aura": {
+		"radius": 110,
+		"mult": 1.25
+	},
+	"evolution": {
+		"cycles": 1,
+		"haste_aura": {
+			"radius": 150,
+			"mult": 1.4
+		}
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Ralliement",
+		"cost": 2,
+		"cooldown": 18,
+		"radius": 140,
+		"trigger_radius": 200,
+		"statuses": [
+			[
+				"rage",
+				4.0,
+				1.35
+			],
+			[
+				"haste",
+				4.0,
+				1.35
+			]
+		]
+	}
+}
