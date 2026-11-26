@@ -544,7 +544,7 @@ func test_chain_bolt_hits_towers_in_reach() -> void:
 			t = x
 			break
 	a.spawn(0, "eclair_chaine", t.position)
-	near(t.hp, 1400.0 - 240.0, 0.01)
+	near(t.hp, 1400.0 - 240.0 * a.SPELL_TOWER_DAMAGE, 0.01)
 
 
 func test_chain_bolt_ignores_allies() -> void:

@@ -295,15 +295,16 @@ static func spell_option(main, team: int, card: Dictionary, tie_aware: bool = tr
 			elif kind == "pull_zone":
 				value += worth * (0.2 if engaged else 0.05)
 		if not allies and damage > 0.0:
+			var tower_damage: float = damage * main.SPELL_TOWER_DAMAGE
 			var hit_towers: Array = []
 			for t in main.towers:
 				if t.team != team and t.hp > 0.0 and at.distance_to(t.position) - t.radius_hit() <= radius:
 					hit_towers.append(t)
 			if tie_aware:
-				value += tower_value(main, team, hit_towers, damage)
+				value += tower_value(main, team, hit_towers, tower_damage)
 			else:
 				for t in hit_towers:
-					value += 12.0 if damage >= t.hp else damage / (220.0 if pressing(main) else 380.0)
+					value += 12.0 if tower_damage >= t.hp else tower_damage / (220.0 if pressing(main) else 380.0)
 		if kind == "summon_zone":
 			value = 0.0
 			for u in main.units:

@@ -23,6 +23,8 @@ const AGGRO := 170.0
 const MATCH_TIME := 180.0
 const OT_TIME := 60.0
 const ELIXIR_BASE := 2.8
+# Comme dans Clash Royale, les sorts (et leurs capacités de héros) abîment beaucoup moins les tours que les troupes.
+const SPELL_TOWER_DAMAGE := 0.35
 
 var cards := {}
 var dmg_mult := {}  # multiplicateur de dégâts par carte (équilibrage de saison), 1.0 par défaut
@@ -418,13 +420,14 @@ func evo_ready(team: int, id: String) -> bool:
 	return int(evo_prog[team].get(id, 0)) >= need
 
 
-func damage_area(team: int, pos: Vector2, radius: float, dmg: float) -> void:
+# `tower_factor` : part des dégâts que subissent les tours (SPELL_TOWER_DAMAGE pour les sorts).
+func damage_area(team: int, pos: Vector2, radius: float, dmg: float, tower_factor: float = 1.0) -> void:
 	for u in units:
 		if u.team != team and u.hp > 0.0 and pos.distance_to(u.position) - u.radius_hit() <= radius:
 			u.take_damage(dmg)
 	for t in towers:
 		if t.team != team and t.hp > 0.0 and pos.distance_to(t.position) - t.radius_hit() <= radius:
-			t.take_damage(dmg)
+			t.take_damage(dmg * tower_factor)
 
 
 func status_area(team: int, pos: Vector2, radius: float, kind: String, dur: float, val: float) -> void:
@@ -480,19 +483,22 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 		"fire_zone":
 			var col := Color(data["color"], 0.35)
 			var fz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data["zone_dps"]), col)
+			fz.tower_factor = SPELL_TOWER_DAMAGE
 			if data.has("zone_slow"):
 				fz.slow = float(data["zone_slow"])
 		"blast":
-			damage_area(team, pos, float(data["blast_radius"]), float(data["blast_dmg"]))
+			damage_area(team, pos, float(data["blast_radius"]), float(data["blast_dmg"]), SPELL_TOWER_DAMAGE)
 			status_area(team, pos, float(data["blast_radius"]), "stun", float(data["blast_stun"]), 1.0)
 			fx.burst(pos, Color(1.0, 0.95, 0.5), 18, 90.0, 0.5)
 			fx.ring(pos, float(data["blast_radius"]), Color(1.0, 0.9, 0.4), 0.45)
 		"time_zone":
 			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data.get("zone_dps", 0.0)), Color(0.55, 0.45, 0.95, 0.3))
 			z.slow = float(data["zone_slow"])
+			z.tower_factor = SPELL_TOWER_DAMAGE
 		"pull_zone":
 			var pz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data["zone_dps"]), Color(0.7, 0.85, 0.95, 0.3))
 			pz.pull = float(data["zone_pull"])
+			pz.tower_factor = SPELL_TOWER_DAMAGE
 		"summon_zone":
 			var count := int(data["summon_count"])
 			for i in count:
@@ -507,6 +513,7 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 			fx.ring(pos, float(data["zone_radius"]), Color(0.75, 0.9, 1.0), 0.6)
 		"meteor":
 			var mz = add_zone(team, pos, float(data["meteor_radius"]), float(data["meteor_delay"]), 0.0, Color(1.0, 0.45, 0.1, 0.25))
+			mz.tower_factor = SPELL_TOWER_DAMAGE
 			mz.impact = {"dmg": float(data["meteor_dmg"]), "stun": float(data.get("meteor_stun", 0.0))}
 		"rage_zone":
 			var rz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.95, 0.25, 0.35, 0.25))
@@ -558,10 +565,11 @@ func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> A
 				best = e
 		if best == null:
 			break
-		best.take_damage(dd)
+		var dealt := dd * (SPELL_TOWER_DAMAGE if towers.has(best) else 1.0)
+		best.take_damage(dealt)
 		if best.has_method("reset_aggro"):
 			best.reset_aggro()  # l'éclair fait changer la cible des troupes touchées
-		fx.text(best.position, str(int(dd)), Color(1, 0.95, 0.4))
+		fx.text(best.position, str(int(dealt)), Color(1, 0.95, 0.4))
 		hit.append(best)
 		struck.append(best.position)
 		cur = best.position
@@ -569,12 +577,12 @@ func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> A
 	return struck
 
 
-func _trigger_mark(z) -> void:
+func _trigger_mark(z) -> void:  # les zones cliquables viennent toutes d'un sort
 	var c: Dictionary = z.click
 	var r := float(c["radius"])
 	match c["ability"]:
 		"burst":
-			damage_area(z.team, z.position, r, float(c["dmg"]))
+			damage_area(z.team, z.position, r, float(c["dmg"]), SPELL_TOWER_DAMAGE)
 			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
 			fx.bolt(z.position + Vector2(0, -150), z.position)
 			fx.ring(z.position, r, Color(1, 0.9, 0.3), 0.5)
@@ -586,7 +594,7 @@ func _trigger_mark(z) -> void:
 			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
 			fx.ring(z.position, r, Color(0.7, 0.6, 1.0), 0.6)
 		"fire_burst":
-			damage_area(z.team, z.position, r, float(c["dmg"]))
+			damage_area(z.team, z.position, r, float(c["dmg"]), SPELL_TOWER_DAMAGE)
 			fx.ring(z.position, r, Color(1.0, 0.5, 0.15), 0.5)
 			add_zone(z.team, z.position, r, 0.5, 0.0, Color(1.0, 0.45, 0.1, 0.4))
 	z.time_left = 0.0
