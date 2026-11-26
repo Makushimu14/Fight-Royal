@@ -25,18 +25,18 @@ Chaque carte existe en trois formes : normale, évolution (après un cycle de la
 | Tireurs jumeaux | troupe, commune, 3 | Rafale : une attaque sur trois touche deux fois | Une attaque sur deux | Pluie de flèches : frappe de zone (180) |
 | Titan de pierre | troupe, rare, 5 | Vise les tours, dégâts de zone à chaque coup | Débris ralentissants à sa mort | Ruée : vitesse x1,8 pendant 3 s |
 | Meute frénétique | troupe, commune, 2 | Frénésie : +10 % de vitesse d'attaque par coup, plafond x2 | Départ à x1,3 | Ruée sauvage : alliés plus rapides et plus agressifs |
-| Légion d'os | troupe, commune, 1 | Explosent à leur mort (40 de zone) | 4 squelettes, explosion de 70 | Appel des os : invoque 3 squelettes |
+| Légion d'os | troupe, commune, 1 | Explosent à leur mort (32 de zone) | 4 squelettes, explosion de 56 | Appel des os : invoque 3 squelettes |
 | Arbalétrier | troupe, rare, 4 | Marque de chasseur : la cible subit +20 % de dégâts pendant 4 s | +35 % | Tir de précision : 600 dégâts sur l'ennemi le plus résistant à portée |
 | Garde royale | troupe, rare, 4 | Aura : alliés proches à -15 % de dégâts subis | -25 %, aura plus large | Bouclier du roi : alliés à -80 % pendant 3 s |
 | Brute | troupe, rare, 4 | Rage sous 50 % de PV : attaque 50 % plus vite | Plus rapide aussi à pied | Cri de guerre : alliés attaquent 40 % plus vite pendant 4 s |
-| Pluie de braises | sort, commune, 4 | Zone de feu : 60 dégâts par seconde pendant 4 s | Zone et durée plus grandes | Zone cliquable : explosion de feu (220) |
+| Pluie de braises | sort, commune, 4 | Zone de feu : 36 dégâts par seconde pendant 4 s | Zone et durée plus grandes | Zone cliquable : explosion de feu (220) |
 | Nid de ronces | bâtiment, rare, 3 | Fait apparaître un Ronceron toutes les 4 s pendant 25 s | Toutes les 2,5 s | Floraison : 4 Roncerons d'un coup |
 
 ## Lot 3
 
 | Carte | Type, rareté, coût | Pouvoir | Évolution | Héros |
 |---|---|---|---|---|
-| Forgeron Vagabond | troupe, commune, 3 | Bouclier de 150 PV, coups de masse de zone | Bouclier de 350, reformé après 5 s | Coup de masse : repousse les ennemis proches |
+| Forgeron Vagabond | troupe, commune, 3 | Bouclier de 120 PV, coups de masse de zone | Bouclier de 285, reformé après 5 s | Coup de masse : repousse les ennemis proches |
 | Faucheuse des Marais | troupe, rare, 4 | Chaque coup ralentit la cible ; laisse une zone de marais à sa mort | Zone plus grande et plus longue | Marais mouvant : immobilise les ennemis proches |
 | Chevaucheur de Foudre | troupe, rare, 4 | Très rapide, ne vise que les tours | Vitesse encore accrue | Charge électrique : vitesse x1,6 pendant 3 s |
 | Lutins Voltigeurs | troupe, commune, 3 | Essaim de 4, rapides et fragiles | 6 lutins | Piqué général : frappe de zone (120) |
@@ -55,14 +55,14 @@ Nouveautés techniques du lot : zones de soin (`spell_kind: heal_zone`, capacit�
 |---|---|---|---|---|
 | Vampire des Brumes | troupe, rare, 4 | Vol de vie : récupère 50 % des dégâts infligés | 90 % | Regard glacial : étourdit les ennemis proches |
 | Soigneuse de Clairière | troupe, commune, 3 | Tire à distance, soigne les alliés proches | Soins plus forts et zone plus large | Bulle protectrice : bouclier de 250 aux alliés proches |
-| Archer Fantôme | troupe, épique, 4 | Longue portée, bouclier de 120, rafale (un tir sur trois double) | Un tir sur deux | Pluie spectrale : frappe de zone (160) |
+| Archer Fantôme | troupe, épique, 4 | Longue portée, bouclier de 74, rafale (un tir sur trois double) | Un tir sur deux | Pluie spectrale : frappe de zone (160) |
 | Lanceur de Haches | troupe, commune, 3 | Haches à dégâts de zone | Zone plus large | Tourbillon : repousse les ennemis proches |
 | Géant de Glace | troupe, épique, 6 | Vise les tours ; chaque coup ralentit, zone de givre à sa mort | Zone de givre plus grande et plus longue | Blizzard : gèle une zone |
 | Danseuse des Lames | troupe, rare, 3 | Rapide, un coup sur deux frappe deux fois | Plus rapide, attaque plus vite | Danse des lames : alliés plus agressifs |
 | Colosse de Braise | troupe, légendaire, 7 | Dégâts de zone, traînée de feu, explose à sa mort (61) | Traînée plus large et plus brûlante | Séisme : dégâts et étourdissement |
 | Puits Maudit | bâtiment, rare, 4 | Aura : brûle les ennemis proches (35/s), dure 20 s | Aura plus large (55/s) | Éruption maudite : zone de feu (110/s pendant 4 s) |
-| Coup de Tonnerre | sort, rare, 4 | Souffle instantané : 320 dégâts de zone et étourdissement | Zone et étourdissement plus grands | Zone cliquable : frappe de zone étourdissante |
-| Nuage Toxique | sort, commune, 3 | Zone de poison : 45 dégâts par seconde pendant 6 s, ralentit de 20 % | Zone et durée plus grandes | Zone cliquable : explosion toxique (200) |
+| Coup de Tonnerre | sort, rare, 4 | Souffle instantané : 210 dégâts de zone et étourdissement | Zone et étourdissement plus grands | Zone cliquable : frappe de zone étourdissante |
+| Nuage Toxique | sort, commune, 3 | Zone de poison : 27 dégâts par seconde pendant 6 s, ralentit de 20 % | Zone et durée plus grandes | Zone cliquable : explosion toxique (200) |
 
 Nouveautés techniques du lot : vol de vie (`lifesteal`), aura de dégâts portée par un bâtiment (`aura_dps`), sort de souffle instantané (`spell_kind: blast`), zone de feu ralentissante (`zone_slow` sur `fire_zone`).
 
@@ -80,7 +80,7 @@ Les dégâts et les soins des sorts de zone (Pluie de braises, Nuage Toxique, Ge
 | Moine des Vents | troupe, rare, 3 | Chaque coup repousse la troupe frappée | Recul plus fort | Tornade : repousse tous les ennemis proches |
 | Paladin de l'Aube | troupe, légendaire, 6 | Bouclier de 320 PV et aura de protection | Bouclier de 495, reformé après 7 s | Lumière sacrée : boucliers et protection aux alliés |
 | Tour à Flèches | bâtiment, rare, 4 | Tire sur les troupes ennemies (portée 200), dure 30 s | Tire plus vite et plus loin | Pluie de flèches : frappe de zone (150) |
-| Météore | sort, épique, 5 | S'abat après 1,4 s : 520 dégâts de zone | Zone plus large, étourdit 1 s | Zone cliquable : explosion de feu (230) |
+| Météore | sort, épique, 5 | S'abat après 1,4 s : 340 dégâts de zone | Zone plus large, étourdit 1 s | Zone cliquable : explosion de feu (230) |
 | Cri des Anciens | sort, commune, 2 | Zone : alliés qui attaquent et marchent 63 % plus vite pendant 7 s | Zone et durée plus grandes | Zone cliquable : fige les ennemis |
 
 Nouveautés techniques du lot : ricochet (`chain`), charge (`charge`), aura de vitesse (`haste_aura`), invocation par une troupe (`spawn_token`), recul (`knockback`), bâtiment armé (bâtiment avec des dégâts), frappe retardée (`spell_kind: meteor`), zone d'exaltation (`spell_kind: rage_zone`). L'IA lance désormais les sorts de soin et d'exaltation sur ses propres troupes.

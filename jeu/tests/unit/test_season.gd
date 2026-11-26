@@ -456,7 +456,7 @@ func test_balance_applies_to_both_teams_damage() -> void:
 	var foe: Node = a.units.back()
 	var hp: float = foe.hp
 	a.spawn(0, "eclair_chaine", foe.position)
-	near(hp - foe.hp, 240.0 * 0.5, 0.01, "dégâts du sort équilibrés")
+	near(hp - foe.hp, float(a.cards["eclair_chaine"]["bolt_dmg"]) * 0.5, 0.01, "dégâts du sort équilibrés")
 	free_arena(a)
 	Profile.dmg_mult = {}
 

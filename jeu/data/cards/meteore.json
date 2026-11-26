@@ -12,7 +12,7 @@
 	"area": 100,
 	"spell_kind": "meteor",
 	"meteor_radius": 100,
-	"meteor_dmg": 520,
+	"meteor_dmg": 340,
 	"meteor_delay": 1.4,
 	"meteor_stun": 0.0,
 	"evolution": {
@@ -28,5 +28,6 @@
 		"radius": 100,
 		"dmg": 230,
 		"mark_time": 6
-	}
+	},
+	"tower_share": 0.04
 }

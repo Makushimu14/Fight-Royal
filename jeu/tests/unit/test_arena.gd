@@ -327,7 +327,7 @@ func test_card_level_scales_stats() -> void:
 	near(u.max_hp, 1400.0, 0.01, "PV x2 au niveau 11")
 	near(float(u.d["dmg"]), 180.0, 0.01, "dégâts x2 au niveau 11")
 	var v := put(0, "archers", Vector2(300, 200))
-	near(v.max_hp, 200.0, 0.01, "niveau 1 : stats de base")
+	near(v.max_hp, float(a.cards["archers"]["hp"]), 0.01, "niveau 1 : stats de base")
 
 
 func test_spell_damage_scales_with_level() -> void:
@@ -335,7 +335,7 @@ func test_spell_damage_scales_with_level() -> void:
 	var foe := put(1, "titan", Vector2(500, 300))
 	var hp: float = foe.hp
 	a.spawn(0, "eclair_chaine", Vector2(500, 300))
-	near(hp - foe.hp, 480.0, 0.01, "240 x 2")
+	near(hp - foe.hp, float(a.cards["eclair_chaine"]["bolt_dmg"]) * 2.0, 0.01, "dégâts x2 au niveau 11")
 
 
 func test_tower_stats_follow_king_level() -> void:

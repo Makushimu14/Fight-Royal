@@ -1,9 +1,38 @@
 {
 	"icon": "bow",
-	"name": "Tireurs jumeaux", "rarity": "commune", "type": "troop",
-	"cost": 3, "hp": 200, "dmg": 45, "range": 170, "speed": 36, "atk_speed": 1.0,
-	"count": 2, "radius": 11, "targets": "all", "color": [0.95, 0.6, 0.8],
-	"burst": {"every": 3},
-	"evolution": {"cycles": 1, "burst": {"every": 2}},
-	"hero": {"ability": "volley", "name": "Pluie de flèches", "cost": 2, "cooldown": 14, "radius": 110, "trigger_radius": 180, "dmg": 180}
+	"name": "Tireurs jumeaux",
+	"rarity": "commune",
+	"type": "troop",
+	"cost": 3,
+	"hp": 130,
+	"dmg": 29,
+	"range": 170,
+	"speed": 36,
+	"atk_speed": 1.0,
+	"count": 2,
+	"radius": 11,
+	"targets": "all",
+	"color": [
+		0.95,
+		0.6,
+		0.8
+	],
+	"burst": {
+		"every": 3
+	},
+	"evolution": {
+		"cycles": 1,
+		"burst": {
+			"every": 2
+		}
+	},
+	"hero": {
+		"ability": "volley",
+		"name": "Pluie de flèches",
+		"cost": 2,
+		"cooldown": 14,
+		"radius": 110,
+		"trigger_radius": 180,
+		"dmg": 180
+	}
 }

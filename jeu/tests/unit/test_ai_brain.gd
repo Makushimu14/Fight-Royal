@@ -146,7 +146,8 @@ func test_spell_finishes_a_dying_tower() -> void:
 		if t.team == 0 and t.kind == "princess":
 			tower = t
 			break
-	tower.hp = 100.0
+	# assez abîmée pour que le météore, réduit contre les tours, l'achève
+	tower.hp = float(a.cards["meteore"]["meteor_dmg"]) * a.tower_share(a.cards["meteore"]) * 0.8
 	_hand(["meteore", "soldat", "soldat", "soldat"])
 	var action := _decide()
 	eq(_id(action), "meteore")

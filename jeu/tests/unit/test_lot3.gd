@@ -65,7 +65,7 @@ func test_lutins_come_in_a_swarm_that_grows_with_evolution() -> void:
 func test_forgeron_has_a_shield_that_reforms_when_evolved() -> void:
 	a.spawn(0, "forgeron", Vector2(300, 300))
 	var u = a.units[0]
-	near(u.shield, 150.0, 0.01, "bouclier de 150 au départ")
+	near(u.shield, float(a.cards["forgeron"]["shield"]), 0.01, "bouclier au départ")
 
 
 func test_chevalier_revives_only_when_evolved() -> void:

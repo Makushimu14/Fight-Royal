@@ -27,5 +27,6 @@
 		"time": 1.5,
 		"mark_time": 6
 	},
-	"zone_dps": 40
+	"zone_dps": 40,
+	"tower_share": 0.1
 }

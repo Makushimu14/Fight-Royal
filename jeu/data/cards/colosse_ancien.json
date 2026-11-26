@@ -4,8 +4,8 @@
 	"rarity": "légendaire",
 	"type": "troop",
 	"cost": 7,
-	"hp": 2440,
-	"dmg": 99,
+	"hp": 2110,
+	"dmg": 86,
 	"range": 10,
 	"speed": 20,
 	"atk_speed": 2.0,
@@ -20,14 +20,14 @@
 	"splash": 80,
 	"deploy_blast": {
 		"radius": 110,
-		"dmg": 91,
+		"dmg": 79,
 		"stun": 1.0
 	},
 	"evolution": {
 		"cycles": 1,
 		"deploy_blast": {
 			"radius": 150,
-			"dmg": 145,
+			"dmg": 125,
 			"stun": 1.5
 		}
 	},

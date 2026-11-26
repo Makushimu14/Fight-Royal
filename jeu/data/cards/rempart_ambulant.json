@@ -4,8 +4,8 @@
 	"rarity": "rare",
 	"type": "troop",
 	"cost": 5,
-	"hp": 2400,
-	"dmg": 70,
+	"hp": 1960,
+	"dmg": 57,
 	"range": 8,
 	"speed": 28,
 	"atk_speed": 1.5,
@@ -17,10 +17,10 @@
 		0.6,
 		0.68
 	],
-	"shield": 500,
+	"shield": 410,
 	"evolution": {
 		"cycles": 1,
-		"shield": 900,
+		"shield": 730,
 		"shield_regen": 6.0
 	},
 	"hero": {

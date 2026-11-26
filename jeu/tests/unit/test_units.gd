@@ -514,13 +514,12 @@ func test_chain_bolt_respects_target_count() -> void:
 
 
 func test_chain_bolt_damage_decreases() -> void:
+	var bolt: float = float(a.cards["eclair_chaine"]["bolt_dmg"])
 	var f1 := put(1, "titan", Vector2(500, 300))
 	var f2 := put(1, "titan", Vector2(540, 300))
 	a.spawn(0, "eclair_chaine", Vector2(500, 300))
-	var d1: float = f1.max_hp - f1.hp
-	var d2: float = f2.max_hp - f2.hp
-	near(d1, 240.0, 0.01)
-	near(d2, 204.0, 0.01, "15 pour cent de moins à chaque rebond")
+	near(f1.max_hp - f1.hp, bolt, 0.01)
+	near(f2.max_hp - f2.hp, bolt * 0.85, 0.01, "15 pour cent de moins à chaque rebond")
 
 
 func test_evolved_chain_bolt_hits_six() -> void:
@@ -544,7 +543,8 @@ func test_chain_bolt_hits_towers_in_reach() -> void:
 			t = x
 			break
 	a.spawn(0, "eclair_chaine", t.position)
-	near(t.hp, 1400.0 - 240.0 * a.SPELL_TOWER_DAMAGE, 0.01)
+	var card: Dictionary = a.cards["eclair_chaine"]
+	near(t.hp, 1400.0 - float(card["bolt_dmg"]) * a.tower_share(card), 0.01)
 
 
 func test_chain_bolt_ignores_allies() -> void:

@@ -4,8 +4,8 @@
 	"rarity": "épique",
 	"type": "troop",
 	"cost": 4,
-	"hp": 320,
-	"dmg": 105,
+	"hp": 200,
+	"dmg": 65,
 	"range": 185,
 	"speed": 38,
 	"atk_speed": 1.0,
@@ -17,7 +17,7 @@
 		0.85,
 		0.95
 	],
-	"shield": 120,
+	"shield": 74,
 	"burst": {
 		"every": 3
 	},
