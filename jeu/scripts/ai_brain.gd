@@ -194,8 +194,60 @@ static func spell_damage(card: Dictionary) -> float:
 	return 0.0
 
 
+# ---------- Tours et départage ----------
+
+const TOWER_CHIP := 0.25  # des dégâts qui ne changent rien au départage rapprochent quand même de la destruction
+const KING_CHIP := 0.1  # la tour du roi est loin d'être détruite et ne compte au départage que très abîmée
+const KING_WAKE := 3.0  # la toucher quand elle dort la réveille : un cadeau à l'adversaire
+const FLIP_BONUS := 4.0  # en fin de match, passer devant au départage
+const GUARD_LEAD := 1.35  # en fin de match, quand on mène au départage, le couloir de sa tour la plus faible passe d'abord
+
+
+# Vrai si, à cet instant, le départage donnerait la victoire à `team` (couronnes égales, sa tour la plus faible tient mieux).
+static func leads_tiebreak(main, team: int) -> bool:
+	return main.crowns(0) == main.crowns(1) and main.weakest_tower_hp(team) > main.weakest_tower_hp(1 - team)
+
+
+# Ce que rapportent `damage` points de dégâts sur chacune des tours adverses `hit`.
+# La règle de fin de match : à couronnes égales, le camp qui a la tour avec le moins de points de vie perd.
+static func tower_value(main, team: int, hit: Array, damage: float) -> float:
+	if hit.is_empty() or damage <= 0.0:
+		return 0.0
+	var scale := 220.0 if pressing(main) else 380.0
+	var value := 0.0
+	var finishes := false
+	for t in hit:
+		if damage >= t.hp:
+			finishes = true
+			value += 40.0 if t.kind == "king" else 12.0  # le sort achève la tour (le roi : la partie)
+	var tied_crowns: bool = main.crowns(0) == main.crowns(1)
+	for t in hit:
+		if damage >= t.hp:
+			continue
+		var king: bool = t.kind == "king"
+		if king:
+			value += damage * KING_CHIP / scale
+			if not t.active:
+				value -= KING_WAKE
+		else:
+			# à couronnes inégales, seules les tours détruites comptent : tout dégât rapproche d'une couronne
+			value += damage * (TOWER_CHIP if tied_crowns else 1.0) / scale
+	if finishes or not tied_crowns:
+		return value
+	var before: float = main.weakest_tower_hp(1 - team)
+	var after := before
+	for t in hit:
+		after = minf(after, t.hp - damage)
+	value += (before - after) / scale
+	var mine: float = main.weakest_tower_hp(team)
+	if pressing(main) and before >= mine and after < mine:
+		value += FLIP_BONUS
+	return value
+
+
 # Meilleur endroit pour un sort et ce qu'il rapporte (en élixir à peu près). {"value", "pos"}.
-static func spell_option(main, team: int, card: Dictionary) -> Dictionary:
+# `tie_aware` à faux : l'ancienne notation, la même pour toutes les tours (sert à comparer deux IA au banc).
+static func spell_option(main, team: int, card: Dictionary, tie_aware: bool = true) -> Dictionary:
 	var kind := String(card["spell_kind"])
 	var radius := _spell_radius(card)
 	var best := {"value": 0.0, "pos": Vector2.ZERO}
@@ -242,13 +294,16 @@ static func spell_option(main, team: int, card: Dictionary) -> Dictionary:
 				value += worth * (0.5 if engaged else 0.15)
 			elif kind == "pull_zone":
 				value += worth * (0.2 if engaged else 0.05)
-		if not allies:
+		if not allies and damage > 0.0:
+			var hit_towers: Array = []
 			for t in main.towers:
-				if t.team != team and t.hp > 0.0 and at.distance_to(t.position) - t.radius_hit() <= radius and damage > 0.0:
-					if damage >= t.hp:
-						value += 12.0  # le sort achève la tour
-					else:
-						value += damage / (220.0 if pressing(main) else 380.0)
+				if t.team != team and t.hp > 0.0 and at.distance_to(t.position) - t.radius_hit() <= radius:
+					hit_towers.append(t)
+			if tie_aware:
+				value += tower_value(main, team, hit_towers, damage)
+			else:
+				for t in hit_towers:
+					value += 12.0 if damage >= t.hp else damage / (220.0 if pressing(main) else 380.0)
 		if kind == "summon_zone":
 			value = 0.0
 			for u in main.units:
@@ -292,8 +347,11 @@ static func options(main, team: int, profile: Dictionary) -> Array:
 	var danger := threats(main, team)
 	var urgent := -1
 	var urgency := 0.0
+	var guarded := _guarded_lane(main, team) if bool(profile.get("tie_aware", true)) else -1
 	for lane in 2:
 		var need: float = danger[lane]["value"] - danger[lane]["defense"] * 0.75
+		if lane == guarded and need > 0.0:
+			need *= GUARD_LEAD
 		if need > urgency and danger[lane]["front"] != null:
 			urgency = need
 			urgent = lane
@@ -306,7 +364,7 @@ static func options(main, team: int, profile: Dictionary) -> Array:
 		var info := traits(card)
 		var patience := demand(main, team, id)
 		if info["kind"] == "spell":
-			var aim := spell_option(main, team, card)
+			var aim := spell_option(main, team, card, bool(profile.get("tie_aware", true)))
 			var need2: float = float(card["cost"]) * float(profile.get("spell_need", 0.9)) * patience
 			if aim["value"] >= need2 and aim["value"] > 0.0:
 				# un sort très rentable passe avant le reste
@@ -328,6 +386,17 @@ static func options(main, team: int, profile: Dictionary) -> Array:
 			out.append(attack)
 	out.sort_custom(func(a, b): return a["score"] > b["score"])
 	return out
+
+
+# Le couloir à protéger en priorité : en fin de match, quand on mène au départage, celui de sa tour de princesse la plus faible.
+static func _guarded_lane(main, team: int) -> int:
+	if not pressing(main) or not leads_tiebreak(main, team):
+		return -1
+	var weakest = null
+	for t in main.towers:
+		if t.team == team and t.kind == "princess" and t.hp > 0.0 and (weakest == null or t.hp < weakest.hp):
+			weakest = t
+	return -1 if weakest == null else lane_of(main, weakest.position.y)
 
 
 static func _attack_option(main, team: int, slot: int, info: Dictionary, profile: Dictionary, danger: Array, under_attack: bool) -> Dictionary:

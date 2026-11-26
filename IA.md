@@ -10,13 +10,13 @@
 
 En entraînement, le niveau change aussi celui des cartes adverses (-2, égal, +2), comme avant. En compétitif, l'adversaire joue au hasard en dessous d'environ 400 Elo, puis devient tactique et se trompe de moins en moins jusqu'à égaler la difficile vers 4 000 Elo.
 
-À cartes et niveaux égaux (1 000 matchs par affrontement, camps échangés, 25/11/2026) :
+À cartes et niveaux égaux (environ 1 000 matchs par affrontement, camps échangés, 26/11/2026) :
 
 | Affrontement | Victoires de la première |
 |---|---|
-| Difficile contre facile | 89 % |
+| Difficile contre facile | 90 % |
 | Normale contre facile | 82 % |
-| Difficile contre normale | 67 % |
+| Difficile contre normale | 61 % |
 
 ## Ce que fait l'IA tactique (`jeu/scripts/ai_brain.gd`)
 
@@ -25,6 +25,7 @@ En entraînement, le niveau change aussi celui des cartes adverses (-2, égal, +
 3. **Sorts** : elle ne les lance que s'ils rapportent assez (groupe touché, tour à achever, alliés blessés ou au combat).
 4. **Patience** : plus une carte reste bloquée avec l'élixir plein, moins elle est exigeante.
 5. **Attaque** : elle garde son élixir, vise la tour la plus faible, fait partir les colosses de l'arrière, attaque en vagues et soutient ses troupes ; elle attaque davantage en fin de match.
+6. **Départage** : à couronnes égales, la tour la plus faible décide du match. L'IA donne plus de valeur aux dégâts de sort sur la tour adverse la plus faible, ajoute un bonus en fin de match au sort qui la fait passer devant, évite de réveiller la tour du roi (elle ne compte que très abîmée), et, quand elle mène en fin de match, défend d'abord le côté de sa tour de princesse la plus faible. Les IA normale et difficile le font ; sur 6 000 matchs, cette version a battu la précédente dans 66,4 % des cas (± 1,2).
 
 Les capacités de héros sont déclenchées comme auparavant, à tous les niveaux.
 

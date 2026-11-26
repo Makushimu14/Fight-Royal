@@ -95,6 +95,23 @@ Ces forces ont été mesurées avec l'ancien départage (total des PV des tours)
 - Égalités entre deux IA « difficile » : 24 % (14 % avec l'ancien départage). Sur 1 200 matchs vérifiés, 274 égalités : 183 sans aucune tour touchée, 90 avec des dégâts mais des tours les plus faibles à égalité, 1 autre.
 - 41 cartes sur 100 sont hors de la zone « correcte ».
 
+## IA adaptée au départage (26/11/2026)
+
+L'IA vise désormais les tours selon la règle de fin de match (voir IA.md). Même mesure, mêmes fiches, 24 000 matchs :
+
+| | IA d'avant | IA adaptée |
+|---|---|---|
+| Égalités | 24 % | 4 % |
+| Matchs sans aucune tour détruite | 81 % | 68 % |
+| Météore | 54 | 93 |
+| Coup de Tonnerre | 52 | 86 |
+| Nuage Toxique | 48 | 75 |
+| Pluie de braises | 48 | 68 |
+| Cartes hors de la zone « correcte » | 41 | 52 |
+
+- Les sorts de dégâts deviennent les cartes les plus fortes (Météore, Tonnerre, Nuage Toxique, Boule de Roc en tête). Explication probable, non vérifiée à part : beaucoup de matchs se jouent au départage, et un sort abîme une tour sans que l'adversaire puisse l'en empêcher. Les sorts font ici autant de dégâts aux tours qu'aux troupes ; Clash Royale réduit les dégâts des sorts sur les tours.
+- Les huit cartes corrigées restent entre 45 et 52, sauf le Cri des Anciens (43).
+
 ## Limites
 
 La force est mesurée entre les mains d'une IA, moins habile qu'un joueur : voir « Comment lire ce rapport » dans le rapport.
