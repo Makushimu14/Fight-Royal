@@ -84,17 +84,16 @@ Les huit cartes jugées extrêmes par les deux IA ont été corrigées (`correct
 - Le Cri des Anciens reste un peu faible malgré une forte hausse : l'IA exploite peut-être mal ce genre de sort.
 - Corriger les plus fortes fait monter les cartes qui les affrontaient. Les nouvelles cartes en tête sont l'Archer Fantôme, le Météore, le Chevaucheur de Foudre et la Soigneuse : elles seraient la cible d'une deuxième passe. Il reste 48 cartes sur 100 hors de la zone « correcte » (54 avant).
 
-### Effet sur le rythme des matchs
+Ces forces ont été mesurées avec l'ancien départage (total des PV des tours). Entre deux IA, les matchs sans tour détruite sont passés de 53 % à 81 % après la correction, ce qui n'est pas considéré comme un défaut.
 
-Les six grosses cartes étaient celles qui faisaient tomber les tours. Après correction, entre deux IA « difficile » (24 000 matchs) :
+## Départage à la tour la plus faible (26/11/2026)
 
-| | Avant | Après |
-|---|---|---|
-| Matchs sans aucune tour détruite | 53 % | 81 % |
-| Égalités | 7 % | 14 % |
-| Durée moyenne | 214 s | 233 s |
+À couronnes égales après la prolongation, le camp qui a la tour debout avec le moins de points de vie (tour du roi comprise) perd. Nouvelle mesure de référence sur 24 000 matchs, avec les mêmes fiches :
 
-Vérifié sur 2 400 matchs par jeu de fiches : avec les anciennes fiches, les matchs **sans** aucune des six cartes finissaient déjà à 80 % sans tour détruite. La correction n'a donc pas créé ce défaut, elle l'a rendu visible : avec les autres cartes, l'IA n'arrive pas à percer. Pistes : attaque de l'IA, dégâts des cartes qui visent les tours (le Titan de pierre reste à 35), solidité des tours. Entre un joueur et l'IA, rien n'a été mesuré.
+- Les huit cartes corrigées sont toutes entre 44 et 56 (Cri des Anciens 44,5, Colosse Ancien 55,4).
+- Les sorts qui visent les tours changent beaucoup de valeur : Tempête d'Éclairs 68 → 42, Météore 72 → 54, Coup de Tonnerre 64 → 52. Au départage, des dégâts ne comptent plus que s'ils portent sur la tour la plus faible ou font d'une autre la plus faible, et l'IA ne le sait pas encore : elle note les dégâts de sort de la même façon sur toutes les tours.
+- Égalités entre deux IA « difficile » : 24 % (14 % avec l'ancien départage). Sur 1 200 matchs vérifiés, 274 égalités : 183 sans aucune tour touchée, 90 avec des dégâts mais des tours les plus faibles à égalité, 1 autre.
+- 41 cartes sur 100 sont hors de la zone « correcte ».
 
 ## Limites
 

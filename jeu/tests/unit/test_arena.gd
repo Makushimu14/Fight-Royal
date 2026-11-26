@@ -117,6 +117,53 @@ func test_overtime_tiebreak_on_tower_hp() -> void:
 	eq(a.result_text, "VICTOIRE")
 
 
+func _finish_overtime() -> void:
+	a.overtime = true
+	a.time_left = 0.0
+	a._end_by_time()
+
+
+# Le total des PV ne compte pas : seule la tour la plus faible de chaque camp est comparée.
+func test_the_weakest_tower_loses_even_with_more_total_hp() -> void:
+	tower(0, "princess", 0).hp = 300.0  # camp bleu : une tour très abîmée, le reste intact
+	tower(1, "princess", 0).hp = 400.0  # camp rouge : tout abîmé, mais rien sous 400
+	tower(1, "princess", 1).hp = 400.0
+	tower(1, "king").hp = 500.0
+	_finish_overtime()
+	eq(a.result_text, "DÉFAITE")
+
+
+func test_the_king_tower_counts_in_the_tiebreak() -> void:
+	tower(0, "princess", 0).hp = 600.0
+	tower(1, "king").hp = 500.0
+	_finish_overtime()
+	eq(a.result_text, "VICTOIRE")
+
+
+func test_a_single_point_of_damage_decides_without_any_tower_down() -> void:
+	tower(0, "princess", 1).hp -= 1.0
+	_finish_overtime()
+	eq(a.result_text, "DÉFAITE")
+	eq(a.crowns(0) + a.crowns(1), 0)
+
+
+func test_destroyed_towers_are_not_the_weakest_when_crowns_are_even() -> void:
+	tower(0, "princess", 0).hp = 0.0
+	tower(1, "princess", 0).hp = 0.0
+	tower(0, "princess", 1).hp = 900.0
+	tower(1, "princess", 1).hp = 200.0
+	_finish_overtime()
+	eq(a.result_text, "VICTOIRE")
+
+
+func test_equal_weakest_towers_are_a_draw() -> void:
+	tower(0, "princess", 0).hp = 700.0
+	tower(1, "princess", 1).hp = 700.0
+	tower(1, "king").hp = 900.0
+	_finish_overtime()
+	eq(a.result_text, "ÉGALITÉ")
+
+
 func test_overtime_perfect_tie() -> void:
 	a.overtime = true
 	a.time_left = 0.0

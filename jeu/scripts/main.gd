@@ -892,12 +892,14 @@ func crowns(team: int) -> int:
 	return mini(c, 3)
 
 
-func _tower_hp_sum(team: int) -> float:
-	var s := 0.0
+# Points de vie de la tour encore debout la plus abîmée (tour du roi comprise). Les tours détruites comptent
+# déjà dans les couronnes : le départage ne se fait qu'à couronnes égales.
+func _weakest_tower_hp(team: int) -> float:
+	var weakest := INF
 	for t in towers:
-		if t.team == team:
-			s += maxf(0.0, t.hp)
-	return s
+		if t.team == team and t.hp > 0.0:
+			weakest = minf(weakest, t.hp)
+	return weakest
 
 
 func _check_towers() -> void:
@@ -939,12 +941,13 @@ func _end_by_time() -> void:
 		overtime = true
 		time_left = OT_TIME
 		return
-	var h0 := _tower_hp_sum(0)
-	var h1 := _tower_hp_sum(1)
+	# le camp qui possède la tour avec le moins de points de vie perd
+	var h0 := _weakest_tower_hp(0)
+	var h1 := _weakest_tower_hp(1)
 	if h0 > h1:
-		_end_game(0, "Départage aux PV des tours")
+		_end_game(0, "Départage à la tour la plus faible")
 	elif h1 > h0:
-		_end_game(1, "Départage aux PV des tours")
+		_end_game(1, "Départage à la tour la plus faible")
 	else:
 		_end_game(-1, "Égalité parfaite")
 

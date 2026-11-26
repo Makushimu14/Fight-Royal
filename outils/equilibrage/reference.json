@@ -1,32 +1,10 @@
 {
  "matches": 24000,
- "side_0_rate": 49.41,
- "draw_rate": 14.1,
+ "side_0_rate": 49.76,
+ "draw_rate": 23.75,
  "mean_duration": 233.0,
  "no_tower_rate": 80.56,
  "cards": [
-  {
-   "id": "archer_fantome",
-   "name": "Archer Fantôme",
-   "cost": 4,
-   "type": "troop",
-   "rarity": "épique",
-   "games": 3820,
-   "winrate": 69.91,
-   "margin": 1.45,
-   "strength": 75.15
-  },
-  {
-   "id": "meteore",
-   "name": "Météore",
-   "cost": 5,
-   "type": "spell",
-   "rarity": "épique",
-   "games": 3846,
-   "winrate": 66.3,
-   "margin": 1.49,
-   "strength": 72.04
-  },
   {
    "id": "chevaucheur",
    "name": "Chevaucheur de Foudre",
@@ -34,9 +12,20 @@
    "type": "troop",
    "rarity": "rare",
    "games": 3834,
-   "winrate": 66.74,
-   "margin": 1.49,
-   "strength": 71.88
+   "winrate": 71.36,
+   "margin": 1.43,
+   "strength": 75.41
+  },
+  {
+   "id": "archer_fantome",
+   "name": "Archer Fantôme",
+   "cost": 4,
+   "type": "troop",
+   "rarity": "épique",
+   "games": 3820,
+   "winrate": 69.15,
+   "margin": 1.46,
+   "strength": 72.59
   },
   {
    "id": "soigneuse",
@@ -45,31 +34,9 @@
    "type": "troop",
    "rarity": "commune",
    "games": 3820,
-   "winrate": 65.05,
+   "winrate": 64.87,
    "margin": 1.51,
-   "strength": 70.57
-  },
-  {
-   "id": "tempete_eclairs",
-   "name": "Tempête d'Éclairs",
-   "cost": 5,
-   "type": "spell",
-   "rarity": "épique",
-   "games": 3852,
-   "winrate": 65.5,
-   "margin": 1.5,
-   "strength": 68.43
-  },
-  {
-   "id": "archers",
-   "name": "Tireurs jumeaux",
-   "cost": 3,
-   "type": "troop",
-   "rarity": "commune",
-   "games": 3828,
-   "winrate": 62.74,
-   "margin": 1.53,
-   "strength": 67.71
+   "strength": 68.9
   },
   {
    "id": "lanceur",
@@ -78,42 +45,20 @@
    "type": "troop",
    "rarity": "commune",
    "games": 3854,
-   "winrate": 63.8,
+   "winrate": 63.45,
    "margin": 1.52,
-   "strength": 67.53
+   "strength": 66.01
   },
   {
-   "id": "tonnerre",
-   "name": "Coup de Tonnerre",
-   "cost": 4,
-   "type": "spell",
-   "rarity": "rare",
-   "games": 3852,
-   "winrate": 60.32,
-   "margin": 1.55,
-   "strength": 64.07
-  },
-  {
-   "id": "arbaletrier",
-   "name": "Arbalétrier",
-   "cost": 4,
-   "type": "troop",
-   "rarity": "rare",
-   "games": 3820,
-   "winrate": 59.66,
-   "margin": 1.56,
-   "strength": 63.41
-  },
-  {
-   "id": "tornade",
-   "name": "Tornade",
+   "id": "archers",
+   "name": "Tireurs jumeaux",
    "cost": 3,
-   "type": "spell",
-   "rarity": "rare",
-   "games": 3862,
-   "winrate": 58.64,
+   "type": "troop",
+   "rarity": "commune",
+   "games": 3828,
+   "winrate": 60.88,
    "margin": 1.55,
-   "strength": 62.47
+   "strength": 64.4
   },
   {
    "id": "imperatrice_glaces",
@@ -122,53 +67,9 @@
    "type": "troop",
    "rarity": "légendaire",
    "games": 3828,
-   "winrate": 58.65,
+   "winrate": 59.27,
    "margin": 1.56,
-   "strength": 62.45
-  },
-  {
-   "id": "cryomancien",
-   "name": "Cryomancien",
-   "cost": 4,
-   "type": "troop",
-   "rarity": "rare",
-   "games": 3842,
-   "winrate": 58.13,
-   "margin": 1.56,
-   "strength": 61.18
-  },
-  {
-   "id": "artilleur",
-   "name": "Artilleur Nain",
-   "cost": 5,
-   "type": "troop",
-   "rarity": "rare",
-   "games": 3866,
-   "winrate": 57.41,
-   "margin": 1.56,
-   "strength": 61.03
-  },
-  {
-   "id": "faucheur",
-   "name": "Le Faucheur",
-   "cost": 5,
-   "type": "troop",
-   "rarity": "légendaire",
-   "games": 3842,
-   "winrate": 58.29,
-   "margin": 1.56,
-   "strength": 60.54
-  },
-  {
-   "id": "mage_cendres",
-   "name": "Mage des Cendres",
-   "cost": 5,
-   "type": "troop",
-   "rarity": "épique",
-   "games": 3842,
-   "winrate": 56.27,
-   "margin": 1.57,
-   "strength": 59.38
+   "strength": 62.26
   },
   {
    "id": "rempart_ambulant",
@@ -177,42 +78,64 @@
    "type": "troop",
    "rarity": "rare",
    "games": 3846,
-   "winrate": 55.73,
-   "margin": 1.57,
-   "strength": 57.82
-  },
-  {
-   "id": "nuage_toxique",
-   "name": "Nuage Toxique",
-   "cost": 3,
-   "type": "spell",
-   "rarity": "commune",
-   "games": 3874,
-   "winrate": 54.44,
-   "margin": 1.57,
-   "strength": 57.55
-  },
-  {
-   "id": "crapaud",
-   "name": "Crapaud Géant",
-   "cost": 3,
-   "type": "troop",
-   "rarity": "commune",
-   "games": 3864,
-   "winrate": 57.08,
+   "winrate": 58.84,
    "margin": 1.56,
-   "strength": 57.54
+   "strength": 60.96
   },
   {
-   "id": "hiver_eternel",
-   "name": "Hiver Éternel",
-   "cost": 5,
-   "type": "spell",
-   "rarity": "épique",
-   "games": 3852,
-   "winrate": 54.47,
+   "id": "arbaletrier",
+   "name": "Arbalétrier",
+   "cost": 4,
+   "type": "troop",
+   "rarity": "rare",
+   "games": 3820,
+   "winrate": 58.0,
    "margin": 1.57,
-   "strength": 57.27
+   "strength": 60.86
+  },
+  {
+   "id": "faucheur",
+   "name": "Le Faucheur",
+   "cost": 5,
+   "type": "troop",
+   "rarity": "légendaire",
+   "games": 3842,
+   "winrate": 58.72,
+   "margin": 1.56,
+   "strength": 60.28
+  },
+  {
+   "id": "artilleur",
+   "name": "Artilleur Nain",
+   "cost": 5,
+   "type": "troop",
+   "rarity": "rare",
+   "games": 3866,
+   "winrate": 56.65,
+   "margin": 1.56,
+   "strength": 59.65
+  },
+  {
+   "id": "tornade",
+   "name": "Tornade",
+   "cost": 3,
+   "type": "spell",
+   "rarity": "rare",
+   "games": 3862,
+   "winrate": 56.93,
+   "margin": 1.56,
+   "strength": 59.62
+  },
+  {
+   "id": "cryomancien",
+   "name": "Cryomancien",
+   "cost": 4,
+   "type": "troop",
+   "rarity": "rare",
+   "games": 3842,
+   "winrate": 56.27,
+   "margin": 1.57,
+   "strength": 58.44
   },
   {
    "id": "garde",
@@ -221,31 +144,9 @@
    "type": "troop",
    "rarity": "rare",
    "games": 3818,
-   "winrate": 54.69,
-   "margin": 1.58,
-   "strength": 56.7
-  },
-  {
-   "id": "pluie_braises",
-   "name": "Pluie de braises",
-   "cost": 4,
-   "type": "spell",
-   "rarity": "commune",
-   "games": 3864,
-   "winrate": 54.92,
+   "winrate": 56.48,
    "margin": 1.57,
-   "strength": 56.47
-  },
-  {
-   "id": "gardien_temps",
-   "name": "Gardien du Temps",
-   "cost": 4,
-   "type": "troop",
-   "rarity": "épique",
-   "games": 3830,
-   "winrate": 54.18,
-   "margin": 1.58,
-   "strength": 56.37
+   "strength": 58.33
   },
   {
    "id": "lame_fantome",
@@ -254,75 +155,31 @@
    "type": "troop",
    "rarity": "épique",
    "games": 3844,
-   "winrate": 53.79,
-   "margin": 1.58,
-   "strength": 55.79
+   "winrate": 55.24,
+   "margin": 1.57,
+   "strength": 57.51
   },
   {
-   "id": "forgeron",
-   "name": "Forgeron Vagabond",
+   "id": "crapaud",
+   "name": "Crapaud Géant",
    "cost": 3,
    "type": "troop",
    "rarity": "commune",
-   "games": 3834,
-   "winrate": 53.61,
-   "margin": 1.58,
-   "strength": 54.64
+   "games": 3864,
+   "winrate": 56.57,
+   "margin": 1.56,
+   "strength": 57.49
   },
   {
-   "id": "harponneuse",
-   "name": "Harponneuse",
-   "cost": 4,
+   "id": "mage_cendres",
+   "name": "Mage des Cendres",
+   "cost": 5,
    "type": "troop",
-   "rarity": "rare",
-   "games": 3828,
-   "winrate": 53.11,
-   "margin": 1.58,
-   "strength": 54.6
-  },
-  {
-   "id": "colosse_ancien",
-   "name": "Colosse Ancien",
-   "cost": 7,
-   "type": "troop",
-   "rarity": "légendaire",
-   "games": 3834,
-   "winrate": 53.65,
-   "margin": 1.58,
-   "strength": 53.92
-  },
-  {
-   "id": "squelettes",
-   "name": "Légion d'os",
-   "cost": 1,
-   "type": "troop",
-   "rarity": "commune",
-   "games": 3808,
-   "winrate": 52.65,
-   "margin": 1.59,
-   "strength": 53.88
-  },
-  {
-   "id": "gladiateur",
-   "name": "Gladiateur au Trident",
-   "cost": 4,
-   "type": "troop",
-   "rarity": "rare",
-   "games": 3872,
-   "winrate": 54.08,
+   "rarity": "épique",
+   "games": 3842,
+   "winrate": 54.93,
    "margin": 1.57,
-   "strength": 53.78
-  },
-  {
-   "id": "meute_loups",
-   "name": "Meute de Loups",
-   "cost": 4,
-   "type": "troop",
-   "rarity": "commune",
-   "games": 3818,
-   "winrate": 53.72,
-   "margin": 1.58,
-   "strength": 53.67
+   "strength": 57.02
   },
   {
    "id": "golem_orage",
@@ -331,75 +188,42 @@
    "type": "troop",
    "rarity": "épique",
    "games": 3828,
-   "winrate": 52.19,
+   "winrate": 55.22,
    "margin": 1.58,
-   "strength": 53.29
+   "strength": 57.0
   },
   {
-   "id": "lancier",
-   "name": "Lancier de Choc",
-   "cost": 4,
-   "type": "troop",
-   "rarity": "rare",
-   "games": 3822,
-   "winrate": 52.46,
-   "margin": 1.58,
-   "strength": 53.29
-  },
-  {
-   "id": "tisseuse",
-   "name": "Tisseuse d'Éclairs",
-   "cost": 4,
-   "type": "troop",
-   "rarity": "épique",
-   "games": 3844,
-   "winrate": 52.64,
-   "margin": 1.58,
-   "strength": 53.29
-  },
-  {
-   "id": "colosse_braise",
-   "name": "Colosse de Braise",
-   "cost": 7,
-   "type": "troop",
-   "rarity": "légendaire",
-   "games": 3850,
-   "winrate": 52.92,
-   "margin": 1.58,
-   "strength": 52.77
-  },
-  {
-   "id": "arcaniste",
-   "name": "Arcaniste",
-   "cost": 5,
-   "type": "troop",
-   "rarity": "épique",
-   "games": 3864,
-   "winrate": 52.37,
-   "margin": 1.57,
-   "strength": 52.71
-  },
-  {
-   "id": "frondeur",
-   "name": "Frondeur",
-   "cost": 2,
+   "id": "forgeron",
+   "name": "Forgeron Vagabond",
+   "cost": 3,
    "type": "troop",
    "rarity": "commune",
-   "games": 3848,
-   "winrate": 52.31,
-   "margin": 1.58,
-   "strength": 52.58
+   "games": 3834,
+   "winrate": 55.5,
+   "margin": 1.57,
+   "strength": 56.98
   },
   {
-   "id": "samourai",
-   "name": "Samouraï",
+   "id": "gardien_temps",
+   "name": "Gardien du Temps",
    "cost": 4,
    "type": "troop",
-   "rarity": "rare",
-   "games": 3834,
-   "winrate": 51.23,
+   "rarity": "épique",
+   "games": 3830,
+   "winrate": 55.09,
    "margin": 1.58,
-   "strength": 52.48
+   "strength": 56.62
+  },
+  {
+   "id": "meute_loups",
+   "name": "Meute de Loups",
+   "cost": 4,
+   "type": "troop",
+   "rarity": "commune",
+   "games": 3818,
+   "winrate": 55.7,
+   "margin": 1.58,
+   "strength": 56.45
   },
   {
    "id": "scarabee",
@@ -408,42 +232,86 @@
    "type": "troop",
    "rarity": "rare",
    "games": 3876,
-   "winrate": 51.17,
+   "winrate": 54.85,
    "margin": 1.57,
-   "strength": 52.01
+   "strength": 56.27
   },
   {
-   "id": "roi_fantome",
-   "name": "Roi Fantôme",
-   "cost": 5,
+   "id": "colosse_ancien",
+   "name": "Colosse Ancien",
+   "cost": 7,
    "type": "troop",
    "rarity": "légendaire",
-   "games": 3812,
-   "winrate": 52.79,
+   "games": 3834,
+   "winrate": 54.84,
    "margin": 1.58,
-   "strength": 52.0
+   "strength": 55.35
   },
   {
-   "id": "volee_fleches",
-   "name": "Volée de Flèches",
-   "cost": 3,
-   "type": "spell",
+   "id": "squelettes",
+   "name": "Légion d'os",
+   "cost": 1,
+   "type": "troop",
    "rarity": "commune",
-   "games": 3838,
-   "winrate": 51.3,
+   "games": 3808,
+   "winrate": 53.73,
    "margin": 1.58,
-   "strength": 51.42
+   "strength": 55.31
   },
   {
-   "id": "chevalier_dragon",
-   "name": "Chevalier-Dragon",
-   "cost": 6,
+   "id": "gladiateur",
+   "name": "Gladiateur au Trident",
+   "cost": 4,
    "type": "troop",
-   "rarity": "légendaire",
-   "games": 3830,
-   "winrate": 51.46,
+   "rarity": "rare",
+   "games": 3872,
+   "winrate": 55.07,
+   "margin": 1.57,
+   "strength": 55.16
+  },
+  {
+   "id": "lancier",
+   "name": "Lancier de Choc",
+   "cost": 4,
+   "type": "troop",
+   "rarity": "rare",
+   "games": 3822,
+   "winrate": 53.19,
    "margin": 1.58,
-   "strength": 51.2
+   "strength": 54.43
+  },
+  {
+   "id": "hiver_eternel",
+   "name": "Hiver Éternel",
+   "cost": 5,
+   "type": "spell",
+   "rarity": "épique",
+   "games": 3852,
+   "winrate": 52.74,
+   "margin": 1.58,
+   "strength": 54.4
+  },
+  {
+   "id": "samourai",
+   "name": "Samouraï",
+   "cost": 4,
+   "type": "troop",
+   "rarity": "rare",
+   "games": 3834,
+   "winrate": 52.66,
+   "margin": 1.58,
+   "strength": 53.92
+  },
+  {
+   "id": "meteore",
+   "name": "Météore",
+   "cost": 5,
+   "type": "spell",
+   "rarity": "épique",
+   "games": 3846,
+   "winrate": 52.54,
+   "margin": 1.58,
+   "strength": 53.52
   },
   {
    "id": "sapeurs",
@@ -452,9 +320,9 @@
    "type": "troop",
    "rarity": "commune",
    "games": 3816,
-   "winrate": 50.35,
+   "winrate": 51.91,
    "margin": 1.59,
-   "strength": 51.04
+   "strength": 53.24
   },
   {
    "id": "tour_givre",
@@ -463,64 +331,9 @@
    "type": "building",
    "rarity": "épique",
    "games": 3844,
-   "winrate": 50.91,
+   "winrate": 52.64,
    "margin": 1.58,
-   "strength": 50.87
-  },
-  {
-   "id": "brute",
-   "name": "Brute",
-   "cost": 4,
-   "type": "troop",
-   "rarity": "rare",
-   "games": 3824,
-   "winrate": 50.55,
-   "margin": 1.58,
-   "strength": 50.59
-  },
-  {
-   "id": "alchimiste",
-   "name": "Alchimiste",
-   "cost": 4,
-   "type": "troop",
-   "rarity": "rare",
-   "games": 3844,
-   "winrate": 49.45,
-   "margin": 1.58,
-   "strength": 50.53
-  },
-  {
-   "id": "baliste",
-   "name": "Baliste",
-   "cost": 3,
-   "type": "building",
-   "rarity": "commune",
-   "games": 3820,
-   "winrate": 50.13,
-   "margin": 1.59,
-   "strength": 50.4
-  },
-  {
-   "id": "titan_lave",
-   "name": "Titan de Lave",
-   "cost": 6,
-   "type": "troop",
-   "rarity": "épique",
-   "games": 3834,
-   "winrate": 49.92,
-   "margin": 1.58,
-   "strength": 50.1
-  },
-  {
-   "id": "chamane",
-   "name": "Chamane d'Orage",
-   "cost": 4,
-   "type": "troop",
-   "rarity": "rare",
-   "games": 3838,
-   "winrate": 50.01,
-   "margin": 1.58,
-   "strength": 50.05
+   "strength": 53.19
   },
   {
    "id": "assassin",
@@ -529,42 +342,53 @@
    "type": "troop",
    "rarity": "épique",
    "games": 3844,
-   "winrate": 50.96,
+   "winrate": 53.15,
    "margin": 1.58,
-   "strength": 49.95
+   "strength": 53.09
   },
   {
-   "id": "vampire",
-   "name": "Vampire des Brumes",
+   "id": "harponneuse",
+   "name": "Harponneuse",
    "cost": 4,
    "type": "troop",
    "rarity": "rare",
-   "games": 3826,
-   "winrate": 49.65,
+   "games": 3828,
+   "winrate": 52.19,
    "margin": 1.58,
-   "strength": 49.7
+   "strength": 52.82
   },
   {
-   "id": "chevalier_maudit",
-   "name": "Chevalier Maudit",
-   "cost": 6,
+   "id": "colosse_braise",
+   "name": "Colosse de Braise",
+   "cost": 7,
    "type": "troop",
    "rarity": "légendaire",
-   "games": 3848,
-   "winrate": 48.13,
+   "games": 3850,
+   "winrate": 52.81,
    "margin": 1.58,
-   "strength": 49.19
+   "strength": 52.79
   },
   {
-   "id": "eclair_chaine",
-   "name": "Éclair en Chaîne",
+   "id": "baliste",
+   "name": "Baliste",
    "cost": 3,
-   "type": "spell",
+   "type": "building",
    "rarity": "commune",
-   "games": 3848,
-   "winrate": 48.95,
+   "games": 3820,
+   "winrate": 52.09,
    "margin": 1.58,
-   "strength": 49.04
+   "strength": 52.73
+  },
+  {
+   "id": "roi_fantome",
+   "name": "Roi Fantôme",
+   "cost": 5,
+   "type": "troop",
+   "rarity": "légendaire",
+   "games": 3812,
+   "winrate": 53.4,
+   "margin": 1.58,
+   "strength": 52.69
   },
   {
    "id": "colosse_rouille",
@@ -573,97 +397,97 @@
    "type": "troop",
    "rarity": "rare",
    "games": 3804,
-   "winrate": 49.15,
+   "winrate": 52.08,
    "margin": 1.59,
-   "strength": 48.95
+   "strength": 52.63
   },
   {
-   "id": "reine_abeilles",
-   "name": "Reine des Abeilles",
-   "cost": 5,
-   "type": "troop",
-   "rarity": "épique",
-   "games": 3882,
-   "winrate": 48.88,
-   "margin": 1.57,
-   "strength": 48.84
-  },
-  {
-   "id": "dresseur",
-   "name": "Dresseur de Bêtes",
-   "cost": 4,
-   "type": "troop",
-   "rarity": "épique",
-   "games": 3840,
-   "winrate": 48.84,
-   "margin": 1.58,
-   "strength": 48.12
-  },
-  {
-   "id": "paladin",
-   "name": "Paladin de l'Aube",
+   "id": "titan_lave",
+   "name": "Titan de Lave",
    "cost": 6,
    "type": "troop",
-   "rarity": "légendaire",
+   "rarity": "épique",
    "games": 3834,
-   "winrate": 49.09,
+   "winrate": 51.71,
    "margin": 1.58,
-   "strength": 47.84
+   "strength": 52.5
   },
   {
-   "id": "arbre_monde",
-   "name": "Arbre-Monde",
-   "cost": 6,
-   "type": "building",
-   "rarity": "légendaire",
-   "games": 3842,
-   "winrate": 48.03,
-   "margin": 1.58,
-   "strength": 47.76
-  },
-  {
-   "id": "necromancienne",
-   "name": "Nécromancienne",
-   "cost": 5,
-   "type": "troop",
-   "rarity": "épique",
-   "games": 3858,
-   "winrate": 47.87,
-   "margin": 1.58,
-   "strength": 47.59
-  },
-  {
-   "id": "maraudeur",
-   "name": "Maraudeur",
-   "cost": 3,
-   "type": "troop",
-   "rarity": "rare",
-   "games": 3842,
-   "winrate": 47.84,
-   "margin": 1.58,
-   "strength": 47.44
-  },
-  {
-   "id": "boule_roc",
-   "name": "Boule de Roc",
-   "cost": 2,
+   "id": "tonnerre",
+   "name": "Coup de Tonnerre",
+   "cost": 4,
    "type": "spell",
-   "rarity": "commune",
-   "games": 3836,
-   "winrate": 48.45,
+   "rarity": "rare",
+   "games": 3852,
+   "winrate": 51.09,
    "margin": 1.58,
-   "strength": 47.19
+   "strength": 51.79
   },
   {
-   "id": "faucheuse",
-   "name": "Faucheuse des Marais",
+   "id": "vampire",
+   "name": "Vampire des Brumes",
    "cost": 4,
    "type": "troop",
    "rarity": "rare",
-   "games": 3800,
-   "winrate": 47.95,
-   "margin": 1.59,
-   "strength": 46.85
+   "games": 3826,
+   "winrate": 50.8,
+   "margin": 1.58,
+   "strength": 51.53
+  },
+  {
+   "id": "arcaniste",
+   "name": "Arcaniste",
+   "cost": 5,
+   "type": "troop",
+   "rarity": "épique",
+   "games": 3864,
+   "winrate": 51.79,
+   "margin": 1.58,
+   "strength": 51.49
+  },
+  {
+   "id": "frondeur",
+   "name": "Frondeur",
+   "cost": 2,
+   "type": "troop",
+   "rarity": "commune",
+   "games": 3848,
+   "winrate": 51.23,
+   "margin": 1.58,
+   "strength": 51.31
+  },
+  {
+   "id": "brute",
+   "name": "Brute",
+   "cost": 4,
+   "type": "troop",
+   "rarity": "rare",
+   "games": 3824,
+   "winrate": 50.81,
+   "margin": 1.58,
+   "strength": 51.27
+  },
+  {
+   "id": "tisseuse",
+   "name": "Tisseuse d'Éclairs",
+   "cost": 4,
+   "type": "troop",
+   "rarity": "épique",
+   "games": 3844,
+   "winrate": 51.04,
+   "margin": 1.58,
+   "strength": 51.18
+  },
+  {
+   "id": "chevalier_dragon",
+   "name": "Chevalier-Dragon",
+   "cost": 6,
+   "type": "troop",
+   "rarity": "légendaire",
+   "games": 3830,
+   "winrate": 50.99,
+   "margin": 1.58,
+   "strength": 50.73
   },
   {
    "id": "cavalier_loup",
@@ -672,9 +496,53 @@
    "type": "troop",
    "rarity": "rare",
    "games": 3836,
-   "winrate": 46.91,
+   "winrate": 50.09,
    "margin": 1.58,
-   "strength": 46.81
+   "strength": 50.61
+  },
+  {
+   "id": "maraudeur",
+   "name": "Maraudeur",
+   "cost": 3,
+   "type": "troop",
+   "rarity": "rare",
+   "games": 3842,
+   "winrate": 50.21,
+   "margin": 1.58,
+   "strength": 50.09
+  },
+  {
+   "id": "boule_roc",
+   "name": "Boule de Roc",
+   "cost": 2,
+   "type": "spell",
+   "rarity": "commune",
+   "games": 3836,
+   "winrate": 50.22,
+   "margin": 1.58,
+   "strength": 49.63
+  },
+  {
+   "id": "dresseur",
+   "name": "Dresseur de Bêtes",
+   "cost": 4,
+   "type": "troop",
+   "rarity": "épique",
+   "games": 3840,
+   "winrate": 49.69,
+   "margin": 1.58,
+   "strength": 49.58
+  },
+  {
+   "id": "paladin",
+   "name": "Paladin de l'Aube",
+   "cost": 6,
+   "type": "troop",
+   "rarity": "légendaire",
+   "games": 3834,
+   "winrate": 49.87,
+   "margin": 1.58,
+   "strength": 49.33
   },
   {
    "id": "gobelins",
@@ -683,20 +551,53 @@
    "type": "troop",
    "rarity": "commune",
    "games": 3882,
-   "winrate": 48.11,
+   "winrate": 49.83,
    "margin": 1.57,
-   "strength": 46.47
+   "strength": 49.18
   },
   {
-   "id": "tueur_colosses",
-   "name": "Tueur de Colosses",
+   "id": "chamane",
+   "name": "Chamane d'Orage",
+   "cost": 4,
+   "type": "troop",
+   "rarity": "rare",
+   "games": 3838,
+   "winrate": 49.49,
+   "margin": 1.58,
+   "strength": 49.07
+  },
+  {
+   "id": "chevalier_maudit",
+   "name": "Chevalier Maudit",
+   "cost": 6,
+   "type": "troop",
+   "rarity": "légendaire",
+   "games": 3848,
+   "winrate": 48.21,
+   "margin": 1.58,
+   "strength": 48.91
+  },
+  {
+   "id": "alchimiste",
+   "name": "Alchimiste",
+   "cost": 4,
+   "type": "troop",
+   "rarity": "rare",
+   "games": 3844,
+   "winrate": 48.61,
+   "margin": 1.58,
+   "strength": 48.72
+  },
+  {
+   "id": "reine_abeilles",
+   "name": "Reine des Abeilles",
    "cost": 5,
    "type": "troop",
    "rarity": "épique",
-   "games": 3862,
-   "winrate": 48.15,
-   "margin": 1.58,
-   "strength": 46.29
+   "games": 3882,
+   "winrate": 48.7,
+   "margin": 1.57,
+   "strength": 48.54
   },
   {
    "id": "gel_soudain",
@@ -705,20 +606,20 @@
    "type": "spell",
    "rarity": "commune",
    "games": 3838,
-   "winrate": 47.76,
+   "winrate": 49.35,
    "margin": 1.58,
-   "strength": 46.05
+   "strength": 48.35
   },
   {
-   "id": "tour_fleches",
-   "name": "Tour à Flèches",
-   "cost": 4,
-   "type": "building",
-   "rarity": "rare",
-   "games": 3848,
-   "winrate": 46.45,
-   "margin": 1.58,
-   "strength": 46.04
+   "id": "nuage_toxique",
+   "name": "Nuage Toxique",
+   "cost": 3,
+   "type": "spell",
+   "rarity": "commune",
+   "games": 3874,
+   "winrate": 47.44,
+   "margin": 1.57,
+   "strength": 48.26
   },
   {
    "id": "soldat",
@@ -727,31 +628,86 @@
    "type": "troop",
    "rarity": "commune",
    "games": 3812,
-   "winrate": 46.64,
-   "margin": 1.58,
-   "strength": 45.96
+   "winrate": 48.19,
+   "margin": 1.59,
+   "strength": 47.95
   },
   {
-   "id": "pantin_echo",
-   "name": "Pantin Écho",
-   "cost": 3,
+   "id": "tueur_colosses",
+   "name": "Tueur de Colosses",
+   "cost": 5,
    "type": "troop",
    "rarity": "épique",
-   "games": 3828,
-   "winrate": 46.46,
+   "games": 3862,
+   "winrate": 49.22,
    "margin": 1.58,
-   "strength": 45.94
+   "strength": 47.88
   },
   {
-   "id": "puits",
-   "name": "Puits Maudit",
+   "id": "pluie_braises",
+   "name": "Pluie de braises",
+   "cost": 4,
+   "type": "spell",
+   "rarity": "commune",
+   "games": 3864,
+   "winrate": 48.02,
+   "margin": 1.58,
+   "strength": 47.65
+  },
+  {
+   "id": "arbre_monde",
+   "name": "Arbre-Monde",
+   "cost": 6,
+   "type": "building",
+   "rarity": "légendaire",
+   "games": 3842,
+   "winrate": 47.9,
+   "margin": 1.58,
+   "strength": 47.3
+  },
+  {
+   "id": "necromancienne",
+   "name": "Nécromancienne",
+   "cost": 5,
+   "type": "troop",
+   "rarity": "épique",
+   "games": 3858,
+   "winrate": 47.41,
+   "margin": 1.58,
+   "strength": 47.13
+  },
+  {
+   "id": "faucheuse",
+   "name": "Faucheuse des Marais",
+   "cost": 4,
+   "type": "troop",
+   "rarity": "rare",
+   "games": 3800,
+   "winrate": 47.7,
+   "margin": 1.59,
+   "strength": 47.12
+  },
+  {
+   "id": "volee_fleches",
+   "name": "Volée de Flèches",
+   "cost": 3,
+   "type": "spell",
+   "rarity": "commune",
+   "games": 3838,
+   "winrate": 48.32,
+   "margin": 1.58,
+   "strength": 47.06
+  },
+  {
+   "id": "tour_fleches",
+   "name": "Tour à Flèches",
    "cost": 4,
    "type": "building",
    "rarity": "rare",
-   "games": 3822,
-   "winrate": 47.51,
+   "games": 3848,
+   "winrate": 47.3,
    "margin": 1.58,
-   "strength": 45.93
+   "strength": 47.03
   },
   {
    "id": "source_vie",
@@ -760,86 +716,9 @@
    "type": "spell",
    "rarity": "rare",
    "games": 3844,
-   "winrate": 46.74,
+   "winrate": 47.24,
    "margin": 1.58,
-   "strength": 45.92
-  },
-  {
-   "id": "archere_givre",
-   "name": "Archère du Givre",
-   "cost": 3,
-   "type": "troop",
-   "rarity": "commune",
-   "games": 3880,
-   "winrate": 46.59,
-   "margin": 1.57,
-   "strength": 45.74
-  },
-  {
-   "id": "vague_temporelle",
-   "name": "Vague Temporelle",
-   "cost": 4,
-   "type": "spell",
-   "rarity": "épique",
-   "games": 3858,
-   "winrate": 45.27,
-   "margin": 1.57,
-   "strength": 45.1
-  },
-  {
-   "id": "apicultrice",
-   "name": "Apicultrice",
-   "cost": 3,
-   "type": "troop",
-   "rarity": "commune",
-   "games": 3840,
-   "winrate": 45.91,
-   "margin": 1.58,
-   "strength": 44.61
-  },
-  {
-   "id": "bobine_orage",
-   "name": "Bobine d'Orage",
-   "cost": 4,
-   "type": "building",
-   "rarity": "rare",
-   "games": 3828,
-   "winrate": 45.49,
-   "margin": 1.58,
-   "strength": 44.35
-  },
-  {
-   "id": "piquier",
-   "name": "Piquier",
-   "cost": 2,
-   "type": "troop",
-   "rarity": "commune",
-   "games": 3806,
-   "winrate": 46.68,
-   "margin": 1.59,
-   "strength": 44.3
-  },
-  {
-   "id": "gardien_mousse",
-   "name": "Gardien de Mousse",
-   "cost": 3,
-   "type": "troop",
-   "rarity": "commune",
-   "games": 3828,
-   "winrate": 45.38,
-   "margin": 1.58,
-   "strength": 43.94
-  },
-  {
-   "id": "marais_gluant",
-   "name": "Marais Gluant",
-   "cost": 2,
-   "type": "spell",
-   "rarity": "commune",
-   "games": 3836,
-   "winrate": 44.28,
-   "margin": 1.57,
-   "strength": 43.9
+   "strength": 46.56
   },
   {
    "id": "berserker",
@@ -848,20 +727,64 @@
    "type": "troop",
    "rarity": "commune",
    "games": 3850,
-   "winrate": 44.97,
-   "margin": 1.57,
-   "strength": 43.69
+   "winrate": 46.74,
+   "margin": 1.58,
+   "strength": 46.45
   },
   {
-   "id": "porte_brasier",
-   "name": "Porte-Brasier",
-   "cost": 4,
-   "type": "troop",
-   "rarity": "rare",
-   "games": 3838,
-   "winrate": 45.73,
+   "id": "marais_gluant",
+   "name": "Marais Gluant",
+   "cost": 2,
+   "type": "spell",
+   "rarity": "commune",
+   "games": 3836,
+   "winrate": 45.83,
    "margin": 1.58,
-   "strength": 43.55
+   "strength": 46.44
+  },
+  {
+   "id": "pantin_echo",
+   "name": "Pantin Écho",
+   "cost": 3,
+   "type": "troop",
+   "rarity": "épique",
+   "games": 3828,
+   "winrate": 46.67,
+   "margin": 1.58,
+   "strength": 46.44
+  },
+  {
+   "id": "puits",
+   "name": "Puits Maudit",
+   "cost": 4,
+   "type": "building",
+   "rarity": "rare",
+   "games": 3822,
+   "winrate": 47.66,
+   "margin": 1.58,
+   "strength": 46.42
+  },
+  {
+   "id": "piquier",
+   "name": "Piquier",
+   "cost": 2,
+   "type": "troop",
+   "rarity": "commune",
+   "games": 3806,
+   "winrate": 47.86,
+   "margin": 1.59,
+   "strength": 46.33
+  },
+  {
+   "id": "vague_temporelle",
+   "name": "Vague Temporelle",
+   "cost": 4,
+   "type": "spell",
+   "rarity": "épique",
+   "games": 3858,
+   "winrate": 46.37,
+   "margin": 1.57,
+   "strength": 46.0
   },
   {
    "id": "epouvantail",
@@ -870,20 +793,53 @@
    "type": "troop",
    "rarity": "commune",
    "games": 3848,
-   "winrate": 45.54,
-   "margin": 1.57,
-   "strength": 43.34
+   "winrate": 47.08,
+   "margin": 1.58,
+   "strength": 45.96
   },
   {
-   "id": "phare_sombre",
-   "name": "Phare Sombre",
+   "id": "gardien_mousse",
+   "name": "Gardien de Mousse",
+   "cost": 3,
+   "type": "troop",
+   "rarity": "commune",
+   "games": 3828,
+   "winrate": 46.64,
+   "margin": 1.58,
+   "strength": 45.74
+  },
+  {
+   "id": "porte_brasier",
+   "name": "Porte-Brasier",
+   "cost": 4,
+   "type": "troop",
+   "rarity": "rare",
+   "games": 3838,
+   "winrate": 46.77,
+   "margin": 1.58,
+   "strength": 45.7
+  },
+  {
+   "id": "bobine_orage",
+   "name": "Bobine d'Orage",
    "cost": 4,
    "type": "building",
    "rarity": "rare",
-   "games": 3866,
-   "winrate": 44.98,
-   "margin": 1.57,
-   "strength": 43.09
+   "games": 3828,
+   "winrate": 45.48,
+   "margin": 1.58,
+   "strength": 44.81
+  },
+  {
+   "id": "apicultrice",
+   "name": "Apicultrice",
+   "cost": 3,
+   "type": "troop",
+   "rarity": "commune",
+   "games": 3840,
+   "winrate": 45.72,
+   "margin": 1.58,
+   "strength": 44.69
   },
   {
    "id": "cri_anciens",
@@ -892,9 +848,20 @@
    "type": "spell",
    "rarity": "commune",
    "games": 3844,
-   "winrate": 44.76,
+   "winrate": 45.02,
    "margin": 1.57,
-   "strength": 43.07
+   "strength": 44.47
+  },
+  {
+   "id": "archere_givre",
+   "name": "Archère du Givre",
+   "cost": 3,
+   "type": "troop",
+   "rarity": "commune",
+   "games": 3880,
+   "winrate": 45.63,
+   "margin": 1.57,
+   "strength": 44.46
   },
   {
    "id": "egide",
@@ -903,9 +870,9 @@
    "type": "spell",
    "rarity": "rare",
    "games": 3864,
-   "winrate": 45.41,
+   "winrate": 46.01,
    "margin": 1.57,
-   "strength": 42.98
+   "strength": 44.4
   },
   {
    "id": "bucheron",
@@ -914,53 +881,42 @@
    "type": "troop",
    "rarity": "commune",
    "games": 3818,
-   "winrate": 44.41,
+   "winrate": 45.53,
    "margin": 1.58,
-   "strength": 42.32
+   "strength": 44.03
   },
   {
-   "id": "caserne",
-   "name": "Caserne",
-   "cost": 5,
-   "type": "building",
-   "rarity": "rare",
-   "games": 3834,
-   "winrate": 42.58,
+   "id": "eclair_chaine",
+   "name": "Éclair en Chaîne",
+   "cost": 3,
+   "type": "spell",
+   "rarity": "commune",
+   "games": 3848,
+   "winrate": 44.67,
    "margin": 1.57,
-   "strength": 40.48
+   "strength": 43.14
   },
   {
-   "id": "totem",
-   "name": "Totem Gardien",
+   "id": "phare_sombre",
+   "name": "Phare Sombre",
    "cost": 4,
    "type": "building",
    "rarity": "rare",
-   "games": 3852,
-   "winrate": 42.16,
-   "margin": 1.56,
-   "strength": 39.72
-  },
-  {
-   "id": "nid_ronces",
-   "name": "Nid de ronces",
-   "cost": 3,
-   "type": "building",
-   "rarity": "rare",
-   "games": 3830,
-   "winrate": 42.6,
+   "games": 3866,
+   "winrate": 44.59,
    "margin": 1.57,
-   "strength": 39.42
+   "strength": 43.09
   },
   {
-   "id": "miliciens",
-   "name": "Miliciens",
-   "cost": 3,
-   "type": "troop",
-   "rarity": "commune",
-   "games": 3856,
-   "winrate": 42.61,
-   "margin": 1.56,
-   "strength": 39.18
+   "id": "tempete_eclairs",
+   "name": "Tempête d'Éclairs",
+   "cost": 5,
+   "type": "spell",
+   "rarity": "épique",
+   "games": 3852,
+   "winrate": 45.59,
+   "margin": 1.57,
+   "strength": 42.19
   },
   {
    "id": "danseuse",
@@ -969,9 +925,9 @@
    "type": "troop",
    "rarity": "rare",
    "games": 3840,
-   "winrate": 41.88,
-   "margin": 1.56,
-   "strength": 39.15
+   "winrate": 43.29,
+   "margin": 1.57,
+   "strength": 42.07
   },
   {
    "id": "geant_glace",
@@ -980,9 +936,9 @@
    "type": "troop",
    "rarity": "épique",
    "games": 3820,
-   "winrate": 43.04,
-   "margin": 1.57,
-   "strength": 39.09
+   "winrate": 44.29,
+   "margin": 1.58,
+   "strength": 42.02
   },
   {
    "id": "duelliste",
@@ -991,20 +947,53 @@
    "type": "troop",
    "rarity": "rare",
    "games": 3846,
-   "winrate": 42.08,
-   "margin": 1.56,
-   "strength": 38.87
+   "winrate": 43.34,
+   "margin": 1.57,
+   "strength": 41.04
   },
   {
-   "id": "lutins",
-   "name": "Lutins Voltigeurs",
+   "id": "miliciens",
+   "name": "Miliciens",
    "cost": 3,
    "type": "troop",
    "rarity": "commune",
-   "games": 3788,
-   "winrate": 41.35,
+   "games": 3856,
+   "winrate": 43.1,
+   "margin": 1.56,
+   "strength": 40.81
+  },
+  {
+   "id": "caserne",
+   "name": "Caserne",
+   "cost": 5,
+   "type": "building",
+   "rarity": "rare",
+   "games": 3834,
+   "winrate": 42.44,
+   "margin": 1.56,
+   "strength": 40.71
+  },
+  {
+   "id": "nid_ronces",
+   "name": "Nid de ronces",
+   "cost": 3,
+   "type": "building",
+   "rarity": "rare",
+   "games": 3830,
+   "winrate": 42.47,
    "margin": 1.57,
-   "strength": 38.86
+   "strength": 40.56
+  },
+  {
+   "id": "totem",
+   "name": "Totem Gardien",
+   "cost": 4,
+   "type": "building",
+   "rarity": "rare",
+   "games": 3852,
+   "winrate": 41.69,
+   "margin": 1.56,
+   "strength": 40.36
   },
   {
    "id": "torcheur",
@@ -1013,9 +1002,20 @@
    "type": "troop",
    "rarity": "commune",
    "games": 3834,
-   "winrate": 41.08,
+   "winrate": 42.34,
    "margin": 1.56,
-   "strength": 38.38
+   "strength": 40.35
+  },
+  {
+   "id": "lutins",
+   "name": "Lutins Voltigeurs",
+   "cost": 3,
+   "type": "troop",
+   "rarity": "commune",
+   "games": 3788,
+   "winrate": 42.19,
+   "margin": 1.57,
+   "strength": 40.13
   },
   {
    "id": "rats",
@@ -1024,31 +1024,9 @@
    "type": "troop",
    "rarity": "commune",
    "games": 3838,
-   "winrate": 40.79,
-   "margin": 1.55,
-   "strength": 38.04
-  },
-  {
-   "id": "autel_ames",
-   "name": "Autel des Âmes",
-   "cost": 5,
-   "type": "building",
-   "rarity": "légendaire",
-   "games": 3822,
-   "winrate": 40.72,
+   "winrate": 42.03,
    "margin": 1.56,
-   "strength": 37.47
-  },
-  {
-   "id": "braisillon",
-   "name": "Braisillon",
-   "cost": 2,
-   "type": "troop",
-   "rarity": "commune",
-   "games": 3874,
-   "winrate": 40.69,
-   "margin": 1.55,
-   "strength": 37.1
+   "strength": 40.06
   },
   {
    "id": "banniere",
@@ -1057,9 +1035,9 @@
    "type": "troop",
    "rarity": "commune",
    "games": 3878,
-   "winrate": 40.54,
+   "winrate": 42.04,
    "margin": 1.55,
-   "strength": 36.9
+   "strength": 39.5
   },
   {
    "id": "moine",
@@ -1068,9 +1046,31 @@
    "type": "troop",
    "rarity": "rare",
    "games": 3854,
-   "winrate": 38.96,
-   "margin": 1.54,
-   "strength": 35.82
+   "winrate": 41.02,
+   "margin": 1.55,
+   "strength": 38.83
+  },
+  {
+   "id": "braisillon",
+   "name": "Braisillon",
+   "cost": 2,
+   "type": "troop",
+   "rarity": "commune",
+   "games": 3874,
+   "winrate": 41.62,
+   "margin": 1.55,
+   "strength": 38.43
+  },
+  {
+   "id": "autel_ames",
+   "name": "Autel des Âmes",
+   "cost": 5,
+   "type": "building",
+   "rarity": "légendaire",
+   "games": 3822,
+   "winrate": 40.76,
+   "margin": 1.56,
+   "strength": 38.24
   },
   {
    "id": "titan",
@@ -1079,9 +1079,9 @@
    "type": "troop",
    "rarity": "rare",
    "games": 3838,
-   "winrate": 39.15,
-   "margin": 1.54,
-   "strength": 35.06
+   "winrate": 41.06,
+   "margin": 1.56,
+   "strength": 38.0
   },
   {
    "id": "tambour",
@@ -1090,9 +1090,9 @@
    "type": "troop",
    "rarity": "commune",
    "games": 3832,
-   "winrate": 39.35,
+   "winrate": 39.69,
    "margin": 1.55,
-   "strength": 34.91
+   "strength": 36.6
   },
   {
    "id": "invasion_rats",
@@ -1101,12 +1101,12 @@
    "type": "spell",
    "rarity": "rare",
    "games": 3824,
-   "winrate": 34.78,
-   "margin": 1.51,
-   "strength": 29.24
+   "winrate": 35.53,
+   "margin": 1.52,
+   "strength": 31.22
   }
  ],
- "reliability": 0.984,
+ "reliability": 0.982,
  "settings": {
   "ai": "difficile",
   "seed": 2026,
