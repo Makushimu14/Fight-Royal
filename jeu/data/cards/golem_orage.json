@@ -4,8 +4,8 @@
 	"rarity": "épique",
 	"type": "troop",
 	"cost": 6,
-	"hp": 2800,
-	"dmg": 140,
+	"hp": 2220,
+	"dmg": 110,
 	"range": 10,
 	"speed": 26,
 	"atk_speed": 1.7,
@@ -19,7 +19,7 @@
 	],
 	"death_blast": {
 		"radius": 110,
-		"dmg": 200
+		"dmg": 160
 	},
 	"death_zone": {
 		"radius": 90,
@@ -30,7 +30,7 @@
 		"cycles": 1,
 		"death_blast": {
 			"radius": 140,
-			"dmg": 320
+			"dmg": 255
 		}
 	},
 	"hero": {

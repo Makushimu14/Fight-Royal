@@ -49,8 +49,22 @@ func _card(id: String) -> Dictionary:
 	return data
 
 
-func test_the_share_is_the_clash_royale_one() -> void:
+func test_the_default_share_is_the_clash_royale_one() -> void:
 	near(a.SPELL_TOWER_DAMAGE, 0.35)
+	near(a.tower_share({}), 0.35)
+	near(a.tower_share({"tower_share": 0.05}), 0.05, 0.0001, "la part d'une fiche prime")
+
+
+# Les sorts trop forts au départage ont une part beaucoup plus basse, comme chez Supercell.
+func test_the_adjusted_spells_have_their_own_low_share() -> void:
+	var found := 0
+	for id in a.cards:
+		var card: Dictionary = a.cards[id]
+		if card.has("tower_share"):
+			found += 1
+			eq(card.get("type"), "spell", id)
+			check(float(card["tower_share"]) > 0.0 and float(card["tower_share"]) < a.SPELL_TOWER_DAMAGE, id)
+	eq(found, 11)
 
 
 func test_a_blast_spell_hurts_towers_less_than_troops() -> void:
@@ -61,7 +75,7 @@ func test_a_blast_spell_hurts_towers_less_than_troops() -> void:
 	var dmg: float = float(a.cards["tonnerre"]["blast_dmg"])
 	a.cast_spell(0, _card("tonnerre"), tower.position)
 	near(uh - troop.hp, dmg, 0.01, "troupe : dégâts complets")
-	near(th - tower.hp, dmg * 0.35, 0.01, "tour : 35 %")
+	near(th - tower.hp, dmg * a.tower_share(a.cards["tonnerre"]), 0.01, "tour : part réduite")
 
 
 func test_a_meteor_hurts_towers_less() -> void:
@@ -70,7 +84,7 @@ func test_a_meteor_hurts_towers_less() -> void:
 	var card := _card("meteore")
 	a.cast_spell(0, card, tower.position)
 	_run_zones(float(card["meteor_delay"]) + 0.2)
-	near(th - tower.hp, float(card["meteor_dmg"]) * 0.35, 0.01)
+	near(th - tower.hp, float(card["meteor_dmg"]) * a.tower_share(card), 0.01)
 
 
 func test_ground_spells_hurt_towers_less() -> void:
@@ -84,7 +98,8 @@ func test_ground_spells_hurt_towers_less() -> void:
 		_run_zones(20.0)
 		var on_troop: float = uh - troop.hp
 		check(on_troop > 0.0, id + " touche les troupes")
-		near(th - tower.hp, on_troop * 0.35, on_troop * 0.03 + 0.5, id)
+		var share: float = a.tower_share(a.cards[id])
+		near(th - tower.hp, on_troop * share, on_troop * share * 0.1 + 0.5, id)
 		a.units.erase(troop)
 		troop.queue_free()
 		for z in a.zones.duplicate():
@@ -98,11 +113,20 @@ func test_the_hero_ability_of_a_spell_is_reduced_too() -> void:
 		tower.hp = tower.max_hp
 		var data := _card(id)
 		var hero: Dictionary = a.cards[id]["hero"]
-		var mark = a.add_zone(0, tower.position, 45.0, 5.0, 0.0, Color.WHITE)
-		mark.click = hero
+		data["hero_ability"] = hero.duplicate(true)
+		data["hero_ability"]["mark_time"] = 6.0
+		a.cast_spell(0, data, tower.position)
+		_run_zones(3.0)
+		var mark: Node = null
+		for z in a.zones:
+			if not z.click.is_empty() and z.time_left > 0.0:
+				mark = z
 		var th: float = tower.hp
 		a._trigger_mark(mark)
-		near(th - tower.hp, float(hero["dmg"]) * 0.35, 0.01, id)
+		near(th - tower.hp, float(hero["dmg"]) * a.tower_share(data), 0.01, id)
+		for z in a.zones.duplicate():
+			a.zones.erase(z)
+			z.queue_free()
 
 
 func test_other_area_damage_is_not_reduced() -> void:
@@ -121,13 +145,14 @@ func test_the_ai_counts_the_reduced_damage() -> void:
 	tower.hp = dmg * 0.6  # un sort plein l'achèverait, pas un sort réduit
 	var aim := AiBrain.spell_option(a, 1, a.cards["meteore"])
 	check(aim["value"] < 12.0, "elle ne croit pas achever la tour : %.1f" % aim["value"])
-	tower.hp = dmg * 0.3
+	tower.hp = dmg * a.tower_share(a.cards["meteore"]) * 0.8
 	check(AiBrain.spell_option(a, 1, a.cards["meteore"])["value"] >= 12.0, "là, elle l'achève")
 
 
 func test_the_card_details_tell_the_player() -> void:
 	var menu = MenuScript.new()
-	check(menu._stat_line(Profile.cards["meteore"], 1).contains("Contre les tours : 35 %"))
+	var shown := roundi(a.tower_share(Profile.cards["meteore"]) * 100.0)
+	check(menu._stat_line(Profile.cards["meteore"], 1).contains("Contre les tours : %d %%" % shown))
 	check(not menu._stat_line(Profile.cards["egide"], 1).contains("tours"), "un sort sans dégâts n'en parle pas")
 	check(not menu._stat_line(Profile.cards["brute"], 1).contains("tours"))
 	menu.free()

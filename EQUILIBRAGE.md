@@ -133,6 +133,41 @@ Les sorts n'infligent plus que 35 % de leurs dégâts aux tours (comme dans Clas
 - Le Météore (79,6) et le Coup de Tonnerre (72,8) restent beaucoup trop forts : ils sont les prochains à corriger carte par carte.
 - Les huit cartes corrigées le 25/11 sont entre 46 et 54, sauf le Cri des Anciens (43,7).
 
+## Deuxième correction (26/11/2026)
+
+36 fiches corrigées (`corrections_2026-11-26.json`) : les troupes et bâtiments trop forts (points de vie et dégâts réduits) et 11 sorts, qui ont reçu leur propre part de dégâts contre les tours, comme chez Supercell.
+
+| Sort | Part contre les tours | Dégâts sur les troupes | Force avant → après |
+|---|---|---|---|
+| Météore | 4 % | 520 → 340 | 79,6 → 56,2 |
+| Coup de Tonnerre | 4,2 % | 320 → 210 | 72,8 → 55,9 |
+| Boule de Roc | 6,5 % | 230 → 150 | 64,4 → 60,3 |
+| Éclair en Chaîne | 8,5 % | 240 → 145 | 58,4 → 63,7 |
+| Nuage Toxique | 9 % | 45 → 27 par s | 60,7 → 62,5 |
+| Marais Gluant | 9,5 % | inchangés | 49,2 → 51,1 |
+| Pluie de braises | 9,5 % | 60 → 36 par s | 58,9 → 61,9 |
+| Volée de Flèches | 9,5 % | 190 → 115 | 56,6 → 62,6 |
+| Gel Soudain | 10 % | inchangés | 52,6 → 56,8 |
+| Tornade | 13 % | inchangés | 47,2 → 50,3 |
+| Hiver Éternel | 15 % | inchangés | 44,9 → 49,4 |
+
+| Sur 24 000 matchs, IA difficile | Avant | Après |
+|---|---|---|
+| Cartes beaucoup trop fortes (62 et plus) | 9 | 3 |
+| Cartes trop fortes (56 à 62) | 14 | 10 |
+| Cartes hors de la zone « correcte » | 50 | 32 |
+| Matchs sans aucune tour détruite | 80 % | 94 % |
+| Égalités | 4,0 % | 7,4 % |
+
+Les troupes et bâtiments corrigés sont tous entre 48 et 55.
+
+Ce qui a été essayé pour les sorts :
+- Réduire les dégâts de moitié ne suffisait pas : le Météore restait à 72 à 76.
+- Monter le coût (Météore à 6 ou 7, Coup de Tonnerre à 5) ne suffisait pas non plus : 62 à 70. Les coûts sont donc inchangés.
+- Une part de 10 % pour tous les sorts laissait le Météore et le Coup de Tonnerre à 67.
+- **La force d'un sort dépend de ce que les autres font aux tours.** Beaucoup de matchs se jouent au départage : le sort qui abîme le plus une tour gagne. Baisser la part d'un sort fait remonter les autres. C'est pourquoi les cinq premiers sorts de la mesure restent entre 60 et 64 : les pousser plus bas ferait remonter le Météore et le Coup de Tonnerre.
+- La mesure est moins précise qu'avant (fiabilité 0,95 contre 0,98) : les cartes sont plus proches les unes des autres.
+
 ## Limites
 
 La force est mesurée entre les mains d'une IA, moins habile qu'un joueur : voir « Comment lire ce rapport » dans le rapport.

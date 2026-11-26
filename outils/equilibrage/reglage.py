@@ -28,7 +28,7 @@ import banc  # noqa: E402
 import stats  # noqa: E402
 
 CARD_DIR = os.path.join(ROOT, "jeu", "data", "cards")
-PLAIN = ["hp", "dmg", "shield", "bolt_dmg", "zone_dps", "zone_hps", "blast_dmg", "meteor_dmg", "zone_shield"]
+PLAIN = ["hp", "dmg", "shield", "bolt_dmg", "zone_dps", "zone_hps", "blast_dmg", "meteor_dmg", "zone_shield", "regen"]
 NESTED = [("death_blast", "dmg"), ("deploy_blast", "dmg"), ("aura_dps", "dps"), ("trail", "dps"), ("puddle", "dps"),
           ("thorns", "dmg"), ("heal_aura", "hps")]
 TOKENS = ["death_token", "spawn_token", "summon_token"]

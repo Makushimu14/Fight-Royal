@@ -4,8 +4,8 @@
 	"rarity": "rare",
 	"type": "troop",
 	"cost": 3,
-	"hp": 1000,
-	"dmg": 70,
+	"hp": 870,
+	"dmg": 61,
 	"range": 8,
 	"speed": 38,
 	"atk_speed": 1.2,
@@ -18,15 +18,15 @@
 		0.5
 	],
 	"thorns": {
-		"dmg": 30
+		"dmg": 26
 	},
-	"shield": 150,
+	"shield": 130,
 	"evolution": {
 		"cycles": 1,
 		"thorns": {
-			"dmg": 55
+			"dmg": 48
 		},
-		"shield": 320
+		"shield": 280
 	},
 	"hero": {
 		"ability": "quake",

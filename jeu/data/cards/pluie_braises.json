@@ -1,8 +1,32 @@
 {
 	"icon": "",
-	"name": "Pluie de braises", "rarity": "commune", "type": "spell",
-	"cost": 4, "color": [1.0, 0.45, 0.15], "area": 130,
-	"spell_kind": "fire_zone", "zone_radius": 130, "zone_time": 4.0, "zone_dps": 60,
-	"evolution": {"cycles": 1, "zone_radius": 170, "zone_time": 6.0},
-	"hero": {"ability": "fire_burst", "name": "Explosion de braises", "cost": 2, "cooldown": 0, "radius": 130, "dmg": 220, "mark_time": 6}
+	"name": "Pluie de braises",
+	"rarity": "commune",
+	"type": "spell",
+	"cost": 4,
+	"color": [
+		1.0,
+		0.45,
+		0.15
+	],
+	"area": 130,
+	"spell_kind": "fire_zone",
+	"zone_radius": 130,
+	"zone_time": 4.0,
+	"zone_dps": 36,
+	"evolution": {
+		"cycles": 1,
+		"zone_radius": 170,
+		"zone_time": 6.0
+	},
+	"hero": {
+		"ability": "fire_burst",
+		"name": "Explosion de braises",
+		"cost": 2,
+		"cooldown": 0,
+		"radius": 130,
+		"dmg": 220,
+		"mark_time": 6
+	},
+	"tower_share": 0.095
 }

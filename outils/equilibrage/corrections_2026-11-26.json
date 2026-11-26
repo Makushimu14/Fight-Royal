@@ -1,0 +1,143 @@
+{
+ "chevaucheur": {
+  "facteur": 0.665
+ },
+ "archer_fantome": {
+  "facteur": 0.619
+ },
+ "soigneuse": {
+  "facteur": 0.672
+ },
+ "archers": {
+  "facteur": 0.638
+ },
+ "lanceur": {
+  "facteur": 0.678
+ },
+ "imperatrice_glaces": {
+  "facteur": 0.647
+ },
+ "arbaletrier": {
+  "facteur": 0.662
+ },
+ "rempart_ambulant": {
+  "facteur": 0.815
+ },
+ "lame_fantome": {
+  "facteur": 0.719
+ },
+ "golem_orage": {
+  "facteur": 0.794
+ },
+ "cryomancien": {
+  "facteur": 0.685
+ },
+ "artilleur": {
+  "facteur": 0.758
+ },
+ "faucheur": {
+  "facteur": 0.8
+ },
+ "garde": {
+  "facteur": 0.897
+ },
+ "crapaud": {
+  "facteur": 0.81
+ },
+ "squelettes": {
+  "facteur": 0.8
+ },
+ "meute_loups": {
+  "facteur": 0.83
+ },
+ "forgeron": {
+  "facteur": 0.812
+ },
+ "mage_cendres": {
+  "facteur": 0.783
+ },
+ "scarabee": {
+  "facteur": 0.871
+ },
+ "colosse_ancien": {
+  "facteur": 0.866
+ },
+ "lancier": {
+  "facteur": 0.92
+ },
+ "gladiateur": {
+  "facteur": 0.92
+ },
+ "sapeurs": {
+  "facteur": 0.862
+ },
+ "gardien_temps": {
+  "facteur": 0.83
+ },
+ "meteore": {
+  "facteur": 0.65,
+  "retouches": {
+   "tower_share": 0.04
+  }
+ },
+ "tonnerre": {
+  "facteur": 0.65,
+  "retouches": {
+   "tower_share": 0.042
+  }
+ },
+ "boule_roc": {
+  "facteur": 0.65,
+  "retouches": {
+   "tower_share": 0.065
+  }
+ },
+ "nuage_toxique": {
+  "facteur": 0.6,
+  "retouches": {
+   "tower_share": 0.09
+  }
+ },
+ "eclair_chaine": {
+  "facteur": 0.6,
+  "retouches": {
+   "tower_share": 0.085
+  }
+ },
+ "pluie_braises": {
+  "facteur": 0.6,
+  "retouches": {
+   "tower_share": 0.095
+  }
+ },
+ "volee_fleches": {
+  "facteur": 0.6,
+  "retouches": {
+   "tower_share": 0.095
+  }
+ },
+ "gel_soudain": {
+  "facteur": 1.0,
+  "retouches": {
+   "tower_share": 0.1
+  }
+ },
+ "marais_gluant": {
+  "facteur": 1.0,
+  "retouches": {
+   "tower_share": 0.095
+  }
+ },
+ "tornade": {
+  "facteur": 1.0,
+  "retouches": {
+   "tower_share": 0.13
+  }
+ },
+ "hiver_eternel": {
+  "facteur": 1.0,
+  "retouches": {
+   "tower_share": 0.15
+  }
+ }
+}

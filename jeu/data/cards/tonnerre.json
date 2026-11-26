@@ -12,7 +12,7 @@
 	"area": 110,
 	"spell_kind": "blast",
 	"blast_radius": 110,
-	"blast_dmg": 320,
+	"blast_dmg": 210,
 	"blast_stun": 0.8,
 	"evolution": {
 		"cycles": 1,
@@ -27,5 +27,6 @@
 		"dmg": 250,
 		"time": 1.0,
 		"mark_time": 6
-	}
+	},
+	"tower_share": 0.042
 }

@@ -46,6 +46,10 @@ class ScaleTest(unittest.TestCase):
         self.assertEqual(reglage.rounded(36.4), 36)
         self.assertEqual(reglage.rounded(0.2), 1)
 
+    def test_healing_follows_but_not_its_radius(self):
+        out = reglage.scale({"regen": 70.0, "regen_share": 110, "evolution": {"regen": 110.0}}, 0.5)
+        self.assertEqual((out["regen"], out["regen_share"], out["evolution"]["regen"]), (35, 110, 55))
+
 
 class NextFactorTest(unittest.TestCase):
     def test_in_target_does_not_move(self):

@@ -211,7 +211,7 @@ func test_meteor_strikes_only_after_its_delay() -> void:
 	_tick_zones(1.0)
 	eq(foe.hp, foe.max_hp, "rien avant l'impact")
 	_tick_zones(0.6)
-	check(foe.max_hp - foe.hp >= 500.0, "gros dégâts à l'impact : %d" % int(foe.max_hp - foe.hp))
+	near(foe.max_hp - foe.hp, float(a.cards["meteore"]["meteor_dmg"]), 0.01, "tous les dégâts à l'impact")
 	eq(ally.hp, ally.max_hp)
 	var after: float = foe.hp
 	_tick_zones(0.5)

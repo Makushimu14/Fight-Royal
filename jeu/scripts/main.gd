@@ -25,6 +25,7 @@ const OT_TIME := 60.0
 const ELIXIR_BASE := 2.8
 # Comme dans Clash Royale, les sorts (et leurs capacités de héros) abîment beaucoup moins les tours que les troupes.
 const SPELL_TOWER_DAMAGE := 0.35
+# Un sort trop efficace contre les tours a sa propre part, plus basse, dans sa fiche (champ « tower_share »).
 
 var cards := {}
 var dmg_mult := {}  # multiplicateur de dégâts par carte (équilibrage de saison), 1.0 par défaut
@@ -473,32 +474,37 @@ func _echo_data(team: int, data: Dictionary) -> Dictionary:
 	return src
 
 
+static func tower_share(data: Dictionary) -> float:
+	return float(data.get("tower_share", SPELL_TOWER_DAMAGE))
+
+
 func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 	Sfx.play("bolt" if data["spell_kind"] == "chain_bolt" else "spell")
 	var shown_points: Array = []  # positions que l'animation doit montrer (éclairs, boucliers)
 	var zones_before := zones.size()
+	var share := tower_share(data)
 	match data["spell_kind"]:
 		"chain_bolt":
-			shown_points = _chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]))
+			shown_points = _chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]), share)
 		"fire_zone":
 			var col := Color(data["color"], 0.35)
 			var fz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data["zone_dps"]), col)
-			fz.tower_factor = SPELL_TOWER_DAMAGE
+			fz.tower_factor = share
 			if data.has("zone_slow"):
 				fz.slow = float(data["zone_slow"])
 		"blast":
-			damage_area(team, pos, float(data["blast_radius"]), float(data["blast_dmg"]), SPELL_TOWER_DAMAGE)
+			damage_area(team, pos, float(data["blast_radius"]), float(data["blast_dmg"]), share)
 			status_area(team, pos, float(data["blast_radius"]), "stun", float(data["blast_stun"]), 1.0)
 			fx.burst(pos, Color(1.0, 0.95, 0.5), 18, 90.0, 0.5)
 			fx.ring(pos, float(data["blast_radius"]), Color(1.0, 0.9, 0.4), 0.45)
 		"time_zone":
 			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data.get("zone_dps", 0.0)), Color(0.55, 0.45, 0.95, 0.3))
 			z.slow = float(data["zone_slow"])
-			z.tower_factor = SPELL_TOWER_DAMAGE
+			z.tower_factor = share
 		"pull_zone":
 			var pz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data["zone_dps"]), Color(0.7, 0.85, 0.95, 0.3))
 			pz.pull = float(data["zone_pull"])
-			pz.tower_factor = SPELL_TOWER_DAMAGE
+			pz.tower_factor = share
 		"summon_zone":
 			var count := int(data["summon_count"])
 			for i in count:
@@ -513,7 +519,7 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 			fx.ring(pos, float(data["zone_radius"]), Color(0.75, 0.9, 1.0), 0.6)
 		"meteor":
 			var mz = add_zone(team, pos, float(data["meteor_radius"]), float(data["meteor_delay"]), 0.0, Color(1.0, 0.45, 0.1, 0.25))
-			mz.tower_factor = SPELL_TOWER_DAMAGE
+			mz.tower_factor = share
 			mz.impact = {"dmg": float(data["meteor_dmg"]), "stun": float(data.get("meteor_stun", 0.0))}
 		"rage_zone":
 			var rz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.95, 0.25, 0.35, 0.25))
@@ -530,6 +536,7 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 		var h: Dictionary = data["hero_ability"]
 		var m = add_zone(team, pos, 45.0, float(h["mark_time"]), 0.0, Color(1.0, 0.85, 0.2, 0.12))
 		m.click = h
+		m.tower_factor = share  # la capacité de héros suit la part du sort
 	fx.ring(pos, float(data.get("area", 100.0)), Color(data["color"]).lightened(0.2), 0.4)
 
 
@@ -547,7 +554,7 @@ func _animate_spell(data: Dictionary, pos: Vector2, shown_points: Array):
 
 
 # Renvoie les positions frappées, dans l'ordre.
-func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> Array:
+func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float, share: float = SPELL_TOWER_DAMAGE) -> Array:
 	var struck: Array = []
 	var hit: Array = []
 	var cur := pos
@@ -565,7 +572,7 @@ func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> A
 				best = e
 		if best == null:
 			break
-		var dealt := dd * (SPELL_TOWER_DAMAGE if towers.has(best) else 1.0)
+		var dealt := dd * (share if towers.has(best) else 1.0)
 		best.take_damage(dealt)
 		if best.has_method("reset_aggro"):
 			best.reset_aggro()  # l'éclair fait changer la cible des troupes touchées
@@ -582,7 +589,7 @@ func _trigger_mark(z) -> void:  # les zones cliquables viennent toutes d'un sort
 	var r := float(c["radius"])
 	match c["ability"]:
 		"burst":
-			damage_area(z.team, z.position, r, float(c["dmg"]), SPELL_TOWER_DAMAGE)
+			damage_area(z.team, z.position, r, float(c["dmg"]), z.tower_factor)
 			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
 			fx.bolt(z.position + Vector2(0, -150), z.position)
 			fx.ring(z.position, r, Color(1, 0.9, 0.3), 0.5)
@@ -594,7 +601,7 @@ func _trigger_mark(z) -> void:  # les zones cliquables viennent toutes d'un sort
 			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
 			fx.ring(z.position, r, Color(0.7, 0.6, 1.0), 0.6)
 		"fire_burst":
-			damage_area(z.team, z.position, r, float(c["dmg"]), SPELL_TOWER_DAMAGE)
+			damage_area(z.team, z.position, r, float(c["dmg"]), z.tower_factor)
 			fx.ring(z.position, r, Color(1.0, 0.5, 0.15), 0.5)
 			add_zone(z.team, z.position, r, 0.5, 0.0, Color(1.0, 0.45, 0.1, 0.4))
 	z.time_left = 0.0
