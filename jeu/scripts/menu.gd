@@ -1,6 +1,7 @@
 extends Control
 # Menu principal et écran « Collection et deck ».
 
+const MainScript := preload("res://scripts/main.gd")
 const CardTile := preload("res://scripts/card_tile.gd")
 const Opponents := preload("res://scripts/opponents.gd")
 const UiTheme := preload("res://scripts/ui_theme.gd")
@@ -692,6 +693,8 @@ func _stat_line(data: Dictionary, level: int, id: String = "") -> String:
 		parts.append("Soins %s par seconde" % Profile.fmt(int(float(data["zone_hps"]) * m * balance)))
 	if data.has("zone_dps"):
 		parts.append("Dégâts %s par seconde" % Profile.fmt(int(float(data["zone_dps"]) * m)))
+	if String(data.get("type", "")) == "spell" and (data.has("bolt_dmg") or data.has("blast_dmg") or data.has("meteor_dmg") or data.has("zone_dps")):
+		parts.append("Contre les tours : %d %% des dégâts" % roundi(MainScript.SPELL_TOWER_DAMAGE * 100.0))
 	return "   ".join(parts)
 
 

@@ -112,6 +112,27 @@ L'IA vise désormais les tours selon la règle de fin de match (voir IA.md). Mê
 - Les sorts de dégâts deviennent les cartes les plus fortes (Météore, Tonnerre, Nuage Toxique, Boule de Roc en tête). Explication probable, non vérifiée à part : beaucoup de matchs se jouent au départage, et un sort abîme une tour sans que l'adversaire puisse l'en empêcher. Les sorts font ici autant de dégâts aux tours qu'aux troupes ; Clash Royale réduit les dégâts des sorts sur les tours.
 - Les huit cartes corrigées restent entre 45 et 52, sauf le Cri des Anciens (43).
 
+## Sorts réduits contre les tours (26/11/2026)
+
+Les sorts n'infligent plus que 35 % de leurs dégâts aux tours (comme dans Clash Royale). Même mesure, 24 000 matchs :
+
+| | Dégâts pleins | 35 % sur les tours |
+|---|---|---|
+| Météore | 93,2 | 79,6 |
+| Coup de Tonnerre | 86,5 | 72,8 |
+| Boule de Roc | 74,3 | 64,4 |
+| Nuage Toxique | 74,5 | 60,7 |
+| Pluie de braises | 67,9 | 58,9 |
+| Éclair en Chaîne | 70,1 | 58,4 |
+| Volée de Flèches | 65,2 | 56,6 |
+| Moyenne des 17 sorts | 57,5 | 52,7 |
+| Égalités | 3,6 % | 4,0 % |
+| Matchs sans aucune tour détruite | 68 % | 80 % |
+| Cartes hors de la zone « correcte » | 52 | 50 |
+
+- Le Météore (79,6) et le Coup de Tonnerre (72,8) restent beaucoup trop forts : ils sont les prochains à corriger carte par carte.
+- Les huit cartes corrigées le 25/11 sont entre 46 et 54, sauf le Cri des Anciens (43,7).
+
 ## Limites
 
 La force est mesurée entre les mains d'une IA, moins habile qu'un joueur : voir « Comment lire ce rapport » dans le rapport.
