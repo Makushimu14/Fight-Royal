@@ -262,6 +262,93 @@ func test_ranked_opponents_get_smarter_with_their_elo() -> void:
 	near(previous_mistake, 0.0, 0.001)
 
 
+# ---------- Départage à la tour la plus faible ----------
+# L'IA est le camp 1 : ses adversaires sont les tours du camp 0.
+
+func _tower(team: int, kind: String, index: int = 0) -> Node:
+	var found := 0
+	for t in a.towers:
+		if t.team == team and t.kind == kind:
+			if found == index:
+				return t
+			found += 1
+	return null
+
+
+func _value(hit: Array, damage: float = 300.0) -> float:
+	return AiBrain.tower_value(a, 1, hit, damage)
+
+
+func test_damage_on_the_weakest_tower_is_worth_much_more() -> void:
+	var weak := _tower(0, "princess", 0)
+	var healthy := _tower(0, "princess", 1)
+	weak.hp = 700.0
+	check(_value([weak]) > _value([healthy]) * 3.0, "%.2f contre %.2f" % [_value([weak]), _value([healthy])])
+	check(_value([healthy]) > 0.0, "abîmer l'autre tour garde un petit intérêt")
+
+
+func test_waking_the_sleeping_king_is_a_bad_deal() -> void:
+	var king := _tower(0, "king")
+	check(_value([king]) < 0.0, "réveil : %.2f" % _value([king]))
+	king.active = true
+	check(_value([king]) >= 0.0 and _value([king]) < _value([_tower(0, "princess", 0)]) * 0.2)
+
+
+func test_the_king_counts_once_it_becomes_the_weakest() -> void:
+	var king := _tower(0, "king")
+	king.active = true
+	var fresh := _value([king])
+	king.hp = 1200.0  # plus faible que les princesses à 1 400
+	check(_value([king]) > fresh * 5.0, "%.2f contre %.2f" % [_value([king]), fresh])
+
+
+func test_unequal_crowns_make_every_princess_damage_count() -> void:
+	var weak := _tower(0, "princess", 0)
+	var healthy := _tower(0, "princess", 1)
+	weak.hp = 700.0
+	_tower(1, "princess", 0).hp = 0.0  # le camp 0 a une couronne d'avance
+	near(_value([healthy]), 300.0 / 380.0, 0.001)
+	near(_value([weak]), _value([healthy]), 0.001, "le départage ne joue plus")
+
+
+func test_taking_the_lead_late_is_worth_a_bonus() -> void:
+	var enemy := _tower(0, "princess", 0)
+	enemy.hp = 900.0
+	_tower(1, "princess", 0).hp = 800.0  # l'IA est derrière : 800 contre 900
+	var early := _value([enemy])
+	a.time_left = 30.0
+	var late := _value([enemy])
+	check(late > early + AiBrain.FLIP_BONUS, "%.2f puis %.2f" % [early, late])
+	_tower(1, "princess", 0).hp = 1300.0  # déjà devant : plus de bonus
+	check(_value([enemy]) < late - AiBrain.FLIP_BONUS + 0.1)
+
+
+func test_spell_aims_at_the_weakest_tower() -> void:
+	var weak := _tower(0, "princess", 1)
+	weak.hp = 500.0
+	var aim := AiBrain.spell_option(a, 1, a.cards["meteore"])
+	near(aim["pos"].distance_to(weak.position), 0.0, 0.01)
+
+
+func test_a_leading_ai_guards_its_weakest_lane_late() -> void:
+	var weak := _tower(1, "princess", 1)
+	weak.hp = 1000.0
+	_tower(0, "princess", 0).hp = 600.0
+	eq(AiBrain._guarded_lane(a, 1), -1, "pas avant la dernière minute")
+	a.time_left = 40.0
+	eq(AiBrain._guarded_lane(a, 1), AiBrain.lane_of(a, weak.position.y))
+	eq(AiBrain._guarded_lane(a, 0), -1, "celui qui est derrière n'a rien à protéger")
+
+
+func test_old_scoring_stays_available_for_comparisons() -> void:
+	var king := _tower(0, "king")
+	king.hp = 2000.0
+	var old := AiBrain.spell_option(a, 1, a.cards["meteore"], false)
+	var aware := AiBrain.spell_option(a, 1, a.cards["meteore"])
+	check(old["value"] > 0.0)
+	check(aware["pos"].distance_to(king.position) > 1.0, "la nouvelle IA ne vise pas le roi endormi")
+
+
 # La preuve par le jeu : à cartes et niveaux égaux, l'IA la plus forte gagne nettement. Les camps sont échangés.
 func _duel(first: String, second: String, count: int) -> float:
 	var cards := CardDB.load_all()
