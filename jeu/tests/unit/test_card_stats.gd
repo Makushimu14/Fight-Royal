@@ -230,3 +230,84 @@ func test_the_menu_shows_the_shield_and_regeneration_raised_by_the_next_level() 
 	for pair in [["paladin", "Bouclier"], ["soigneuse", "Se soigne hors combat, par seconde"], ["soigneuse", "Soins autour d'elle, par seconde"]]:
 		check(_shown(pair[0], pair[1], 1) != _shown(pair[0], pair[1], 2), pair[0])
 
+
+# ---------- Capacités de héros et copie du Pantin Écho : au niveau de la carte ----------
+
+# La capacité telle qu'elle est jouée au niveau 11 (portée par la troupe ou par la zone cliquable du sort).
+func _played_hero(id: String) -> Dictionary:
+	var arena := new_arena()
+	arena.levels[0][id] = 11
+	arena.forms[0][id] = {"evo": false, "hero": true}
+	var units_before: int = arena.units.size()
+	arena.spawn(0, id, Vector2(400, 300))
+	var out: Dictionary = {}
+	if arena.cards[id].get("type", "troop") == "spell":
+		for z in arena.zones:
+			if not z.click.is_empty():
+				out = z.click.duplicate(true)
+	else:
+		out = arena.units[units_before].d["hero_ability"].duplicate(true)
+	free_arena(arena)
+	return out
+
+
+func test_every_hero_ability_grows_with_the_level_of_its_card() -> void:
+	var raised := 0
+	for id in a.cards:
+		if not a.cards[id].has("hero"):
+			continue
+		var base: Dictionary = a.cards[id]["hero"]
+		var played := _played_hero(id)
+		for k in ["dmg", "dps", "heal"]:
+			if base.has(k):
+				near(float(played[k]), float(base[k]) * GROWTH, 0.01, "%s : %s" % [id, k])
+				raised += 1
+		for i in base.get("statuses", []).size():
+			var status: Array = base["statuses"][i]
+			var expected: float = float(status[2]) * (GROWTH if status[0] == "shield" else 1.0)
+			near(float(played["statuses"][i][2]), expected, 0.01, "%s : %s" % [id, status[0]])
+		if base.has("token"):
+			near(float(played["token"]["hp"]), float(base["token"]["hp"]) * GROWTH, 0.01, id + " : renfort, PV")
+			near(float(played["token"]["dmg"]), float(base["token"]["dmg"]) * GROWTH, 0.01, id + " : renfort, dégâts")
+		for k in ["radius", "time", "cost", "cooldown", "push", "count"]:
+			if base.has(k):
+				near(float(played[k]), float(base[k]), 0.001, "%s : %s ne change pas" % [id, k])
+	check(raised > 20, "capacités renforcées : %d" % raised)
+
+
+func test_a_hero_strike_deals_the_raised_damage() -> void:
+	a.levels[0]["arbaletrier"] = 11
+	a.forms[0]["arbaletrier"] = {"evo": false, "hero": true}
+	var hero := _put(0, "arbaletrier", Vector2(300, 300))
+	var tank := _put(1, "titan", Vector2(400, 300))
+	var before: float = tank.hp
+	a.activate_hero(hero)
+	near(before - tank.hp, float(a.cards["arbaletrier"]["hero"]["dmg"]) * GROWTH, 0.01)
+
+
+func test_playing_a_hero_never_changes_the_card_sheet() -> void:
+	var before := str(a.cards["arbaletrier"]["hero"])
+	_played_hero("arbaletrier")
+	a.levels[0]["arbaletrier"] = 11
+	_put(0, "arbaletrier", Vector2(300, 300))
+	eq(str(a.cards["arbaletrier"]["hero"]), before)
+
+
+func test_the_echo_copies_the_last_troop_at_its_own_level() -> void:
+	var frac: float = a.cards["pantin_echo"]["echo_frac"]
+	a.levels[0]["pantin_echo"] = 11
+	_put(0, "paladin", Vector2(300, 300))  # la troupe copiée est au niveau 1
+	var echo := _put(0, "pantin_echo", Vector2(400, 300))
+	var source: Dictionary = a.cards["paladin"]
+	near(echo.max_hp, float(source["hp"]) * GROWTH * frac, 0.01, "points de vie")
+	near(float(echo.d["dmg"]), float(source["dmg"]) * GROWTH * frac, 0.01, "dégâts")
+	near(echo.shield, float(source["shield"]) * GROWTH, 0.01, "bouclier")
+
+
+func test_the_echo_follows_its_own_season_balance() -> void:
+	a.dmg_mult = {"pantin_echo": 1.5}
+	_put(0, "brute", Vector2(300, 300))
+	var echo := _put(0, "pantin_echo", Vector2(400, 300))
+	near(float(echo.d["dmg"]), float(a.cards["brute"]["dmg"]) * 1.5 * float(a.cards["pantin_echo"]["echo_frac"]), 0.01)
+	a.dmg_mult = {}
+
