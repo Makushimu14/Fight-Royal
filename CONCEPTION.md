@@ -17,6 +17,7 @@ Jeu PC de stratégie en temps réel, 100 % solo contre IA, inspiré du fonctionn
 - **Cible des tours** : une tour garde la troupe qu'elle attaque tant qu'elle est en vie, visible et à portée, même si une autre s'approche davantage. Seuls une paralysie (étourdissement, qui arrête aussi ses tirs pendant sa durée) ou un éclair en chaîne lui font choisir de nouveau la plus proche.
 - **Portée des tours** : les tours de princesse tirent dès la sortie du pont (portée de 365 pixels, 350 pour atteindre le bord du pont). La tour du roi garde 250 pixels.
 - **Plateau** : chaque troupe et chaque tour affiche sa barre de vie en permanence, avec le niveau de la carte (ou de la tour du roi) à gauche.
+- **Tous les sorts font des dégâts**, même ceux qui servent d'abord à soigner, protéger ou ralentir, pour que monter leur niveau ait un intérêt (un test le vérifie).
 - **Sorts contre les tours** : comme dans Clash Royale, un sort n'inflige que 35 % de ses dégâts aux tours (capacité de héros du sort comprise). Les sorts trop forts au départage ont une part bien plus basse, écrite dans leur fiche (`tower_share`, de 4 % pour le Météore à 15 % pour l'Hiver Éternel) ; le menu des decks affiche les dégâts que subit une tour couronnée. Les troupes subissent les dégâts complets, et les capacités des troupes ne sont pas concernées.
 - **Élixir** : 10 maximum, régénération normale puis x2 (dernière minute) puis x3 (prolongation). Départ à 5.
 - **Deck de 8 cartes**, main de 4 cartes, file de cycle : la carte jouée est remplacée par la suivante.
