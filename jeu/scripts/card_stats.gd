@@ -108,7 +108,9 @@ static func _extra_rows(data: Dictionary) -> Array:
 	if data.has("heal_aura"):
 		out.append(_row("Soins aux alliés par seconde", amount(float(data["heal_aura"]["hps"]))))
 	if float(data.get("regen", 0.0)) > 0.0:
-		out.append(_row("Se soigne par seconde", amount(float(data["regen"]))))
+		out.append(_row("Se soigne hors combat, par seconde", amount(float(data["regen"]))))
+		if data.has("regen_share"):  # même en combat, et la soigneuse en profite aussi
+			out.append(_row("Soins autour d'elle, par seconde", amount(float(data["regen"]) * 0.5)))
 	return out
 
 

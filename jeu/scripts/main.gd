@@ -381,11 +381,13 @@ static func scale_base(data: Dictionary, lvl_mult: float, balance: float) -> voi
 			data[k] = float(data[k]) * lvl_mult * balance
 
 
-# Après une éventuelle évolution : effets annexes, créatures invoquées et bouclier donné par un sort.
+# Après une éventuelle évolution (elle remplace des valeurs) : effets annexes, créatures invoquées, boucliers et régénération.
+# Comme les points de vie, les protections suivent le niveau mais pas l'équilibrage de la saison.
 static func _scale_extras(data: Dictionary, lvl_mult: float, balance: float) -> void:
 	scale_effects(data, lvl_mult, balance)
-	if data.has("zone_shield"):
-		data["zone_shield"] = float(data["zone_shield"]) * lvl_mult
+	for k in ["shield", "regen", "zone_shield"]:
+		if data.has(k):
+			data[k] = float(data[k]) * lvl_mult
 
 
 # Les dégâts et soins annexes d'une carte (explosions, traînées, auras, épines, créatures invoquées) montent avec son niveau,

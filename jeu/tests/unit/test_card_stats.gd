@@ -163,3 +163,70 @@ func test_the_deck_menu_shows_the_table_and_only_what_the_next_level_raises() ->
 	eq(texts[reach + 2], "", "la distance ne monte pas avec le niveau")
 	host.remove_child(menu)
 	menu.free()
+
+
+# ---------- Boucliers et régénération : ils montent avec le niveau ----------
+
+const GROWTH := 2.0  # niveau 11 : le double du niveau 1
+
+
+func test_every_troop_shield_grows_with_the_level_even_evolved() -> void:
+	var found := 0
+	for id in a.cards:
+		var card: Dictionary = a.cards[id]
+		if not card.has("shield"):
+			continue
+		found += 1
+		a.levels[0][id] = 11
+		near(_put(0, id, Vector2(400, 300)).shield, float(card["shield"]) * GROWTH, 0.01, id)
+		a.forms[0][id] = {"evo": true, "hero": false}
+		a.evo_prog[0][id] = 99
+		var evolved := _put(0, id, Vector2(400, 200))
+		var expected: float = float(card["evolution"].get("shield", card["shield"])) * GROWTH
+		near(evolved.shield, expected, 0.01, id + " évoluée")
+		near(evolved.shield_max, expected, 0.01, id + " : le bouclier se reforme entier")
+	check(found >= 7, "cartes à bouclier : %d" % found)
+
+
+func test_regeneration_grows_with_the_level_even_evolved() -> void:
+	for id in ["gardien_mousse", "soigneuse"]:
+		var card: Dictionary = a.cards[id]
+		a.levels[0][id] = 11
+		var u := _put(0, id, Vector2(400, 300))
+		near(float(u.d["regen"]), float(card["regen"]) * GROWTH, 0.01, id)
+		u.hp = u.max_hp * 0.5
+		u.idle_t = 10.0
+		var before: float = u.hp
+		u.tick(0.5)
+		var around := 1.5 if card.has("regen_share") else 1.0  # son soin aux alliés la touche aussi
+		near(u.hp - before, float(card["regen"]) * GROWTH * around * 0.5, 0.01, id + " : soin réel")
+		a.forms[0][id] = {"evo": true, "hero": false}
+		a.evo_prog[0][id] = 99
+		near(float(_put(0, id, Vector2(400, 200)).d["regen"]), float(card["evolution"]["regen"]) * GROWTH, 0.01, id + " évoluée")
+
+
+func test_the_healing_around_is_what_a_fighting_healer_gets() -> void:
+	var u := _put(0, "soigneuse", Vector2(400, 300))
+	u.hp = u.max_hp * 0.5
+	u.idle_t = 0.0  # en combat : seul le soin partagé agit
+	var before: float = u.hp
+	u.tick(0.5)
+	eq(CardStats.amount((u.hp - before) * 2.0), _shown("soigneuse", "Soins autour d'elle, par seconde"))
+
+
+func test_range_and_timers_do_not_grow_with_the_level() -> void:
+	var card: Dictionary = a.cards["soigneuse"]
+	a.levels[0]["soigneuse"] = 11
+	near(float(_put(0, "soigneuse", Vector2(400, 300)).d["regen_share"]), float(card["regen_share"]), 0.001, "rayon du soin partagé")
+
+
+func test_the_season_balance_leaves_shields_alone() -> void:
+	a.dmg_mult = {"paladin": 1.5}
+	near(_put(0, "paladin", Vector2(400, 300)).shield, float(a.cards["paladin"]["shield"]), 0.01)
+	a.dmg_mult = {}
+
+
+func test_the_menu_shows_the_shield_and_regeneration_raised_by_the_next_level() -> void:
+	for pair in [["paladin", "Bouclier"], ["soigneuse", "Se soigne hors combat, par seconde"], ["soigneuse", "Soins autour d'elle, par seconde"]]:
+		check(_shown(pair[0], pair[1], 1) != _shown(pair[0], pair[1], 2), pair[0])
+
