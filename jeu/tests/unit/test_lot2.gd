@@ -308,8 +308,9 @@ func test_titan_stomp_hits_neighbours() -> void:
 	var e2 := put(1, "brute", Vector2(580, 300))
 	var far := put(1, "brute", Vector2(800, 300))
 	hit(t, e1)
-	near(e1.hp, 790.0)
-	near(e2.hp, 790.0, 0.001, "dégâts de zone")
+	var left: float = 900.0 - float(a.cards["titan"]["dmg"])
+	near(e1.hp, left)
+	near(e2.hp, left, 0.001, "dégâts de zone")
 	near(far.hp, 900.0)
 
 
@@ -415,7 +416,7 @@ func test_hero_snipe_hits_toughest_in_range() -> void:
 	a.activate_hero(h)
 	near(tank.hp, 300.0, 0.001, "600 de dégâts sur le plus résistant à portée")
 	near(weak.hp, weak.max_hp)
-	near(out.hp, 2200.0, 0.001, "hors de portée")
+	near(out.hp, out.max_hp, 0.001, "hors de portée")
 
 
 func test_hero_snipe_without_target_is_harmless() -> void:

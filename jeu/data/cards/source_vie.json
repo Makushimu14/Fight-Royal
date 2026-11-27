@@ -26,5 +26,7 @@
 		"radius": 120,
 		"heal": 500,
 		"mark_time": 6
-	}
+	},
+	"zone_dps": 20,
+	"tower_share": 0.1
 }

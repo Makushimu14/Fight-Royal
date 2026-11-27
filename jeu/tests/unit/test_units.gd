@@ -299,7 +299,8 @@ func test_building_decays_and_expires() -> void:
 	check(b.is_building, "c'est un bâtiment")
 	var p: Vector2 = b.position
 	b.tick(10.0)
-	near(b.hp, 600.0, 0.5, "30 PV par seconde")
+	var life: float = a.cards["phare_sombre"]["lifetime"]
+	near(b.hp, b.max_hp * (1.0 - 10.0 / life), 0.5, "il s'use régulièrement")
 	eq(b.position, p)
 	for i in 21:
 		b.tick(1.0)
@@ -559,8 +560,8 @@ func test_time_zone_spell() -> void:
 	check(a.zones.size() == 1, "zone créée")
 	var z = a.zones[0]
 	near(z.slow, 0.5)
-	near(z.radius, 150.0)
-	near(z.time_left, 4.0)
+	near(z.radius, float(a.cards["vague_temporelle"]["zone_radius"]))
+	near(z.time_left, float(a.cards["vague_temporelle"]["zone_time"]))
 	z.tick(0.1)
 	check(foe.slow_t > 0.0, "ennemi ralenti")
 
@@ -569,8 +570,10 @@ func test_evolved_time_zone_is_bigger() -> void:
 	evolved("vague_temporelle")
 	a.spawn(0, "vague_temporelle", Vector2(500, 300))
 	var z = a.zones.back()
-	near(z.radius, 190.0)
-	near(z.time_left, 6.0)
+	var card: Dictionary = a.cards["vague_temporelle"]
+	near(z.radius, float(card["evolution"]["zone_radius"]))
+	near(z.time_left, float(card["evolution"]["zone_time"]))
+	check(z.radius > float(card["zone_radius"]) and z.time_left > float(card["zone_time"]))
 
 
 func test_spell_hero_mark_burst() -> void:

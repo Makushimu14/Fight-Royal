@@ -1,10 +1,50 @@
 {
 	"icon": "hammer",
-	"name": "Colosse de Rouille", "rarity": "rare", "type": "troop",
-	"cost": 6, "hp": 3200, "dmg": 150, "range": 8, "speed": 22, "atk_speed": 1.6,
-	"count": 1, "radius": 26, "targets": "towers", "color": [0.65, 0.4, 0.25],
+	"name": "Colosse de Rouille",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 6,
+	"hp": 2790,
+	"dmg": 130,
+	"range": 8,
+	"speed": 22,
+	"atk_speed": 1.6,
+	"count": 1,
+	"radius": 26,
+	"targets": "towers",
+	"color": [
+		0.65,
+		0.4,
+		0.25
+	],
 	"death_count": 3,
-	"death_token": {"icon": "dagger", "name": "Ferrailleur", "hp": 180, "dmg": 40, "range": 8, "speed": 55, "atk_speed": 1.0, "count": 1, "radius": 9, "targets": "all", "color": [0.55, 0.5, 0.45]},
-	"evolution": {"cycles": 1, "death_count": 5},
-	"hero": {"ability": "quake", "cost": 2, "cooldown": 18, "radius": 120, "time": 1.2, "dmg": 150}
+	"death_token": {
+		"icon": "dagger",
+		"name": "Ferrailleur",
+		"hp": 155,
+		"dmg": 35,
+		"range": 8,
+		"speed": 55,
+		"atk_speed": 1.0,
+		"count": 1,
+		"radius": 9,
+		"targets": "all",
+		"color": [
+			0.55,
+			0.5,
+			0.45
+		]
+	},
+	"evolution": {
+		"cycles": 1,
+		"death_count": 5
+	},
+	"hero": {
+		"ability": "quake",
+		"cost": 2,
+		"cooldown": 18,
+		"radius": 120,
+		"time": 1.2,
+		"dmg": 150
+	}
 }

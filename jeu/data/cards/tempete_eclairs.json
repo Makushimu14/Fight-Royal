@@ -12,7 +12,7 @@
 	"area": 150,
 	"spell_kind": "chain_bolt",
 	"bolt_targets": 9,
-	"bolt_dmg": 260,
+	"bolt_dmg": 360,
 	"bolt_reach": 150,
 	"evolution": {
 		"cycles": 1,

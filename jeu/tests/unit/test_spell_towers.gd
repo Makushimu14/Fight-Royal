@@ -64,7 +64,7 @@ func test_the_adjusted_spells_have_their_own_low_share() -> void:
 			found += 1
 			eq(card.get("type"), "spell", id)
 			check(float(card["tower_share"]) > 0.0 and float(card["tower_share"]) < a.SPELL_TOWER_DAMAGE, id)
-	eq(found, 11)
+	eq(found, 15)
 
 
 func test_a_blast_spell_hurts_towers_less_than_troops() -> void:
@@ -160,7 +160,7 @@ func test_the_card_details_show_the_damage_to_crown_towers() -> void:
 	var cloud: Dictionary = Profile.cards["nuage_toxique"]
 	var per_second: String = menu._tower_amount(float(cloud["zone_dps"]) * a.tower_share(cloud))
 	check(menu._stat_line(cloud, 1).contains("Sur les tours couronnées %s par seconde" % per_second), menu._stat_line(cloud, 1))
-	check(not menu._stat_line(Profile.cards["egide"], 1).contains("tours"), "un sort sans dégâts n'en parle pas")
+	check(not menu._stat_line(Profile.cards["invasion_rats"], 1).contains("tours"), "un sort qui ne frappe pas lui-même n'en parle pas")
 	check(not menu._stat_line(Profile.cards["brute"], 1).contains("tours"))
 	menu.free()
 
