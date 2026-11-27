@@ -341,7 +341,7 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 		cast_spell(team, data, pos)
 		return
 	if data.has("echo_frac"):
-		data = _echo_data(team, data)
+		data = _echo_data(team, data, lvl_mult, balance)
 	elif kind == "troop":
 		last_troop[team] = id
 	data["level"] = int(levels[team].get(id, 1))  # affiché à côté de la barre de vie
@@ -381,11 +381,35 @@ static func scale_base(data: Dictionary, lvl_mult: float, balance: float) -> voi
 			data[k] = float(data[k]) * lvl_mult * balance
 
 
-# Après une éventuelle évolution : effets annexes, créatures invoquées et bouclier donné par un sort.
+# Après une éventuelle évolution (elle remplace des valeurs) : effets annexes, créatures invoquées, boucliers et régénération.
+# Comme les points de vie, les protections suivent le niveau mais pas l'équilibrage de la saison.
 static func _scale_extras(data: Dictionary, lvl_mult: float, balance: float) -> void:
 	scale_effects(data, lvl_mult, balance)
-	if data.has("zone_shield"):
-		data["zone_shield"] = float(data["zone_shield"]) * lvl_mult
+	for k in ["shield", "regen", "zone_shield"]:
+		if data.has(k):
+			data[k] = float(data[k]) * lvl_mult
+	if data.has("hero"):
+		data["hero"] = _scaled_hero(data["hero"], lvl_mult, balance)
+
+
+# La capacité de héros suit le niveau de sa carte : dégâts (et équilibrage de la saison), soins, boucliers donnés et
+# troupes appelées. Les durées, rayons, bonus en proportion et coûts ne changent pas.
+static func _scaled_hero(hero: Dictionary, lvl_mult: float, balance: float) -> Dictionary:
+	var out: Dictionary = hero.duplicate(true)
+	for k in ["dmg", "dps"]:
+		if out.has(k):
+			out[k] = float(out[k]) * lvl_mult * balance
+	if out.has("heal"):
+		out["heal"] = float(out["heal"]) * lvl_mult
+	for status in out.get("statuses", []):
+		if String(status[0]) == "shield":  # la troisième valeur est le bouclier donné ; pour les autres, une proportion
+			status[2] = float(status[2]) * lvl_mult
+	if out.has("token"):
+		var token: Dictionary = out["token"]
+		token["hp"] = float(token["hp"]) * lvl_mult
+		token["dmg"] = float(token["dmg"]) * lvl_mult * balance
+		scale_effects(token, lvl_mult, balance)
+	return out
 
 
 # Les dégâts et soins annexes d'une carte (explosions, traînées, auras, épines, créatures invoquées) montent avec son niveau,
@@ -473,12 +497,12 @@ func add_zone(team: int, pos: Vector2, radius: float, dur: float, dps: float, co
 	return z
 
 
-func _echo_data(team: int, data: Dictionary) -> Dictionary:
+func _echo_data(team: int, data: Dictionary, lvl_mult: float = 1.0, balance: float = 1.0) -> Dictionary:
 	var last: String = last_troop[team]
 	if last == "" or not cards.has(last):
 		return data
 	var frac := float(data["echo_frac"])
-	var src: Dictionary = cards[last].duplicate(true)
+	var src: Dictionary = scale_card(cards[last], lvl_mult, balance)  # copiée au niveau du Pantin
 	src["hp"] = float(src["hp"]) * frac
 	src["dmg"] = float(src["dmg"]) * frac
 	src["name"] = "Écho"
