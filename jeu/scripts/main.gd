@@ -8,6 +8,7 @@ const TowerScript := preload("res://scripts/tower.gd")
 const HudScript := preload("res://scripts/hud.gd")
 const PauseScript := preload("res://scripts/pause_menu.gd")
 const SpellFxScript := preload("res://scripts/spell_fx.gd")
+const AiBrain := preload("res://scripts/ai_brain.gd")
 const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
@@ -22,6 +23,9 @@ const AGGRO := 170.0
 const MATCH_TIME := 180.0
 const OT_TIME := 60.0
 const ELIXIR_BASE := 2.8
+# Comme dans Clash Royale, les sorts (et leurs capacités de héros) abîment beaucoup moins les tours que les troupes.
+const SPELL_TOWER_DAMAGE := 0.35
+# Un sort trop efficace contre les tours a sa propre part, plus basse, dans sa fiche (champ « tower_share »).
 
 var cards := {}
 var dmg_mult := {}  # multiplicateur de dégâts par carte (équilibrage de saison), 1.0 par défaut
@@ -47,7 +51,8 @@ var result_text := ""
 var result_sub := ""
 var reward_text := ""
 var ai_t := [2.0, 3.0]
-var ai_gap := [2.0, 5.0]
+var ai_gap := [2.0, 5.0]  # délai entre deux actions de l'IA au hasard
+var ai_profiles: Array = [AiBrain.PRESETS["facile"], AiBrain.PRESETS["facile"]]  # façon de jouer de chaque camp
 var ai_form_chance := 0.6  # chance qu'une carte de l'IA soit en évolution ou en héros
 var ranked := false
 var opponent := {}
@@ -56,6 +61,15 @@ var king_levels := [1, 1]
 var hud
 var pause_menu
 var spell_animations: Array = []
+# Mode simulation (banc d'équilibrage) : à renseigner AVANT d'ajouter la scène à l'arbre.
+# {"decks": [[8 ids], [8 ids]], "level": 1, "forms": false, "seed": n, "gap": [min, max]}
+# Les deux camps sont joués par la même IA, sans affichage, sons ni effets ; on avance le match avec run_sim().
+var sim_config: Dictionary = {}
+var sim := false
+var sim_plays: Array = [{}, {}]  # simulation : nombre de fois où chaque camp a joué chaque carte
+var winner := -2  # -2 : match en cours ; 0 ou 1 : camp vainqueur ; -1 : égalité
+var ai_push: Array = [{}, {}]  # IA : vague d'attaque en cours {"lane", "until"}
+var ai_waiting: Array = [{}, {}]  # IA : instant du match depuis lequel chaque carte attend dans la main
 var fx
 var autotest := false
 var shot_path := ""
@@ -65,6 +79,9 @@ var elapsed := 0.0
 
 
 func _ready() -> void:
+	if not sim_config.is_empty():
+		_ready_sim()
+		return
 	randomize()
 	var args := OS.get_cmdline_user_args()
 	autotest = "--autotest" in args
@@ -82,6 +99,8 @@ func _ready() -> void:
 	king_levels[1] = maxi(1, int(king_levels[0]) + [-2, 0, 2][diff])
 	var gaps := [[4.0, 8.0], [2.0, 5.0], [1.3, 3.0]]
 	ai_gap = gaps[diff]
+	var level_name: String = ["facile", "normale", "difficile"][diff]
+	ai_profiles = [AiBrain.PRESETS[level_name], AiBrain.PRESETS[level_name]]
 	ranked = Profile.match_mode == "ranked" and not autotest
 	if ranked:
 		# Mode compétitif : l'adversaire est un joueur fictif d'Elo proche, sa force dépend de son Elo.
@@ -90,6 +109,7 @@ func _ready() -> void:
 		opponent = Profile.opponent
 		king_levels[1] = int(opponent["level"])
 		ai_gap = opponent["gap"]
+		ai_profiles[1] = AiBrain.for_strength(Opponents.strength(int(opponent["elo"])))
 		ai_form_chance = float(opponent["form_chance"])
 	dmg_mult = Profile.dmg_mult
 	_build_towers()
@@ -155,6 +175,56 @@ func _ready() -> void:
 		add_child(pause_menu)
 		if "--paused" in args:  # aide de test : capture d'écran du menu pause
 			pause_game.call_deferred()
+
+
+func _ready_sim() -> void:
+	sim = true
+	seed(int(sim_config.get("seed", 1)))
+	set_physics_process(false)
+	set_process(false)
+	set_process_input(false)
+	if cards.is_empty():
+		cards = CardDB.load_all()
+	var level := int(sim_config.get("level", 1))
+	king_levels[0] = level
+	king_levels[1] = level
+	ai_gap = sim_config.get("gap", [2.0, 5.0])
+	var names: Array = sim_config.get("ai", ["facile", "facile"])
+	ai_profiles = [AiBrain.profile_of(names[0]), AiBrain.profile_of(names[1])]
+	ranked = false
+	dmg_mult = {}
+	_build_towers()
+	for t in 2:
+		var deck: Array = (sim_config["decks"][t] as Array).duplicate()
+		deck.shuffle()
+		for id in deck:
+			var with_forms: bool = sim_config.get("forms", false)
+			forms[t][id] = {"evo": with_forms, "hero": with_forms}
+			levels[t][id] = level
+			evo_prog[t][id] = 0
+		hands[t] = deck.slice(0, 4)
+		queues[t] = deck.slice(4, 8)
+	fx = FxScript.new()
+	fx.muted = true
+	add_child(fx)
+
+
+# Joue le match jusqu'au bout et renvoie son résultat.
+func run_sim(step: float = 1.0 / 15.0) -> Dictionary:
+	var guard := 0
+	while state == "playing" and guard < 20000:
+		_physics_process(step)
+		guard += 1
+	var tower_hp := [0.0, 0.0]
+	for t in 2:
+		var left := 0.0
+		var full := 0.0
+		for tw in towers:
+			if tw.team == t:
+				left += maxf(0.0, tw.hp)
+				full += tw.max_hp
+		tower_hp[t] = snappedf(left / maxf(full, 1.0), 0.001)
+	return {"winner": winner, "crowns": [crowns(0), crowns(1)], "tower_hp": tower_hp, "duration": snappedf(elapsed, 0.1), "plays": sim_plays.duplicate(true)}
 
 
 func _build_towers() -> void:
@@ -351,19 +421,24 @@ func evo_ready(team: int, id: String) -> bool:
 	return int(evo_prog[team].get(id, 0)) >= need
 
 
-func damage_area(team: int, pos: Vector2, radius: float, dmg: float) -> void:
+# `tower_factor` : part des dégâts que subissent les tours (SPELL_TOWER_DAMAGE pour les sorts).
+func damage_area(team: int, pos: Vector2, radius: float, dmg: float, tower_factor: float = 1.0) -> void:
 	for u in units:
 		if u.team != team and u.hp > 0.0 and pos.distance_to(u.position) - u.radius_hit() <= radius:
 			u.take_damage(dmg)
 	for t in towers:
 		if t.team != team and t.hp > 0.0 and pos.distance_to(t.position) - t.radius_hit() <= radius:
-			t.take_damage(dmg)
+			t.take_damage(dmg * tower_factor)
 
 
 func status_area(team: int, pos: Vector2, radius: float, kind: String, dur: float, val: float) -> void:
 	for u in units:
 		if u.team != team and u.hp > 0.0 and pos.distance_to(u.position) - u.radius_hit() <= radius:
 			u.apply_status(kind, dur, val)
+	if kind == "stun":  # une paralysie atteint aussi les tours
+		for t in towers:
+			if t.team != team and t.hp > 0.0 and pos.distance_to(t.position) - t.radius_hit() <= radius:
+				t.apply_status(kind, dur, val)
 
 
 func ally_status_area(team: int, pos: Vector2, radius: float, kind: String, dur: float, val: float) -> void:
@@ -403,29 +478,37 @@ func _echo_data(team: int, data: Dictionary) -> Dictionary:
 	return src
 
 
+static func tower_share(data: Dictionary) -> float:
+	return float(data.get("tower_share", SPELL_TOWER_DAMAGE))
+
+
 func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 	Sfx.play("bolt" if data["spell_kind"] == "chain_bolt" else "spell")
 	var shown_points: Array = []  # positions que l'animation doit montrer (éclairs, boucliers)
 	var zones_before := zones.size()
+	var share := tower_share(data)
 	match data["spell_kind"]:
 		"chain_bolt":
-			shown_points = _chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]))
+			shown_points = _chain_bolt(team, pos, int(data["bolt_targets"]), float(data["bolt_dmg"]), float(data["bolt_reach"]), share)
 		"fire_zone":
 			var col := Color(data["color"], 0.35)
 			var fz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data["zone_dps"]), col)
+			fz.tower_factor = share
 			if data.has("zone_slow"):
 				fz.slow = float(data["zone_slow"])
 		"blast":
-			damage_area(team, pos, float(data["blast_radius"]), float(data["blast_dmg"]))
+			damage_area(team, pos, float(data["blast_radius"]), float(data["blast_dmg"]), share)
 			status_area(team, pos, float(data["blast_radius"]), "stun", float(data["blast_stun"]), 1.0)
 			fx.burst(pos, Color(1.0, 0.95, 0.5), 18, 90.0, 0.5)
 			fx.ring(pos, float(data["blast_radius"]), Color(1.0, 0.9, 0.4), 0.45)
 		"time_zone":
 			var z = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data.get("zone_dps", 0.0)), Color(0.55, 0.45, 0.95, 0.3))
 			z.slow = float(data["zone_slow"])
+			z.tower_factor = share
 		"pull_zone":
 			var pz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data["zone_dps"]), Color(0.7, 0.85, 0.95, 0.3))
 			pz.pull = float(data["zone_pull"])
+			pz.tower_factor = share
 		"summon_zone":
 			var count := int(data["summon_count"])
 			for i in count:
@@ -437,16 +520,20 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 				if u.team == team and u.hp > 0.0 and not u.is_building and pos.distance_to(u.position) - u.radius_hit() <= float(data["zone_radius"]):
 					u.add_shield(float(data["zone_shield"]))
 					shown_points.append(u.position)
+			damage_area(team, pos, float(data["zone_radius"]), float(data.get("blast_dmg", 0.0)), share)  # onde au lancement
 			fx.ring(pos, float(data["zone_radius"]), Color(0.75, 0.9, 1.0), 0.6)
 		"meteor":
 			var mz = add_zone(team, pos, float(data["meteor_radius"]), float(data["meteor_delay"]), 0.0, Color(1.0, 0.45, 0.1, 0.25))
+			mz.tower_factor = share
 			mz.impact = {"dmg": float(data["meteor_dmg"]), "stun": float(data.get("meteor_stun", 0.0))}
 		"rage_zone":
-			var rz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.95, 0.25, 0.35, 0.25))
+			var rz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data.get("zone_dps", 0.0)), Color(0.95, 0.25, 0.35, 0.25))
+			rz.tower_factor = share
 			rz.rage = float(data["zone_rage"])
 			rz.haste = float(data["zone_haste"])
 		"heal_zone":
-			var hz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.35, 0.9, 0.5, 0.3))
+			var hz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data.get("zone_dps", 0.0)), Color(0.35, 0.9, 0.5, 0.3))
+			hz.tower_factor = share
 			hz.hps = float(data["zone_hps"])
 	# la zone au sol reste visible, mais discrète : ce sont les objets de l'animation qu'on regarde
 	for i in range(zones_before, zones.size()):
@@ -456,11 +543,14 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 		var h: Dictionary = data["hero_ability"]
 		var m = add_zone(team, pos, 45.0, float(h["mark_time"]), 0.0, Color(1.0, 0.85, 0.2, 0.12))
 		m.click = h
+		m.tower_factor = share  # la capacité de héros suit la part du sort
 	fx.ring(pos, float(data.get("area", 100.0)), Color(data["color"]).lightened(0.2), 0.4)
 
 
 # Lance l'animation du sort (purement visuelle).
 func _animate_spell(data: Dictionary, pos: Vector2, shown_points: Array):
+	if sim:
+		return null
 	var anim = SpellFxScript.new()
 	var r := float(data.get("zone_radius", data.get("blast_radius", data.get("meteor_radius", data.get("area", 100.0)))))
 	anim.setup(String(data.get("id", "")), pos, r, SpellFxScript.duration_for(data), float(data.get("meteor_delay", 0.0)), shown_points, self)
@@ -471,7 +561,7 @@ func _animate_spell(data: Dictionary, pos: Vector2, shown_points: Array):
 
 
 # Renvoie les positions frappées, dans l'ordre.
-func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> Array:
+func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float, share: float = SPELL_TOWER_DAMAGE) -> Array:
 	var struck: Array = []
 	var hit: Array = []
 	var cur := pos
@@ -489,10 +579,11 @@ func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> A
 				best = e
 		if best == null:
 			break
-		best.take_damage(dd)
+		var dealt := dd * (share if towers.has(best) else 1.0)
+		best.take_damage(dealt)
 		if best.has_method("reset_aggro"):
 			best.reset_aggro()  # l'éclair fait changer la cible des troupes touchées
-		fx.text(best.position, str(int(dd)), Color(1, 0.95, 0.4))
+		fx.text(best.position, str(int(dealt)), Color(1, 0.95, 0.4))
 		hit.append(best)
 		struck.append(best.position)
 		cur = best.position
@@ -500,12 +591,12 @@ func _chain_bolt(team: int, pos: Vector2, n: int, dmg: float, reach: float) -> A
 	return struck
 
 
-func _trigger_mark(z) -> void:
+func _trigger_mark(z) -> void:  # les zones cliquables viennent toutes d'un sort
 	var c: Dictionary = z.click
 	var r := float(c["radius"])
 	match c["ability"]:
 		"burst":
-			damage_area(z.team, z.position, r, float(c["dmg"]))
+			damage_area(z.team, z.position, r, float(c["dmg"]), z.tower_factor)
 			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
 			fx.bolt(z.position + Vector2(0, -150), z.position)
 			fx.ring(z.position, r, Color(1, 0.9, 0.3), 0.5)
@@ -517,7 +608,7 @@ func _trigger_mark(z) -> void:
 			status_area(z.team, z.position, r, "stun", float(c["time"]), 1.0)
 			fx.ring(z.position, r, Color(0.7, 0.6, 1.0), 0.6)
 		"fire_burst":
-			damage_area(z.team, z.position, r, float(c["dmg"]))
+			damage_area(z.team, z.position, r, float(c["dmg"]), z.tower_factor)
 			fx.ring(z.position, r, Color(1.0, 0.5, 0.15), 0.5)
 			add_zone(z.team, z.position, r, 0.5, 0.0, Color(1.0, 0.45, 0.1, 0.4))
 	z.time_left = 0.0
@@ -638,6 +729,8 @@ func ai_heroes(team: int) -> void:
 func play_slot(team: int, slot: int, pos: Vector2) -> void:
 	var id: String = hands[team][slot]
 	elixir[team] -= cards[id]["cost"]
+	if sim:
+		sim_plays[team][id] = int(sim_plays[team].get(id, 0)) + 1
 	spawn(team, id, pos)
 	if ranked:
 		Profile.record_card_use(id)
@@ -684,25 +777,20 @@ func ai_tick(team: int, dt: float) -> void:
 	ai_t[team] -= dt
 	if ai_t[team] > 0.0:
 		return
-	var slot := randi() % 4
-	var id: String = hands[team][slot]
-	if elixir[team] >= cards[id]["cost"]:
-		if cards[id].get("type", "troop") == "spell":
-			var targets := ai_spell_targets(team, cards[id])
-			if targets.is_empty():
-				ai_t[team] = 1.0
-				return
-			play_slot(team, slot, targets.pick_random().position)
-			ai_t[team] = randf_range(ai_gap[0], ai_gap[1])
+	var profile: Dictionary = ai_profiles[team]
+	if profile["kind"] == "random":
+		var move := AiBrain.random_action(self, team)
+		if move.is_empty():
+			ai_t[team] = 0.5
 			return
-		var x := randf_range(700.0, 1050.0)
-		if team == 0:
-			x = 1280.0 - x
-		var y: float = BRIDGES[randi() % 2] + randf_range(-30.0, 30.0)
-		play_slot(team, slot, Vector2(x, y))
+		play_slot(team, int(move["slot"]), move["pos"])
 		ai_t[team] = randf_range(ai_gap[0], ai_gap[1])
-	else:
-		ai_t[team] = 0.5
+		return
+	var action := AiBrain.decide(self, team, profile)
+	if not action.is_empty():
+		play_slot(team, int(action["slot"]), action["pos"])
+	var think: Array = profile["think"]
+	ai_t[team] = randf_range(float(think[0]), float(think[1]))
 
 
 # ---------- Boucle ----------
@@ -735,7 +823,7 @@ func _physics_process(delta: float) -> void:
 		elixir[t] = minf(10.0, elixir[t] + rate * delta)
 	ai_tick(1, delta)
 	ai_heroes(1)
-	if autotest:
+	if autotest or sim:
 		ai_tick(0, delta)
 		ai_heroes(0)
 	for u in units:
@@ -750,7 +838,8 @@ func _physics_process(delta: float) -> void:
 	_separate()
 	_cleanup()
 	_check_towers()
-	hud.queue_redraw()
+	if hud != null:
+		hud.queue_redraw()
 
 
 func _separate() -> void:
@@ -807,6 +896,8 @@ func _cleanup() -> void:
 
 # Effets de mort : silhouette qui s'efface et petits débris.
 func _death_effect(u) -> void:
+	if sim:
+		return
 	var col := Color(u.d["color"]).lightened(0.3)
 	if u.has_art():
 		var r: float = u.d["radius"]
@@ -823,12 +914,14 @@ func crowns(team: int) -> int:
 	return mini(c, 3)
 
 
-func _tower_hp_sum(team: int) -> float:
-	var s := 0.0
+# Points de vie de la tour encore debout la plus abîmée (tour du roi comprise). Les tours détruites comptent
+# déjà dans les couronnes : le départage ne se fait qu'à couronnes égales.
+func weakest_tower_hp(team: int) -> float:
+	var weakest := INF
 	for t in towers:
-		if t.team == team:
-			s += maxf(0.0, t.hp)
-	return s
+		if t.team == team and t.hp > 0.0:
+			weakest = minf(weakest, t.hp)
+	return weakest
 
 
 func _check_towers() -> void:
@@ -870,18 +963,22 @@ func _end_by_time() -> void:
 		overtime = true
 		time_left = OT_TIME
 		return
-	var h0 := _tower_hp_sum(0)
-	var h1 := _tower_hp_sum(1)
+	# le camp qui possède la tour avec le moins de points de vie perd
+	var h0 := weakest_tower_hp(0)
+	var h1 := weakest_tower_hp(1)
 	if h0 > h1:
-		_end_game(0, "Départage aux PV des tours")
+		_end_game(0, "Départage à la tour la plus faible")
 	elif h1 > h0:
-		_end_game(1, "Départage aux PV des tours")
+		_end_game(1, "Départage à la tour la plus faible")
 	else:
 		_end_game(-1, "Égalité parfaite")
 
 
-func _end_game(winner: int, reason: String) -> void:
+func _end_game(winning_team: int, reason: String) -> void:
 	state = "over"
+	winner = winning_team
+	if sim:
+		return
 	if pause_menu != null:
 		pause_menu.button.visible = false
 	result_sub = "%s  (%d - %d)" % [reason, crowns(0), crowns(1)]

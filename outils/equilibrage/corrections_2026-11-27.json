@@ -1,0 +1,86 @@
+{
+ "maraudeur": {
+  "facteur": 0.785
+ },
+ "sapeurs": {
+  "facteur": 0.809
+ },
+ "colosse_rouille": {
+  "facteur": 0.873
+ },
+ "roi_fantome": {
+  "facteur": 0.881
+ },
+ "assassin": {
+  "facteur": 0.881
+ },
+ "frondeur": {
+  "facteur": 0.866
+ },
+ "rempart_ambulant": {
+  "facteur": 0.907
+ },
+ "paladin": {
+  "facteur": 0.923
+ },
+ "phare_sombre": {
+  "facteur": 1.1,
+  "retouches": {
+   "cost": 3
+  }
+ },
+ "bobine_orage": {
+  "facteur": 1.091
+ },
+ "torcheur": {
+  "facteur": 1.101
+ },
+ "rats": {
+  "facteur": 1.103
+ },
+ "tempete_eclairs": {
+  "facteur": 1.378
+ },
+ "tambour": {
+  "facteur": 1.255
+ },
+ "braisillon": {
+  "facteur": 1.266
+ },
+ "titan": {
+  "facteur": 1.151
+ },
+ "vague_temporelle": {
+  "facteur": 1.25,
+  "retouches": {
+   "zone_dps": 30,
+   "tower_share": 0.1
+  }
+ },
+ "invasion_rats": {
+  "facteur": 1.588
+ },
+ "gel_soudain": {
+  "retouches": {
+   "tower_share": 0.05
+  }
+ },
+ "cri_anciens": {
+  "retouches": {
+   "zone_dps": 15,
+   "tower_share": 0.1
+  }
+ },
+ "source_vie": {
+  "retouches": {
+   "zone_dps": 20,
+   "tower_share": 0.1
+  }
+ },
+ "egide": {
+  "retouches": {
+   "blast_dmg": 100,
+   "tower_share": 0.1
+  }
+ }
+}

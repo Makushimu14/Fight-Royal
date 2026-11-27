@@ -1,9 +1,44 @@
 {
 	"icon": "hammer",
-	"name": "Titan de pierre", "rarity": "rare", "type": "troop",
-	"cost": 5, "hp": 2200, "dmg": 110, "range": 8, "speed": 26, "atk_speed": 1.5,
-	"count": 1, "radius": 24, "targets": "towers", "color": [0.85, 0.65, 0.4],
+	"name": "Titan de pierre",
+	"rarity": "rare",
+	"type": "troop",
+	"cost": 5,
+	"hp": 2530,
+	"dmg": 125,
+	"range": 8,
+	"speed": 26,
+	"atk_speed": 1.5,
+	"count": 1,
+	"radius": 24,
+	"targets": "towers",
+	"color": [
+		0.85,
+		0.65,
+		0.4
+	],
 	"splash": 70,
-	"evolution": {"cycles": 1, "death_zone": {"radius": 90, "time": 4.0, "slow": 0.5}},
-	"hero": {"ability": "buff_allies", "name": "Ruée", "cost": 2, "cooldown": 16, "radius": 5, "trigger_radius": 250, "statuses": [["haste", 3.0, 1.8]]}
+	"evolution": {
+		"cycles": 1,
+		"death_zone": {
+			"radius": 90,
+			"time": 4.0,
+			"slow": 0.5
+		}
+	},
+	"hero": {
+		"ability": "buff_allies",
+		"name": "Ruée",
+		"cost": 2,
+		"cooldown": 16,
+		"radius": 5,
+		"trigger_radius": 250,
+		"statuses": [
+			[
+				"haste",
+				3.0,
+				1.8
+			]
+		]
+	}
 }

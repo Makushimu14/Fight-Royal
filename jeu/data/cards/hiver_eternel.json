@@ -27,5 +27,6 @@
 		"cost": 2,
 		"cooldown": 0,
 		"mark_time": 6
-	}
+	},
+	"tower_share": 0.15
 }

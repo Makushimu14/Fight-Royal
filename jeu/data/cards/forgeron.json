@@ -4,8 +4,8 @@
 	"rarity": "commune",
 	"type": "troop",
 	"cost": 3,
-	"hp": 750,
-	"dmg": 95,
+	"hp": 610,
+	"dmg": 77,
 	"range": 8,
 	"speed": 44,
 	"atk_speed": 1.2,
@@ -17,11 +17,11 @@
 		0.5,
 		0.3
 	],
-	"shield": 150,
+	"shield": 120,
 	"splash": 35,
 	"evolution": {
 		"cycles": 1,
-		"shield": 350,
+		"shield": 285,
 		"shield_regen": 5.0
 	},
 	"hero": {

@@ -4,8 +4,8 @@
 	"rarity": "commune",
 	"type": "troop",
 	"cost": 3,
-	"hp": 260,
-	"dmg": 40,
+	"hp": 180,
+	"dmg": 28,
 	"range": 8,
 	"speed": 70,
 	"atk_speed": 1.0,
@@ -19,13 +19,13 @@
 	],
 	"death_blast": {
 		"radius": 70,
-		"dmg": 180
+		"dmg": 125
 	},
 	"evolution": {
 		"cycles": 1,
 		"death_blast": {
 			"radius": 85,
-			"dmg": 260
+			"dmg": 180
 		}
 	},
 	"hero": {

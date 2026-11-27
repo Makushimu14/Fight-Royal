@@ -1,8 +1,32 @@
 {
 	"icon": "",
-	"name": "Vague Temporelle", "rarity": "épique", "type": "spell",
-	"cost": 4, "color": [0.55, 0.45, 0.95], "area": 150,
-	"spell_kind": "time_zone", "zone_radius": 150, "zone_time": 4.0, "zone_slow": 0.5,
-	"evolution": {"cycles": 1, "zone_radius": 190, "zone_time": 6.0},
-	"hero": {"ability": "stasis", "cost": 2, "cooldown": 0, "radius": 150, "time": 1.0, "mark_time": 6}
+	"name": "Vague Temporelle",
+	"rarity": "épique",
+	"type": "spell",
+	"cost": 4,
+	"color": [
+		0.55,
+		0.45,
+		0.95
+	],
+	"area": 150,
+	"spell_kind": "time_zone",
+	"zone_radius": 150,
+	"zone_time": 5.0,
+	"zone_slow": 0.5,
+	"evolution": {
+		"cycles": 1,
+		"zone_radius": 190,
+		"zone_time": 7.5
+	},
+	"hero": {
+		"ability": "stasis",
+		"cost": 2,
+		"cooldown": 0,
+		"radius": 150,
+		"time": 1.0,
+		"mark_time": 6
+	},
+	"zone_dps": 30,
+	"tower_share": 0.1
 }

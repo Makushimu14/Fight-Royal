@@ -6,6 +6,7 @@ var radius := 50.0
 var total := 1.0
 var time_left := 1.0
 var dps := 0.0
+var tower_factor := 1.0  # part des dégâts subie par les tours (réduite pour les sorts)
 var col := Color(1, 1, 1, 0.3)
 var main
 var slow := 1.0
@@ -31,7 +32,7 @@ func setup(t: int, pos: Vector2, r: float, dur: float, dmg_per_sec: float, c: Co
 func tick(delta: float) -> void:
 	time_left -= delta
 	if dps > 0.0:
-		main.damage_area(team, position, radius, dps * delta)
+		main.damage_area(team, position, radius, dps * delta, tower_factor)
 	if slow < 1.0:
 		main.status_area(team, position, radius, "slow", 0.3, slow)
 	if hps > 0.0:
@@ -50,7 +51,7 @@ func tick(delta: float) -> void:
 
 
 func _strike() -> void:
-	main.damage_area(team, position, radius, float(impact["dmg"]))
+	main.damage_area(team, position, radius, float(impact["dmg"]), tower_factor)
 	if float(impact["stun"]) > 0.0:
 		main.status_area(team, position, radius, "stun", float(impact["stun"]), 1.0)
 	main.fx.ring(position, radius, Color(1.0, 0.6, 0.2), 0.55)

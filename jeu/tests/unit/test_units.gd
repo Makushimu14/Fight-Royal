@@ -299,7 +299,8 @@ func test_building_decays_and_expires() -> void:
 	check(b.is_building, "c'est un bâtiment")
 	var p: Vector2 = b.position
 	b.tick(10.0)
-	near(b.hp, 600.0, 0.5, "30 PV par seconde")
+	var life: float = a.cards["phare_sombre"]["lifetime"]
+	near(b.hp, b.max_hp * (1.0 - 10.0 / life), 0.5, "il s'use régulièrement")
 	eq(b.position, p)
 	for i in 21:
 		b.tick(1.0)
@@ -514,13 +515,12 @@ func test_chain_bolt_respects_target_count() -> void:
 
 
 func test_chain_bolt_damage_decreases() -> void:
+	var bolt: float = float(a.cards["eclair_chaine"]["bolt_dmg"])
 	var f1 := put(1, "titan", Vector2(500, 300))
 	var f2 := put(1, "titan", Vector2(540, 300))
 	a.spawn(0, "eclair_chaine", Vector2(500, 300))
-	var d1: float = f1.max_hp - f1.hp
-	var d2: float = f2.max_hp - f2.hp
-	near(d1, 240.0, 0.01)
-	near(d2, 204.0, 0.01, "15 pour cent de moins à chaque rebond")
+	near(f1.max_hp - f1.hp, bolt, 0.01)
+	near(f2.max_hp - f2.hp, bolt * 0.85, 0.01, "15 pour cent de moins à chaque rebond")
 
 
 func test_evolved_chain_bolt_hits_six() -> void:
@@ -544,7 +544,8 @@ func test_chain_bolt_hits_towers_in_reach() -> void:
 			t = x
 			break
 	a.spawn(0, "eclair_chaine", t.position)
-	near(t.hp, 1400.0 - 240.0, 0.01)
+	var card: Dictionary = a.cards["eclair_chaine"]
+	near(t.hp, 1400.0 - float(card["bolt_dmg"]) * a.tower_share(card), 0.01)
 
 
 func test_chain_bolt_ignores_allies() -> void:
@@ -559,8 +560,8 @@ func test_time_zone_spell() -> void:
 	check(a.zones.size() == 1, "zone créée")
 	var z = a.zones[0]
 	near(z.slow, 0.5)
-	near(z.radius, 150.0)
-	near(z.time_left, 4.0)
+	near(z.radius, float(a.cards["vague_temporelle"]["zone_radius"]))
+	near(z.time_left, float(a.cards["vague_temporelle"]["zone_time"]))
 	z.tick(0.1)
 	check(foe.slow_t > 0.0, "ennemi ralenti")
 
@@ -569,8 +570,10 @@ func test_evolved_time_zone_is_bigger() -> void:
 	evolved("vague_temporelle")
 	a.spawn(0, "vague_temporelle", Vector2(500, 300))
 	var z = a.zones.back()
-	near(z.radius, 190.0)
-	near(z.time_left, 6.0)
+	var card: Dictionary = a.cards["vague_temporelle"]
+	near(z.radius, float(card["evolution"]["zone_radius"]))
+	near(z.time_left, float(card["evolution"]["zone_time"]))
+	check(z.radius > float(card["zone_radius"]) and z.time_left > float(card["zone_time"]))
 
 
 func test_spell_hero_mark_burst() -> void:
@@ -616,26 +619,31 @@ func test_spell_hero_mark_expires() -> void:
 
 # ---------- Copie ----------
 
-func test_echo_copies_last_troop_at_half_stats() -> void:
+func test_echo_copies_a_share_of_the_last_troop() -> void:
 	a.last_troop[0] = "brute"
+	var brute: Dictionary = a.cards["brute"]
+	var share: float = float(a.cards["pantin_echo"]["echo_frac"])
 	var e := put(0, "pantin_echo", Vector2(400, 300))
 	eq(e.d["name"], "Écho")
-	near(e.max_hp, 450.0, 0.01)
-	near(float(e.d["dmg"]), 125.0, 0.01)
-	near(float(e.d["range"]), 8.0)
+	near(e.max_hp, float(brute["hp"]) * share, 0.01)
+	near(float(e.d["dmg"]), float(brute["dmg"]) * share, 0.01)
+	near(float(e.d["range"]), float(brute["range"]))
 
 
 func test_echo_without_previous_troop_keeps_own_stats() -> void:
 	var e := put(0, "pantin_echo", Vector2(400, 300))
 	eq(e.d["name"], "Pantin Écho")
-	near(e.max_hp, 300.0, 0.01)
+	near(e.max_hp, float(a.cards["pantin_echo"]["hp"]), 0.01)
 
 
 func test_echo_evolved_copies_more() -> void:
 	evolved("pantin_echo")
 	a.last_troop[0] = "brute"
+	var card: Dictionary = a.cards["pantin_echo"]
+	var share: float = float(card["evolution"]["echo_frac"])
+	check(share > float(card["echo_frac"]), "l'évolution copie davantage")
 	var e := put(0, "pantin_echo", Vector2(400, 300))
-	near(e.max_hp, 675.0, 0.01, "75 pour cent des PV")
+	near(e.max_hp, float(a.cards["brute"]["hp"]) * share, 0.01)
 
 
 func test_last_troop_tracking() -> void:

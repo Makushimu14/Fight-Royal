@@ -178,24 +178,28 @@ func test_evolved_frenzy_starts_higher() -> void:
 
 
 func test_burst_every_third_attack_hits_twice() -> void:
+	var dmg: float = float(a.cards["archers"]["dmg"])
 	var u := put(0, "archers", Vector2(300, 300))
 	var foe := put(1, "titan", Vector2(400, 300))
+	var full: float = foe.hp
 	hit(u, foe)
-	near(foe.hp, 2200.0 - 45.0)
+	near(foe.hp, full - dmg)
 	hit(u, foe)
-	near(foe.hp, 2200.0 - 90.0)
+	near(foe.hp, full - dmg * 2.0)
 	hit(u, foe)
-	near(foe.hp, 2200.0 - 180.0, 0.001, "la troisième attaque touche deux fois")
+	near(foe.hp, full - dmg * 4.0, 0.001, "la troisième attaque touche deux fois")
 
 
 func test_evolved_burst_every_second_attack() -> void:
 	evolved("archers")
+	var dmg: float = float(a.cards["archers"]["dmg"])
 	var u := put(0, "archers", Vector2(300, 300))
 	var foe := put(1, "titan", Vector2(400, 300))
+	var full: float = foe.hp
 	hit(u, foe)
-	near(foe.hp, 2200.0 - 45.0)
+	near(foe.hp, full - dmg)
 	hit(u, foe)
-	near(foe.hp, 2200.0 - 45.0 - 90.0, 0.001, "la deuxième attaque touche deux fois")
+	near(foe.hp, full - dmg * 3.0, 0.001, "la deuxième attaque touche deux fois")
 
 
 func test_enrage_below_half_hp() -> void:
@@ -220,14 +224,15 @@ func test_evolved_enrage_also_speeds_up_movement() -> void:
 # ---------- Marque, aura de garde ----------
 
 func test_mark_makes_target_vulnerable() -> void:
+	var dmg: float = float(a.cards["arbaletrier"]["dmg"])
 	var u := put(0, "arbaletrier", Vector2(300, 300))
 	var foe := put(1, "brute", Vector2(450, 300))
 	hit(u, foe)
-	near(foe.hp, 800.0)
+	near(foe.hp, foe.max_hp - dmg)
 	near(foe.vuln_t, 4.0)
 	near(foe.vuln_mult, 0.2)
 	hit(u, foe)
-	near(foe.hp, 800.0 - 120.0, 0.001, "dégâts augmentés de 20 pour cent")
+	near(foe.hp, foe.max_hp - dmg - dmg * 1.2, 0.001, "dégâts augmentés de 20 pour cent")
 
 
 func test_evolved_mark_is_stronger() -> void:
@@ -274,7 +279,7 @@ func test_skeleton_death_blast() -> void:
 	var far := put(1, "brute", Vector2(800, 300))
 	sk.hp = 0.0
 	a._cleanup()
-	near(close.hp, 860.0, 0.001, "explosion de 40")
+	near(close.hp, close.max_hp - float(a.cards["squelettes"]["death_blast"]["dmg"]), 0.001, "explosion à la mort")
 	near(far.hp, 900.0)
 	eq(count_named("Légion d'os"), 2, "les autres squelettes restent")
 
@@ -286,7 +291,7 @@ func test_evolved_skeletons_are_four_with_bigger_blast() -> void:
 	var foe := put(1, "brute", Vector2(555, 300))
 	sk.hp = 0.0
 	a._cleanup()
-	near(foe.hp, 830.0, 0.001, "explosion de 70 à 60 de rayon")
+	near(foe.hp, foe.max_hp - float(a.cards["squelettes"]["evolution"]["death_blast"]["dmg"]), 0.001, "explosion renforcée à 60 de rayon")
 
 
 func test_blast_does_not_hurt_allies() -> void:
@@ -303,8 +308,9 @@ func test_titan_stomp_hits_neighbours() -> void:
 	var e2 := put(1, "brute", Vector2(580, 300))
 	var far := put(1, "brute", Vector2(800, 300))
 	hit(t, e1)
-	near(e1.hp, 790.0)
-	near(e2.hp, 790.0, 0.001, "dégâts de zone")
+	var left: float = 900.0 - float(a.cards["titan"]["dmg"])
+	near(e1.hp, left)
+	near(e2.hp, left, 0.001, "dégâts de zone")
 	near(far.hp, 900.0)
 
 
@@ -409,8 +415,8 @@ func test_hero_snipe_hits_toughest_in_range() -> void:
 	var out := put(1, "titan", Vector2(800, 300))
 	a.activate_hero(h)
 	near(tank.hp, 300.0, 0.001, "600 de dégâts sur le plus résistant à portée")
-	near(weak.hp, 70.0)
-	near(out.hp, 2200.0, 0.001, "hors de portée")
+	near(weak.hp, weak.max_hp)
+	near(out.hp, out.max_hp, 0.001, "hors de portée")
 
 
 func test_hero_snipe_without_target_is_harmless() -> void:
@@ -448,17 +454,19 @@ func test_summoned_units_belong_to_the_hero_team() -> void:
 # ---------- Pluie de braises ----------
 
 func test_fire_rain_creates_damage_zone() -> void:
+	var card: Dictionary = a.cards["pluie_braises"]
+	var dps: float = float(card["zone_dps"])
 	var foe := put(1, "brute", Vector2(500, 300))
 	a.spawn(0, "pluie_braises", Vector2(500, 300))
 	eq(a.zones.size(), 1)
 	var z = a.zones[0]
-	near(z.radius, 130.0)
-	near(z.time_left, 4.0)
-	near(z.dps, 60.0)
+	near(z.radius, float(card["zone_radius"]))
+	near(z.time_left, float(card["zone_time"]))
+	near(z.dps, dps)
 	z.tick(1.0)
-	near(foe.hp, 840.0)
+	near(foe.hp, foe.max_hp - dps)
 	z.tick(2.0)
-	near(foe.hp, 720.0)
+	near(foe.hp, foe.max_hp - dps * 3.0)
 
 
 func test_evolved_fire_rain_is_bigger_and_longer() -> void:

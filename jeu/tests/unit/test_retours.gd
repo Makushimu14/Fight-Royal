@@ -295,7 +295,7 @@ func test_tower_fires_at_a_troop_leaving_the_bridge() -> void:
 	var foe := put(1, "titan", Vector2(a.CX - a.BAND - 5.0, 170.0))
 	t.cd = 0.0
 	t.tick(0.1)
-	near(foe.hp, 2200.0 - t.dmg, 0.01, "la tour tire dès la sortie du pont")
+	near(foe.hp, foe.max_hp - t.dmg, 0.01, "la tour tire dès la sortie du pont")
 
 
 func test_king_range_is_unchanged() -> void:

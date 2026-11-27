@@ -215,6 +215,6 @@ func test_archer_fantome_has_range_and_shield() -> void:
 	a.spawn(0, "archer_fantome", Vector2(300, 300))
 	var u = a.units[0]
 	check(float(u.d["range"]) > 150.0)
-	near(u.shield, 120.0, 0.01)
+	near(u.shield, float(a.cards["archer_fantome"]["shield"]), 0.01)
 	a.spawn(1, "soldat", Vector2(300 + 190, 300))
 	eq(a.find_target(u), a.units[1], "vise un ennemi à 190 px (portée 185)")

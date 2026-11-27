@@ -4,8 +4,8 @@
 	"rarity": "commune",
 	"type": "troop",
 	"cost": 2,
-	"hp": 330,
-	"dmg": 55,
+	"hp": 365,
+	"dmg": 61,
 	"range": 8,
 	"speed": 62,
 	"atk_speed": 1.0,
@@ -20,7 +20,7 @@
 	"trail": {
 		"radius": 22,
 		"time": 2.5,
-		"dps": 18,
+		"dps": 20,
 		"interval": 0.3
 	},
 	"evolution": {
@@ -28,7 +28,7 @@
 		"trail": {
 			"radius": 30,
 			"time": 3.5,
-			"dps": 24,
+			"dps": 26,
 			"interval": 0.3
 		}
 	},

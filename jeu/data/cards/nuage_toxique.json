@@ -13,7 +13,7 @@
 	"spell_kind": "fire_zone",
 	"zone_radius": 110,
 	"zone_time": 6.0,
-	"zone_dps": 45,
+	"zone_dps": 27,
 	"zone_slow": 0.8,
 	"evolution": {
 		"cycles": 1,
@@ -28,5 +28,6 @@
 		"radius": 110,
 		"dmg": 200,
 		"mark_time": 6
-	}
+	},
+	"tower_share": 0.09
 }

@@ -25,5 +25,7 @@
 		"cost": 2,
 		"cooldown": 0,
 		"mark_time": 6
-	}
+	},
+	"blast_dmg": 100,
+	"tower_share": 0.1
 }

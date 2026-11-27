@@ -1,0 +1,212 @@
+# Banc d'essai d'équilibrage
+
+Fait jouer des milliers de matchs IA contre IA sans affichage pour mesurer la force de chaque carte. Résultat actuel : [outils/equilibrage/RAPPORT.md](outils/equilibrage/RAPPORT.md).
+
+## Lancer une mesure
+
+Par défaut, les deux camps jouent avec l'IA « difficile » (`--ia facile|normale|difficile`). Pour mesurer la force des IA entre elles : `python outils/equilibrage/banc.py --matchs 1000 --duel difficile,facile`.
+
+Depuis la racine du projet (Python 3, sans bibliothèque à installer) :
+
+```powershell
+python outils/equilibrage/banc.py --matchs 24000 --sortie outils/equilibrage/reference.json
+```
+
+```powershell
+python outils/equilibrage/rapport.py outils/equilibrage/reference.json outils/equilibrage/RAPPORT.md
+```
+
+Avec 12 processus sur 16 cœurs, 24 000 matchs prennent environ 20 minutes ; 3 000 matchs (environ 2 min 30) suffisent pour un premier avis. Autres options : `--graine`, `--processus`, `--formes` (évolutions et héros), `--niveau`, `--pas`, `--bruts` (chaque match), `--godot`.
+
+## Essayer une correction sans toucher aux fiches
+
+Créer un fichier `{"carte": facteur}`, par exemple `{"chevaucheur": 0.85, "totem": 1.2}`, puis ajouter `--reglages essai.json`. Le facteur multiplie points de vie, dégâts, soins, boucliers, effets annexes et créatures invoquées ; pour un sort sans valeur de ce genre, il change sa durée. Le coût, la vitesse et la portée ne changent pas.
+
+## Méthode
+
+- **Mode simulation** (`main.gd`, `sim_config`) : les deux camps sont joués par la même IA, sans dessin, sons ni effets, sans attendre le temps réel (environ 0,25 s par match). Les règles sont celles du jeu. Niveaux égaux, cartes de base (sans l'équilibrage de saison). Le banc n'écrit jamais dans la sauvegarde du joueur.
+- **Tirage équitable** (`jeu/tools/bench.gd`) : à chaque bloc, les 100 cartes sont mélangées en decks de 8 qui s'affrontent ; chaque affiche est rejouée en échangeant les camps.
+- **Reproductible** : même graine, mêmes résultats.
+- **Force** (`outils/equilibrage/stats.py`) : régression logistique sur tous les matchs, qui retire l'effet des cartes alliées et adverses. 50 = dans la moyenne.
+
+## Vérifications du banc (25/11/2026)
+
+- Aucun côté avantagé : le camp bleu gagne 49,4 % des matchs.
+- Fiabilité : 0,99 d'accord entre deux moitiés indépendantes (24 000 matchs, IA difficile) ; environ 0,8 avec 1 200 matchs.
+- Les trois dernières vérifications ci-dessous ont été faites avec la première IA.
+- Sensibilité : une carte renforcée (x1,8) passe de 46 à 67, une carte affaiblie (x0,55) de 56 à 43, les autres bougent de 1,2 point en moyenne.
+- La durée d'une étape de simulation ne fausse pas le classement : 0,91 d'accord entre 1/15 s et 1/30 s.
+
+## Comparaison des deux IA (25/11/2026, 24 000 matchs chacune, avant la correction ci-dessous)
+
+La première mesure utilisait l'IA au hasard, la seconde l'IA tactique « difficile » (rapport actuel). Les deux ne s'accordent qu'à 0,59 : la façon de jouer change beaucoup la force des cartes.
+
+| Moyenne | IA au hasard | IA difficile |
+|---|---|---|
+| Bâtiments | 37,8 | 42,9 |
+| Sorts | 44,6 | 48,2 |
+| Troupes | 53,0 | 50,7 |
+
+- Cartes surévaluées par l'IA au hasard, qui ne défendait pas : Chevaucheur de Foudre 81 → 60, Lancier de Choc 71 → 51, Meute de Loups 70 → 51, Cavalier Loup 65 → 45.
+- Cartes sous-évaluées : Vague Temporelle 29 → 44, Puits Maudit 30 → 45, Tornade 39 → 57.
+- **Trop fortes avec les deux IA** (verdict le plus sûr) : Colosse Ancien, Colosse de Braise, Chevalier-Dragon, Titan de Lave, Chevalier Maudit, Paladin de l'Aube.
+- **Trop faibles avec les deux IA** : Pantin Écho, Cri des Anciens.
+
+## Corriger des cartes (`reglage.py`)
+
+Un **facteur** rend une carte plus forte ou plus faible : points de vie, dégâts, boucliers, effets annexes, créatures invoquées, évolution comprise, ainsi que la part copiée par le Pantin Écho et le bonus des zones d'exaltation. Le coût, la vitesse, la portée et les capacités de héros ne changent pas. Le banc mesure la fiche corrigée telle qu'elle sera écrite.
+
+```bash
+python outils/equilibrage/reglage.py regler --cartes titan,moine --journal essais.json --essais 4
+python outils/equilibrage/reglage.py appliquer recettes.json
+```
+
+- `regler` enchaîne des essais et propose à chaque fois le facteur suivant, jusqu'à une force entre 45 et 55.
+- Une **recette** précise la correction : `{"carte": {"facteur": 0.4, "pv": 0.6, "retouches": {"champ": valeur}}}`. `pv` règle les points de vie à part, `retouches` impose des valeurs précises (durée, rayon…).
+- Une recette part des fiches actuelles : on ne l'applique qu'une fois. Les fichiers `corrections_<date>.json` gardent la trace de ce qui a été appliqué.
+
+## Première correction (25/11/2026)
+
+Les huit cartes jugées extrêmes par les deux IA ont été corrigées (`corrections_2026-11-25.json`). Force avant et après, sur 24 000 matchs :
+
+| Carte | Avant | Après | Changement principal |
+|---|---|---|---|
+| Colosse Ancien | 95,2 | 53,9 | PV 4200 → 2440, dégâts 260 → 99, frappe d'arrivée 240 → 91 |
+| Colosse de Braise | 92,5 | 52,8 | PV 3600 → 2230, dégâts 220 → 84, traînée et explosion réduites |
+| Chevalier-Dragon | 82,6 | 51,2 | PV 1800 → 1030, dégâts 170 → 97 |
+| Titan de Lave | 82,3 | 50,1 | PV 2600 → 1870, dégâts 180 → 77, aura 35 → 15 |
+| Chevalier Maudit | 73,0 | 49,2 | PV 2100 → 1410, dégâts 190 → 130 |
+| Paladin de l'Aube | 70,4 | 47,8 | PV 1900 → 1340, dégâts 165 → 115, bouclier 450 → 320 |
+| Pantin Écho | 35,9 | 45,9 | PV 300 → 600, dégâts 40 → 80, copie 50 % → 85 % |
+| Cri des Anciens | 29,7 | 43,1 | bonus 35 % → 63 %, rayon 130 → 185, durée 5 → 7 s |
+
+- Pour les trois colosses (Ancien, Braise, Lave), les points de vie ont été moins réduits que les dégâts, pour qu'ils restent des colosses : en divisant tout par le même nombre, une carte à 7 aurait eu moins de points de vie que le Titan à 5.
+- Le Cri des Anciens reste un peu faible malgré une forte hausse : l'IA exploite peut-être mal ce genre de sort.
+- Corriger les plus fortes fait monter les cartes qui les affrontaient. Les nouvelles cartes en tête sont l'Archer Fantôme, le Météore, le Chevaucheur de Foudre et la Soigneuse : elles seraient la cible d'une deuxième passe. Il reste 48 cartes sur 100 hors de la zone « correcte » (54 avant).
+
+Ces forces ont été mesurées avec l'ancien départage (total des PV des tours). Entre deux IA, les matchs sans tour détruite sont passés de 53 % à 81 % après la correction, ce qui n'est pas considéré comme un défaut.
+
+## Départage à la tour la plus faible (26/11/2026)
+
+À couronnes égales après la prolongation, le camp qui a la tour debout avec le moins de points de vie (tour du roi comprise) perd. Nouvelle mesure de référence sur 24 000 matchs, avec les mêmes fiches :
+
+- Les huit cartes corrigées sont toutes entre 44 et 56 (Cri des Anciens 44,5, Colosse Ancien 55,4).
+- Les sorts qui visent les tours changent beaucoup de valeur : Tempête d'Éclairs 68 → 42, Météore 72 → 54, Coup de Tonnerre 64 → 52. Au départage, des dégâts ne comptent plus que s'ils portent sur la tour la plus faible ou font d'une autre la plus faible, et l'IA ne le sait pas encore : elle note les dégâts de sort de la même façon sur toutes les tours.
+- Égalités entre deux IA « difficile » : 24 % (14 % avec l'ancien départage). Sur 1 200 matchs vérifiés, 274 égalités : 183 sans aucune tour touchée, 90 avec des dégâts mais des tours les plus faibles à égalité, 1 autre.
+- 41 cartes sur 100 sont hors de la zone « correcte ».
+
+## IA adaptée au départage (26/11/2026)
+
+L'IA vise désormais les tours selon la règle de fin de match (voir IA.md). Même mesure, mêmes fiches, 24 000 matchs :
+
+| | IA d'avant | IA adaptée |
+|---|---|---|
+| Égalités | 24 % | 4 % |
+| Matchs sans aucune tour détruite | 81 % | 68 % |
+| Météore | 54 | 93 |
+| Coup de Tonnerre | 52 | 86 |
+| Nuage Toxique | 48 | 75 |
+| Pluie de braises | 48 | 68 |
+| Cartes hors de la zone « correcte » | 41 | 52 |
+
+- Les sorts de dégâts deviennent les cartes les plus fortes (Météore, Tonnerre, Nuage Toxique, Boule de Roc en tête). Explication probable, non vérifiée à part : beaucoup de matchs se jouent au départage, et un sort abîme une tour sans que l'adversaire puisse l'en empêcher. Les sorts font ici autant de dégâts aux tours qu'aux troupes ; Clash Royale réduit les dégâts des sorts sur les tours.
+- Les huit cartes corrigées restent entre 45 et 52, sauf le Cri des Anciens (43).
+
+## Sorts réduits contre les tours (26/11/2026)
+
+Les sorts n'infligent plus que 35 % de leurs dégâts aux tours (comme dans Clash Royale). Même mesure, 24 000 matchs :
+
+| | Dégâts pleins | 35 % sur les tours |
+|---|---|---|
+| Météore | 93,2 | 79,6 |
+| Coup de Tonnerre | 86,5 | 72,8 |
+| Boule de Roc | 74,3 | 64,4 |
+| Nuage Toxique | 74,5 | 60,7 |
+| Pluie de braises | 67,9 | 58,9 |
+| Éclair en Chaîne | 70,1 | 58,4 |
+| Volée de Flèches | 65,2 | 56,6 |
+| Moyenne des 17 sorts | 57,5 | 52,7 |
+| Égalités | 3,6 % | 4,0 % |
+| Matchs sans aucune tour détruite | 68 % | 80 % |
+| Cartes hors de la zone « correcte » | 52 | 50 |
+
+- Le Météore (79,6) et le Coup de Tonnerre (72,8) restent beaucoup trop forts : ils sont les prochains à corriger carte par carte.
+- Les huit cartes corrigées le 25/11 sont entre 46 et 54, sauf le Cri des Anciens (43,7).
+
+## Deuxième correction (26/11/2026)
+
+36 fiches corrigées (`corrections_2026-11-26.json`) : les troupes et bâtiments trop forts (points de vie et dégâts réduits) et 11 sorts, qui ont reçu leur propre part de dégâts contre les tours, comme chez Supercell.
+
+| Sort | Part contre les tours | Dégâts sur les troupes | Force avant → après |
+|---|---|---|---|
+| Météore | 4 % | 520 → 340 | 79,6 → 56,2 |
+| Coup de Tonnerre | 4,2 % | 320 → 210 | 72,8 → 55,9 |
+| Boule de Roc | 6,5 % | 230 → 150 | 64,4 → 60,3 |
+| Éclair en Chaîne | 8,5 % | 240 → 145 | 58,4 → 63,7 |
+| Nuage Toxique | 9 % | 45 → 27 par s | 60,7 → 62,5 |
+| Marais Gluant | 9,5 % | inchangés | 49,2 → 51,1 |
+| Pluie de braises | 9,5 % | 60 → 36 par s | 58,9 → 61,9 |
+| Volée de Flèches | 9,5 % | 190 → 115 | 56,6 → 62,6 |
+| Gel Soudain | 10 % | inchangés | 52,6 → 56,8 |
+| Tornade | 13 % | inchangés | 47,2 → 50,3 |
+| Hiver Éternel | 15 % | inchangés | 44,9 → 49,4 |
+
+| Sur 24 000 matchs, IA difficile | Avant | Après |
+|---|---|---|
+| Cartes beaucoup trop fortes (62 et plus) | 9 | 3 |
+| Cartes trop fortes (56 à 62) | 14 | 10 |
+| Cartes hors de la zone « correcte » | 50 | 32 |
+| Matchs sans aucune tour détruite | 80 % | 94 % |
+| Égalités | 4,0 % | 7,4 % |
+
+Les troupes et bâtiments corrigés sont tous entre 48 et 55.
+
+Ce qui a été essayé pour les sorts :
+- Réduire les dégâts de moitié ne suffisait pas : le Météore restait à 72 à 76.
+- Monter le coût (Météore à 6 ou 7, Coup de Tonnerre à 5) ne suffisait pas non plus : 62 à 70. Les coûts sont donc inchangés.
+- Une part de 10 % pour tous les sorts laissait le Météore et le Coup de Tonnerre à 67.
+- **La force d'un sort dépend de ce que les autres font aux tours.** Beaucoup de matchs se jouent au départage : le sort qui abîme le plus une tour gagne. Baisser la part d'un sort fait remonter les autres. C'est pourquoi les cinq premiers sorts de la mesure restent entre 60 et 64 : les pousser plus bas ferait remonter le Météore et le Coup de Tonnerre.
+- La mesure est moins précise qu'avant (fiabilité 0,95 contre 0,98) : les cartes sont plus proches les unes des autres.
+
+## Troisième correction (27/11/2026)
+
+Nouvelle mesure après trois changements : les tours gardent leur cible, l'IA les attire et les paralyse, et la difficile utilise les réglages appris (voir IA.md). 19 cartes étaient hors de la zone « correcte » (32 à la mesure précédente) ; les sorts de dégâts qui dominaient n'y étaient plus.
+
+- 19 fiches réglées en 5 essais communs de 8 400 matchs (`corrections_2026-11-27.json`) : 17 par un facteur, Gel Soudain par sa part contre les tours (10 % → 5 %), Invasion de Rats surtout par ses rats (55 → 87 PV, 22 → 35 de dégâts).
+- Deux cartes ne répondaient pas au facteur : le **Phare Sombre** coûte désormais 3 au lieu de 4 (à l'essai : 50,1, contre 45,0 en élargissant son attraction) ; la **Vague Temporelle** fait 30 dégâts par seconde (49,6, contre 41,3 avec un coût de 3).
+- **Tous les sorts font des dégâts** : Cri des Anciens (15 par seconde), Source de Vie (20 par seconde) et Égide (100 au lancement) blessent désormais les ennemis, avec 10 % sur les tours.
+
+| Carte | Avant | Après | | Carte | Avant | Après |
+|---|---|---|---|---|---|---|
+| Maraudeur | 63,2 | 53,8 | | Invasion de Rats | 31,1 | 46,3 |
+| Sapeurs | 62,3 | 52,9 | | Vague Temporelle | 38,3 | 49,2 |
+| Colosse de Rouille | 60,2 | 49,2 | | Titan de pierre | 39,5 | 47,1 |
+| Roi Fantôme | 59,5 | 49,5 | | Braisillon | 41,6 | 45,1 |
+| Assassin de l'Ombre | 59,5 | 52,8 | | Tambour de Guerre | 41,9 | 45,0 |
+| Frondeur | 57,8 | 51,8 | | Tempête d'Éclairs | 42,2 | 46,8 |
+| Rempart Ambulant | 57,3 | 50,3 | | Nuée de Rats | 42,7 | 50,3 |
+| Gel Soudain | 56,3 | 53,2 | | Torcheur | 42,8 | 45,0 |
+| Paladin de l'Aube | 56,0 | 51,8 | | Bobine d'Orage | 43,5 | 46,6 |
+| | | | | Phare Sombre | 43,9 | 49,2 |
+
+| Sur 24 000 matchs, IA difficile | Avant | Après |
+|---|---|---|
+| Cartes hors de la zone « correcte » | 19 | 4 |
+| Force la plus basse et la plus haute | 31,1 à 63,2 | 42,5 à 56,6 |
+| Matchs sans aucune tour détruite | 86,5 % | 90,5 % |
+| Égalités | 2,5 % | 2,3 % |
+
+Restent légèrement hors zone : Samouraï (56,6), Cavalier Loup (56,1), Totem Gardien (43,9) et Lutins Voltigeurs (42,5). La fiabilité de la mesure est plus basse (0,86 contre 0,94) : les cartes sont si proches que le hasard pèse davantage dans leur classement.
+
+## Limites
+
+La force est mesurée entre les mains d'une IA, moins habile qu'un joueur : voir « Comment lire ce rapport » dans le rapport.
+
+## Tests
+
+- `jeu/tests/unit/test_bench.gd` (avec les autres tests Godot) : tirage, reproductibilité, simulation sans effets ni écriture.
+- Statistiques et rapport :
+
+```powershell
+python -m unittest discover -s outils/equilibrage
+```

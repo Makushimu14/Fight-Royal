@@ -4,8 +4,8 @@
 	"rarity": "légendaire",
 	"type": "troop",
 	"cost": 6,
-	"hp": 1900,
-	"dmg": 165,
+	"hp": 1240,
+	"dmg": 105,
 	"range": 8,
 	"speed": 34,
 	"atk_speed": 1.4,
@@ -17,14 +17,14 @@
 		0.85,
 		0.45
 	],
-	"shield": 450,
+	"shield": 295,
 	"guard_aura": {
 		"radius": 110,
 		"mult": 0.85
 	},
 	"evolution": {
 		"cycles": 1,
-		"shield": 700,
+		"shield": 455,
 		"shield_regen": 7.0
 	},
 	"hero": {

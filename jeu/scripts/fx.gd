@@ -2,13 +2,18 @@ extends Node2D
 # Effets visuels éphémères : projectiles, nombres de dégâts, anneaux d'impact.
 
 var items: Array = []
+var muted := false  # simulation sans affichage : aucun effet n'est créé
 
 
 func projectile(a: Vector2, b: Vector2, col: Color) -> void:
+	if muted:
+		return
 	items.append({"k": "proj", "a": a, "b": b, "t": 0.0, "dur": 0.15, "col": col})
 
 
 func bolt(a: Vector2, b: Vector2) -> void:
+	if muted:
+		return
 	var pts := PackedVector2Array([a])
 	var perp := (b - a).orthogonal().normalized()
 	for i in range(1, 6):
@@ -18,15 +23,21 @@ func bolt(a: Vector2, b: Vector2) -> void:
 
 
 func text(pos: Vector2, s: String, col: Color) -> void:
+	if muted:
+		return
 	items.append({"k": "text", "a": pos + Vector2(randf_range(-8.0, 8.0), -14.0), "s": s, "t": 0.0, "dur": 0.7, "col": col})
 
 
 func ring(pos: Vector2, r: float, col: Color, dur: float = 0.35) -> void:
+	if muted:
+		return
 	items.append({"k": "ring", "a": pos, "r": r, "t": 0.0, "dur": dur, "col": col})
 
 
 # Gerbe de petites particules qui retombent (étincelles, poussière, débris).
 func burst(pos: Vector2, col: Color, n: int, speed: float, dur: float = 0.45) -> void:
+	if muted:
+		return
 	for i in n:
 		var a := randf() * TAU
 		var v := Vector2(cos(a), sin(a) * 0.7) * speed * randf_range(0.5, 1.0)
@@ -35,6 +46,8 @@ func burst(pos: Vector2, col: Color, n: int, speed: float, dur: float = 0.45) ->
 
 # Silhouette qui s'efface quand une troupe meurt : elle s'écrase et monte un peu.
 func ghost(pos: Vector2, tex: Texture2D, rect: Rect2, feet: Vector2) -> void:
+	if muted:
+		return
 	items.append({"k": "ghost", "a": pos, "tex": tex, "rect": rect, "feet": feet, "t": 0.0, "dur": 0.4, "col": Color(1, 1, 1)})
 
 
