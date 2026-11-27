@@ -21,6 +21,8 @@ var counted := false
 var main
 var aim := Vector2.RIGHT
 var hit_t := 0.0
+var target = null  # troupe visée : la tour ne la lâche pas pour une autre plus proche
+var stun_t := 0.0
 
 
 func setup(t: int, k: String, m, lvl: int = 1) -> void:
@@ -50,8 +52,24 @@ func radius_hit() -> float:
 	return 32.0 if kind == "king" else 26.0
 
 
-func apply_status(_kind: String, _dur: float, _val: float = 1.0) -> void:
-	pass
+# Les tours ne craignent que la paralysie : elles cessent de tirer et oublient leur cible. Ralentissements et
+# immobilisations ne leur font rien.
+func apply_status(status: String, dur: float, _val: float = 1.0) -> void:
+	if status == "stun":
+		stun_t = maxf(stun_t, dur)
+		reset_aggro()
+
+
+# Appelé par une paralysie ou un éclair : au prochain tir, la tour reprend la troupe la plus proche.
+func reset_aggro() -> void:
+	target = null
+
+
+# La cible est gardée tant qu'elle est en vie, visible et à portée.
+func _keeps(u) -> bool:
+	if u == null or not is_instance_valid(u) or not main.units.has(u):
+		return false
+	return u.hp > 0.0 and not u.stealthed and position.distance_to(u.position) - u.radius_hit() <= rng
 
 
 func take_damage(a: float) -> void:
@@ -67,8 +85,17 @@ func tick(delta: float) -> void:
 	if hp <= 0.0 or not active:
 		queue_redraw()
 		return
+	if stun_t > 0.0:
+		stun_t = maxf(0.0, stun_t - delta)
+		queue_redraw()
+		return
+	# une cible morte, sortie de portée ou devenue invisible est oubliée tout de suite, même entre deux tirs
+	if not _keeps(target):
+		target = null
 	if cd <= 0.0:
-		var u = main.nearest_enemy_unit(team, position, rng)
+		if target == null:
+			target = main.nearest_enemy_unit(team, position, rng)
+		var u = target
 		if u != null:
 			u.take_damage(dmg)
 			Sfx.play("tower_shoot")
@@ -100,6 +127,7 @@ func _draw_sprite(h: float, col: Color) -> bool:
 		draw_circle(Vector2(0, -h * 0.5), h * 0.9, Color(1, 1, 1, 0.35 * clampf(hit_t / 0.1, 0.0, 1.0)))
 	if kind == "king" and not active:
 		draw_string(ThemeDB.fallback_font, Vector2(-8, -h * 2.4), "zZ", HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1, 1, 1, 0.85))
+	_draw_stun(h)
 	_draw_bar(h, col)
 	return true
 
@@ -137,6 +165,16 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO, 9.0, Color(0.2, 0.2, 0.22))
 		draw_line(Vector2.ZERO, aim * 19.0, Color(0.15, 0.15, 0.17), 6.0)
 	_draw_bar(h, col)
+
+
+# Étincelles au-dessus d'une tour paralysée.
+func _draw_stun(h: float) -> void:
+	if stun_t <= 0.0:
+		return
+	var turn := Time.get_ticks_msec() / 180.0
+	for i in 3:
+		var angle := turn + TAU * float(i) / 3.0
+		draw_circle(Vector2(cos(angle) * h * 0.7, -h * 2.1 + sin(angle) * h * 0.22), 4.0, Color(1.0, 0.9, 0.25))
 
 
 # Barre de vie, niveau du roi et points de vie sous la tour.

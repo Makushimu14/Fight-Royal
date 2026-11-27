@@ -435,6 +435,10 @@ func status_area(team: int, pos: Vector2, radius: float, kind: String, dur: floa
 	for u in units:
 		if u.team != team and u.hp > 0.0 and pos.distance_to(u.position) - u.radius_hit() <= radius:
 			u.apply_status(kind, dur, val)
+	if kind == "stun":  # une paralysie atteint aussi les tours
+		for t in towers:
+			if t.team != team and t.hp > 0.0 and pos.distance_to(t.position) - t.radius_hit() <= radius:
+				t.apply_status(kind, dur, val)
 
 
 func ally_status_area(team: int, pos: Vector2, radius: float, kind: String, dur: float, val: float) -> void:
