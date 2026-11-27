@@ -33,6 +33,12 @@ Les capacités de héros sont déclenchées comme auparavant, à tous les niveau
 
 L'IA tactique est réglée par un **profil** (délai de réflexion, erreurs, élixir gardé, exigence des sorts, précision) et par les notes données aux cartes. Le banc d'essai peut faire s'affronter deux réglages sur des milliers de matchs (`--duel`) : c'est la base prévue pour apprendre de meilleurs réglages, puis le choix des decks. Le choix du deck est encore tiré au hasard (avec une préférence pour les cartes renforcées par l'équilibrage de saison).
 
+## Tactiques contre les tours
+
+Une tour garde sa cible tant qu'elle n'est pas paralysée. Les IA normale et difficile s'en servent :
+- **Attirer la tour** : elles ouvrent l'attaque avec une troupe résistante (1 100 PV et plus), retiennent les fragiles, et envoient les renforts derrière elle dès qu'une tour la prend pour cible.
+- **Paralyser la tour** : un sort étourdissant vaut davantage quand il arrête les tirs sur leurs troupes. Un étourdissement ou un éclair vaut aussi davantage quand il fait lâcher une troupe fragile à la tour au profit d'une troupe résistante plus proche.
+
 ## Tests
 
 `jeu/tests/unit/test_ai_brain.gd` : défense, placement, sorts, patience, attaque, niveaux, et deux affrontements réels vérifiant que la difficile et la normale battent la facile.

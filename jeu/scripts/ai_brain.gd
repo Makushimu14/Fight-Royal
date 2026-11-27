@@ -51,9 +51,16 @@ const WEIGHTS := {
 	"tower_chip": 0.25,
 	"king_wake": 3.0,
 	"flip_bonus": 4.0,
+	# tactiques contre les tours (elles gardent leur cible tant qu'on ne les paralyse pas)
+	"locked_bonus": 0.4,  # envoyer des renforts pendant qu'une tour tire sur notre troupe résistante
+	"tank_first": 0.3,  # ouvrir l'attaque avec la troupe résistante, retenir les fragiles
+	"stun_pause": 0.8,  # sort : valeur de 100 dégâts de tour évités en la paralysant
+	"release": 0.8,  # sort : libérer une troupe fragile pour que la tour reprenne une troupe résistante
 }
 
 const MELEE_RANGE := 60.0
+const TOUGH := 1100.0  # points de vie à partir desquels une troupe peut encaisser les tirs d'une tour
+const FRAGILE := 700.0  # en dessous, elle ne devrait pas ouvrir une attaque
 const MARGIN := 34.0  # distance minimale entre la rivière et le point où l'IA pose une carte
 const SEE_THREAT := -130.0  # un ennemi est une menace dès qu'il approche de la rivière (profondeur dans notre camp)
 
@@ -288,6 +295,59 @@ static func tower_value(main, team: int, hit: Array, damage: float, profile: Dic
 	return value
 
 
+# ---------- Tactiques contre les tours ----------
+
+# La troupe qu'une tour est en train de viser (null si aucune).
+static func tower_target(tower):
+	var u = tower.target
+	if u == null or not is_instance_valid(u) or u.hp <= 0.0:
+		return null
+	return u
+
+
+static func is_tough(u) -> bool:
+	return u.hp + u.shield >= TOUGH
+
+
+# Notre troupe résistante qu'une tour adverse de ce couloir (ou la tour du roi) a prise pour cible : {} sinon.
+# Tant que la tour la garde, les troupes arrivant derrière elle ne craignent rien.
+static func drawn_tank(main, team: int, lane: int):
+	for t in main.towers:
+		if t.team == team or t.hp <= 0.0 or t.stun_t > 0.0:
+			continue
+		if t.kind != "king" and lane_of(main, t.position.y) != lane:
+			continue
+		var u = tower_target(t)
+		if u != null and u.team == team and is_tough(u):
+			return u
+	return null
+
+
+# Ce que rapporte un sort qui touche une tour occupée à tirer sur une de nos troupes : les tirs évités pendant la
+# paralysie, et la cible fragile libérée si la tour doit ensuite reprendre une troupe résistante plus proche.
+# `duration` vaut 0 pour un éclair, qui fait seulement changer de cible.
+static func stun_value(main, team: int, tower, duration: float, profile: Dictionary = {}) -> float:
+	var current = tower_target(tower)
+	if current == null or current.team != team or tower.stun_t > 0.0:
+		return 0.0
+	var value: float = tower.dmg * duration / tower.atk / 100.0 * weight(profile, "stun_pause")
+	var following = main.nearest_enemy_unit(tower.team, tower.position, tower.rng)
+	if following != null and following != current and is_tough(following) and not is_tough(current):
+		value += unit_value(current) * weight(profile, "release")
+	return value
+
+
+# Vrai si une troupe résistante, autre que cette carte, attend dans la main pour ouvrir l'attaque.
+static func _tough_in_hand(main, team: int, slot: int) -> bool:
+	for other in 4:
+		if other == slot:
+			continue
+		var info := traits(main.cards[main.hands[team][other]])
+		if info["kind"] == "troop" and info["hp"] >= TOUGH:
+			return true
+	return false
+
+
 # Meilleur endroit pour un sort et ce qu'il rapporte (en élixir à peu près). {"value", "pos"}.
 # `tie_aware` à faux : l'ancienne notation, la même pour toutes les tours (sert à comparer deux IA au banc).
 static func spell_option(main, team: int, card: Dictionary, tie_aware: bool = true, profile: Dictionary = {}) -> Dictionary:
@@ -343,6 +403,10 @@ static func spell_option(main, team: int, card: Dictionary, tie_aware: bool = tr
 			for t in main.towers:
 				if t.team != team and t.hp > 0.0 and at.distance_to(t.position) - t.radius_hit() <= radius:
 					hit_towers.append(t)
+			if kind == "blast" or kind == "chain_bolt":
+				var pause: float = float(card.get("blast_stun", 0.0)) if kind == "blast" else 0.0
+				for t in hit_towers:
+					value += stun_value(main, team, t, pause, profile)
 			if tie_aware:
 				value += tower_value(main, team, hit_towers, tower_damage, profile)
 			else:
@@ -469,6 +533,13 @@ static func _attack_option(main, team: int, slot: int, info: Dictionary, profile
 			if leader == null or depth_of(main, team, u.position) < depth_of(main, team, leader.position):
 				leader = u
 	var strength: float = (info["dps"] + info["hp"] * 0.05) / info["cost"] / 40.0
+	# une tour adverse tire sur notre troupe résistante : c'est le moment d'envoyer les autres derrière elle
+	var relay: float = weight(profile, "locked_bonus")
+	if relay > 0.0 and info["kind"] == "troop" and info["hp"] < TOUGH and elixir >= info["cost"] and (not under_attack or elixir >= weight(profile, "counter_elixir")):
+		var shield_bearer = drawn_tank(main, team, lane)
+		if shield_bearer != null:
+			var behind_tank := spot(main, team, maxf(main.BAND + 22.0, depth_of(main, team, shield_bearer.position) + weight(profile, "support_gap")), shield_bearer.position.y)
+			return {"slot": slot, "pos": legal(main, team, behind_tank), "score": weight(profile, "support_score") + relay + strength * weight(profile, "strength_weight"), "why": "relais"}
 	if leader != null and info["kind"] == "troop" and (info["ranged"] or info["support"] or info["area"]) and elixir >= info["cost"] + 1.0:
 		var behind := spot(main, team, maxf(main.BAND + 20.0, depth_of(main, team, leader.position) + weight(profile, "support_gap")), leader.position.y)
 		return {"slot": slot, "pos": legal(main, team, behind), "score": weight(profile, "support_score") + strength * weight(profile, "strength_weight"), "why": "soutien"}
@@ -495,8 +566,15 @@ static func _attack_option(main, team: int, slot: int, info: Dictionary, profile
 	if info["tank"]:
 		# le colosse part de l'arrière : le temps d'accumuler l'élixir pour le soutenir
 		var depth := 300.0 if elixir >= weight(profile, "tank_elixir") else 120.0
-		return {"slot": slot, "pos": legal(main, team, spot(main, team, depth, lane_y + randf_range(-14.0, 14.0))), "score": weight(profile, "tank_score") + strength * 0.1, "why": "attaque lourde"}
+		var opening: float = weight(profile, "tank_first") if leader == null else 0.0
+		return {"slot": slot, "pos": legal(main, team, spot(main, team, depth, lane_y + randf_range(-14.0, 14.0))), "score": weight(profile, "tank_score") + opening + strength * 0.1, "why": "attaque lourde"}
 	var score2: float = weight(profile, "attack_score") + strength * weight(profile, "strength_weight") + (weight(profile, "rusher_bonus") if info["rusher"] else 0.0)
+	# ouvrir l'attaque : la troupe résistante d'abord, les fragiles attendent derrière elle
+	if leader == null and info["kind"] == "troop":
+		if info["hp"] >= TOUGH:
+			score2 += weight(profile, "tank_first")
+		elif info["hp"] < FRAGILE and not info["rusher"] and _tough_in_hand(main, team, slot):
+			score2 -= weight(profile, "tank_first")
 	var where := spot(main, team, main.BAND + 22.0 if not info["ranged"] else weight(profile, "ranged_depth"), lane_y + randf_range(-18.0, 18.0))
 	return {"slot": slot, "pos": legal(main, team, where), "score": score2, "why": "attaque"}
 
