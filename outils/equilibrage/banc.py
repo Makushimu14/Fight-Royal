@@ -50,7 +50,7 @@ def split_blocks(blocks, workers):
     return out
 
 
-def run(matches, workers, seed, godot, step=None, adjust=None, forms=False, level=1, quiet=False, ai="difficile", duel=None):
+def run(matches, workers, seed, godot, step=None, adjust=None, forms=False, level=1, quiet=False, ai="difficile", duel=None, profiles=None):
     """Joue au moins `matches` matchs et renvoie la liste des résultats."""
     info = load_cards()
     per_block = matches_per_block(len(info)) * (2 if duel else 1)
@@ -66,6 +66,8 @@ def run(matches, workers, seed, godot, step=None, adjust=None, forms=False, leve
                    "--first=%d" % first, "--blocks=%d" % count, "--seed=%d" % seed, "--level=%d" % level, "--out=%s" % out, "--ai=%s" % ai]
             if duel:
                 cmd.append("--duel=%s" % duel)
+            if profiles:
+                cmd.append("--profiles=%s" % os.path.abspath(profiles))
             if step:
                 cmd.append("--step=%f" % step)
             if adjust:

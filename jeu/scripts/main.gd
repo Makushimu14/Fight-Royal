@@ -190,7 +190,7 @@ func _ready_sim() -> void:
 	king_levels[1] = level
 	ai_gap = sim_config.get("gap", [2.0, 5.0])
 	var names: Array = sim_config.get("ai", ["facile", "facile"])
-	ai_profiles = [AiBrain.PRESETS[names[0]], AiBrain.PRESETS[names[1]]]
+	ai_profiles = [AiBrain.profile_of(names[0]), AiBrain.profile_of(names[1])]
 	ranked = false
 	dmg_mult = {}
 	_build_towers()

@@ -3,6 +3,7 @@ extends Node
 # Lancé en plusieurs exemplaires par outils/equilibrage/banc.py (voir EQUILIBRAGE.md).
 # Usage : godot --headless --path jeu res://tools/bench.tscn -- --first=0 --blocks=10 --seed=1 --out=resultats.jsonl
 #         [--step=0.0667] [--adjust=reglages.json] [--forms] [--level=1] [--ai=difficile] [--duel=difficile,facile]
+#         [--profiles=profils.json]  (profils nommés, utilisables dans --ai et --duel)
 #
 # Tirage équitable : à chaque « bloc », les cartes sont mélangées puis distribuées en decks de 8 qui s'affrontent deux à deux.
 # Chaque affiche est jouée deux fois en échangeant les camps, pour annuler un éventuel avantage d'un côté.
@@ -115,6 +116,15 @@ func _ready() -> void:
 		return
 	var ai := _option(args, "ai", "difficile")
 	var duel := _option(args, "duel", "")
+	var profiles := {}
+	var profiles_path := _option(args, "profiles", "")
+	if profiles_path != "":
+		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(profiles_path))
+		if not parsed is Dictionary:
+			push_error("Fichier de profils illisible : " + profiles_path)
+			get_tree().quit(1)
+			return
+		profiles = parsed
 	var played := 0
 	for b in range(first, first + blocks):
 		for m in block_matches(cards.keys(), seed_value, b):
@@ -124,7 +134,7 @@ func _ready() -> void:
 				var rivals := duel.split(",")
 				line_ups = [[rivals[0], rivals[1]], [rivals[1], rivals[0]]]
 			for i in line_ups.size():
-				var result := play(self, cards, {"decks": m["decks"], "seed": m["seed"], "level": level, "forms": with_forms, "ai": line_ups[i]}, step)
+				var result := play(self, cards, {"decks": m["decks"], "seed": m["seed"], "level": level, "forms": with_forms, "ai": line_ups[i].map(func(n): return profiles.get(n, n))}, step)
 				result["decks"] = m["decks"]
 				result["block"] = b
 				if duel != "":

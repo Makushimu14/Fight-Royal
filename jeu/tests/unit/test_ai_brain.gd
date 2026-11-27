@@ -319,9 +319,9 @@ func test_taking_the_lead_late_is_worth_a_bonus() -> void:
 	var early := _value([enemy])
 	a.time_left = 30.0
 	var late := _value([enemy])
-	check(late > early + AiBrain.FLIP_BONUS, "%.2f puis %.2f" % [early, late])
+	check(late > early + AiBrain.WEIGHTS["flip_bonus"], "%.2f puis %.2f" % [early, late])
 	_tower(1, "princess", 0).hp = 1300.0  # déjà devant : plus de bonus
-	check(_value([enemy]) < late - AiBrain.FLIP_BONUS + 0.1)
+	check(_value([enemy]) < late - AiBrain.WEIGHTS["flip_bonus"] + 0.1)
 
 
 func test_spell_aims_at_the_weakest_tower() -> void:
