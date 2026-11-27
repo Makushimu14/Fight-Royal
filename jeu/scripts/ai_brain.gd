@@ -11,8 +11,17 @@ const PRESETS := {
 	"facile": {"kind": "random"},
 	# tactique mais imparfaite : réfléchit moins vite, se trompe parfois, hésite entre ses meilleures idées
 	"normale": {"kind": "tactical", "think": [1.1, 2.2], "mistake": 0.3, "top": 3, "save": 7.0, "spell_need": 0.75, "aim_error": 30.0},
-	# tactique au mieux de ses capacités
-	"difficile": {"kind": "tactical", "think": [0.4, 0.9], "mistake": 0.0, "top": 1, "save": 7.8, "spell_need": 0.85, "aim_error": 0.0},
+	# tactique au mieux de ses capacités, avec les réglages trouvés par apprentissage (outils/apprentissage, voir IA.md)
+	"difficile": {"kind": "tactical", "think": [0.4, 0.9], "mistake": 0.0, "top": 1, "save": 9.68, "spell_need": 1.2, "aim_error": 0.0,
+		"weights": {
+			"alert": 2.62, "defense_credit": 1.0, "defense_priority": 1.15, "overkill_margin": 2.53, "overkill_factor": 0.68,
+			"area_vs_swarm": 1.55, "vs_tank": 2.06, "lure_bonus": 14.0, "melee_ahead": 42.0, "ranged_back": 173.0,
+			"building_back": 109.0, "guard_lead": 1.76, "support_score": 1.66, "support_gap": 106.0, "tank_score": 1.5,
+			"tank_elixir": 8.98, "attack_score": 1.22, "rusher_bonus": 0.4, "strength_weight": 0.14, "ranged_depth": 131.0,
+			"leader_discount": 2.4, "counter_elixir": 9.6, "wave": 3.57, "wave_heavy": 7.84, "patience": 26.5,
+			"patience_push": 1.03, "spell_priority": 2.77, "tower_chip": 0.1, "king_wake": 2.59, "flip_bonus": 6.07,
+			"locked_bonus": 0.9, "tank_first": 0.15, "stun_pause": 0.79, "release": 1.0,
+		}},
 }
 
 # Les réglages de décision que l'apprentissage peut ajuster (outils/apprentissage). Un profil les remplace dans son
@@ -81,8 +90,13 @@ static func for_strength(s: float) -> Dictionary:
 	if s < 0.08:
 		return PRESETS["facile"].duplicate(true)
 	var k := clampf((s - 0.08) / 0.72, 0.0, 1.0)
+	var best: Dictionary = PRESETS["difficile"]
+	var weights := {}
+	for name in best["weights"]:
+		weights[name] = lerpf(WEIGHTS[name], best["weights"][name], k)
 	return {"kind": "tactical", "think": [lerpf(1.8, 0.4, k), lerpf(3.4, 0.9, k)], "mistake": lerpf(0.6, 0.0, k),
-		"top": 3 if k < 0.6 else 1, "save": lerpf(6.0, 8.5, k), "spell_need": lerpf(0.6, 0.9, k), "aim_error": lerpf(55.0, 0.0, k)}
+		"top": 3 if k < 0.6 else 1, "save": lerpf(6.0, best["save"], k), "spell_need": lerpf(0.6, best["spell_need"], k),
+		"aim_error": lerpf(55.0, 0.0, k), "weights": weights}
 
 
 # ---------- Repères : « profondeur » = distance à la rivière, positive dans notre camp ----------

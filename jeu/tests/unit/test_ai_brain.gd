@@ -204,7 +204,7 @@ func test_attacks_when_elixir_is_high_and_reinforces_the_wave() -> void:
 
 
 func test_heavy_troop_starts_from_the_back() -> void:
-	_hand(["titan", "titan", "titan", "titan"], 8.5)
+	_hand(["titan", "titan", "titan", "titan"], 10.0)
 	var action := _decide()
 	eq(action["why"], "attaque lourde")
 	check(AiBrain.depth_of(a, 1, action["pos"]) < 150.0 or AiBrain.depth_of(a, 1, action["pos"]) > 250.0)
@@ -261,6 +261,23 @@ func test_ranked_opponents_get_smarter_with_their_elo() -> void:
 		previous_mistake = p["mistake"]
 		previous_think = p["think"][0]
 	near(previous_mistake, 0.0, 0.001)
+
+
+func test_the_strongest_opponents_play_like_the_hard_ai() -> void:
+	var hard: Dictionary = AiBrain.PRESETS["difficile"]
+	var top := AiBrain.for_strength(1.0)
+	for key in ["think", "mistake", "top", "save", "spell_need", "aim_error"]:
+		eq(str(top[key]), str(hard[key]), key)
+	for name in AiBrain.WEIGHTS:
+		near(AiBrain.weight(top, name), AiBrain.weight(hard, name), 0.001, name)
+	var middle := AiBrain.for_strength(0.44)  # à mi-chemin
+	near(AiBrain.weight(middle, "alert"), (AiBrain.WEIGHTS["alert"] + AiBrain.weight(hard, "alert")) / 2.0, 0.001)
+
+
+func test_learned_weights_are_known_and_leave_the_other_levels_alone() -> void:
+	for name in AiBrain.PRESETS["difficile"]["weights"]:
+		check(AiBrain.WEIGHTS.has(name), "réglage inconnu : " + name)
+	check(not AiBrain.PRESETS["normale"].has("weights"))
 
 
 # ---------- Départage à la tour la plus faible ----------
