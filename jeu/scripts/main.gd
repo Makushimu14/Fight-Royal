@@ -319,20 +319,17 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 	var data: Dictionary = cards[id].duplicate(true)
 	var lvl_mult := Profile.stat_mult(int(levels[team].get(id, 1)))
 	var balance := float(dmg_mult.get(id, 1.0))
-	scale_base(data, lvl_mult, balance)
 	var f: Dictionary = forms[team].get(id, {})
 	if f.get("evo", false) and data.has("evolution"):
 		if evo_ready(team, id):
 			evo_prog[team][id] = 0
-			var evo: Dictionary = data["evolution"]
-			for k in evo:
-				if k != "cycles":
-					data[k] = evo[k]
-			data["evolved"] = true
+			apply_evolution(data)
 			stat_evo += 1
 			Sfx.play("evo")
 		else:
 			evo_prog[team][id] = int(evo_prog[team].get(id, 0)) + 1
+	# la mise au niveau vient après l'évolution : les valeurs qu'elle remplace montent elles aussi
+	scale_base(data, lvl_mult, balance)
 	_scale_extras(data, lvl_mult, balance)
 	if f.get("hero", false) and data.has("hero"):
 		data["hero_ability"] = data["hero"]
@@ -362,6 +359,15 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 		fx.burst(u.position, Color(0.8, 0.72, 0.6), 4, 26.0, 0.35)
 	if data.has("deploy_blast"):
 		_deploy_blast(team, pos, data["deploy_blast"])
+
+
+# Remplace les valeurs de la fiche par celles de l'évolution.
+static func apply_evolution(data: Dictionary) -> void:
+	var evo: Dictionary = data["evolution"]
+	for k in evo:
+		if k != "cycles":
+			data[k] = evo[k].duplicate(true) if evo[k] is Dictionary else evo[k]
+	data["evolved"] = true
 
 
 # Valeurs d'une carte à un niveau donné, telles qu'elles sont jouées (le menu des decks les affiche avec le même calcul).
