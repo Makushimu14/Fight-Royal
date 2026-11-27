@@ -60,7 +60,9 @@ func test_gel_soudain_deals_damage_and_slows() -> void:
 	check(foe.slow_t > 0.0, "et ralentissement")
 
 
-func test_vague_temporelle_stays_a_pure_slow() -> void:
+func test_vague_temporelle_deals_light_damage_and_slows() -> void:
+	# comme toutes les cartes, elle fait des dégâts (monter son niveau sert à quelque chose), mais moins que le Gel
+	check(float(a.cards["vague_temporelle"]["zone_dps"]) < float(a.cards["gel_soudain"]["zone_dps"]))
 	a.spawn(1, "titan", Vector2(300, 300))
 	var foe = a.units[0]
 	var before: float = foe.hp
@@ -68,7 +70,8 @@ func test_vague_temporelle_stays_a_pure_slow() -> void:
 	for k in 10:
 		for z in a.zones:
 			z.tick(0.1)
-	eq(foe.hp, before, "la Vague Temporelle ne fait pas de dégâts")
+	check(foe.hp < before, "dégâts")
+	check(foe.slow_t > 0.0, "et ralentissement")
 
 
 # ---------- Défilement de la collection ----------
@@ -175,3 +178,55 @@ func test_coming_back_to_the_collection_starts_at_the_top() -> void:
 		await host.get_tree().process_frame
 	eq(_grid_scroll_of(menu).scroll_vertical, 0)
 	_close(menu)
+
+
+# ---------- Tous les sorts font des dégâts (pour que monter leur niveau serve à quelque chose) ----------
+
+func test_every_spell_deals_damage() -> void:
+	for id in a.cards:
+		var card: Dictionary = a.cards[id]
+		if card.get("type", "troop") != "spell":
+			continue
+		var total := 0.0
+		for key in ["zone_dps", "blast_dmg", "meteor_dmg", "bolt_dmg"]:
+			total += float(card.get(key, 0.0))
+		total += float(card.get("summon_token", {}).get("dmg", 0.0))
+		check(total > 0.0, "sort sans dégâts : " + id)
+
+
+# Dégâts subis par un colosse ennemi quand le sort, au niveau donné, est lancé sur lui et joué une seconde.
+func _support_damage(card: String, level: int) -> float:
+	var arena := new_arena()
+	arena.levels[0][card] = level
+	arena.spawn(1, "titan", Vector2(300, 300))
+	var foe = arena.units[0]
+	var before: float = foe.hp
+	arena.spawn(0, card, Vector2(300, 300))
+	for k in 10:
+		for z in arena.zones:
+			z.tick(0.1)
+	var lost: float = before - foe.hp
+	free_arena(arena)
+	return lost
+
+
+func test_support_spells_hurt_enemies_more_at_higher_levels() -> void:
+	for card in ["cri_anciens", "source_vie", "egide"]:
+		var low := _support_damage(card, 1)
+		var high := _support_damage(card, 10)
+		check(low > 0.0, "%s blesse les ennemis (%s)" % [card, str(low)])
+		check(high > low * 1.5, "%s : %s -> %s" % [card, str(low), str(high)])
+
+
+func test_support_spells_never_hurt_allies() -> void:
+	for card in ["cri_anciens", "source_vie", "egide"]:
+		var arena := new_arena()
+		arena.spawn(0, "titan", Vector2(300, 300))
+		var friend = arena.units[0]
+		arena.spawn(0, card, Vector2(300, 300))
+		for k in 10:
+			for z in arena.zones:
+				z.tick(0.1)
+		near(friend.hp, friend.max_hp, 0.001, card)
+		free_arena(arena)
+

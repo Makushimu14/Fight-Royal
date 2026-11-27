@@ -15,8 +15,8 @@
 	"summon_token": {
 		"icon": "dagger",
 		"name": "Rat",
-		"hp": 55,
-		"dmg": 22,
+		"hp": 87,
+		"dmg": 35,
 		"range": 8,
 		"speed": 78,
 		"atk_speed": 0.9,

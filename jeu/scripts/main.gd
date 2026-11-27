@@ -190,7 +190,7 @@ func _ready_sim() -> void:
 	king_levels[1] = level
 	ai_gap = sim_config.get("gap", [2.0, 5.0])
 	var names: Array = sim_config.get("ai", ["facile", "facile"])
-	ai_profiles = [AiBrain.PRESETS[names[0]], AiBrain.PRESETS[names[1]]]
+	ai_profiles = [AiBrain.profile_of(names[0]), AiBrain.profile_of(names[1])]
 	ranked = false
 	dmg_mult = {}
 	_build_towers()
@@ -520,17 +520,20 @@ func cast_spell(team: int, data: Dictionary, pos: Vector2) -> void:
 				if u.team == team and u.hp > 0.0 and not u.is_building and pos.distance_to(u.position) - u.radius_hit() <= float(data["zone_radius"]):
 					u.add_shield(float(data["zone_shield"]))
 					shown_points.append(u.position)
+			damage_area(team, pos, float(data["zone_radius"]), float(data.get("blast_dmg", 0.0)), share)  # onde au lancement
 			fx.ring(pos, float(data["zone_radius"]), Color(0.75, 0.9, 1.0), 0.6)
 		"meteor":
 			var mz = add_zone(team, pos, float(data["meteor_radius"]), float(data["meteor_delay"]), 0.0, Color(1.0, 0.45, 0.1, 0.25))
 			mz.tower_factor = share
 			mz.impact = {"dmg": float(data["meteor_dmg"]), "stun": float(data.get("meteor_stun", 0.0))}
 		"rage_zone":
-			var rz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.95, 0.25, 0.35, 0.25))
+			var rz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data.get("zone_dps", 0.0)), Color(0.95, 0.25, 0.35, 0.25))
+			rz.tower_factor = share
 			rz.rage = float(data["zone_rage"])
 			rz.haste = float(data["zone_haste"])
 		"heal_zone":
-			var hz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), 0.0, Color(0.35, 0.9, 0.5, 0.3))
+			var hz = add_zone(team, pos, float(data["zone_radius"]), float(data["zone_time"]), float(data.get("zone_dps", 0.0)), Color(0.35, 0.9, 0.5, 0.3))
+			hz.tower_factor = share
 			hz.hps = float(data["zone_hps"])
 	# la zone au sol reste visible, mais discrète : ce sont les objets de l'animation qu'on regarde
 	for i in range(zones_before, zones.size()):

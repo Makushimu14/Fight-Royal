@@ -137,6 +137,7 @@ func test_adjusting_effects_tokens_and_utility_spells() -> void:
 	Bench.adjust_card(barracks, 2.0)
 	near(float(barracks["spawn_token"]["hp"]), float(cards["caserne"]["spawn_token"]["hp"]) * 2.0, 0.01)
 	var wave: Dictionary = cards["vague_temporelle"].duplicate(true)
+	wave.erase("zone_dps")  # un sort de pur ralentissement
 	Bench.adjust_card(wave, 1.5)
 	near(float(wave["zone_time"]), float(cards["vague_temporelle"]["zone_time"]) * 1.5, 0.01, "un sort sans dégâts dure plus longtemps")
 

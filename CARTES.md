@@ -13,9 +13,9 @@ Chaque carte existe en trois formes : normale, évolution (après un cycle de la
 | Roi Fantôme | troupe, légendaire, 5 | Ressuscite une fois à 50 % | Ressuscite deux fois | Terreur : étourdit les ennemis proches |
 | Braisillon | troupe, commune, 2 | Rapide, laisse une traînée de feu | Traînée plus large et plus longue | Embrasement : zone de feu |
 | Pantin Écho | troupe, épique, 3 | Copie la dernière troupe alliée à 85 % | 95 % | Réplique : clone temporaire |
-| Phare Sombre | bâtiment, rare, 4 | Attire les troupes ennemies, dure 30 s | Ralentit les ennemis proches | Impulsion : repousse les troupes |
+| Phare Sombre | bâtiment, rare, 3 | Attire les troupes ennemies, dure 30 s | Ralentit les ennemis proches | Impulsion : repousse les troupes |
 | Éclair en Chaîne | sort, commune, 3 | Frappe 4 cibles, dégâts décroissants | 6 cibles | Zone cliquable : frappe de zone étourdissante |
-| Vague Temporelle | sort, épique, 4 | Ralentit toutes les troupes d'une zone | Zone et durée plus grandes | Zone cliquable : fige les troupes |
+| Vague Temporelle | sort, épique, 4 | Zone qui ralentit les ennemis de moitié et inflige 30 dégâts par seconde pendant 5 s | Zone et durée plus grandes | Zone cliquable : fige les troupes |
 
 ## Lot 2
 
@@ -44,7 +44,7 @@ Chaque carte existe en trois formes : normale, évolution (après un cycle de la
 | Assassin de l'Ombre | troupe, épique, 3 | Très gros coups, marque la cible (+30 % de dégâts subis) | +50 % | Coup fatal : 700 dégâts sur l'ennemi le plus résistant |
 | Chevalier Maudit | troupe, légendaire, 6 | Rage sous 50 % de PV, explose à sa mort (135 de zone) | Ressuscite une fois à 40 % | Spectre du chevalier : clone temporaire |
 | Totem Gardien | bâtiment, rare, 4 | Aura : alliés proches à -20 % de dégâts subis, dure 30 s | -30 %, aura plus large | Bénédiction : alliés protégés et plus rapides |
-| Source de Vie | sort, rare, 3 | Zone de soin : 70 PV/s aux alliés pendant 5 s | Zone et durée plus grandes | Zone cliquable : soin instantané de 500 |
+| Source de Vie | sort, rare, 3 | Zone de soin : 70 PV/s aux alliés pendant 5 s, 20 dégâts par seconde aux ennemis | Zone et durée plus grandes | Zone cliquable : soin instantané de 500 |
 | Gel Soudain | sort, commune, 2 | Petite zone qui ralentit de 80 % et inflige 40 dégâts par seconde pendant 3 s | Zone et durée plus grandes | Zone cliquable : fige les troupes |
 
 Nouveautés techniques du lot : zones de soin (`spell_kind: heal_zone`, capacité `heal_burst`) et aura de protection portée par un bâtiment.
@@ -66,7 +66,7 @@ Nouveautés techniques du lot : zones de soin (`spell_kind: heal_zone`, capacit�
 
 Nouveautés techniques du lot : vol de vie (`lifesteal`), aura de dégâts portée par un bâtiment (`aura_dps`), sort de souffle instantané (`spell_kind: blast`), zone de feu ralentissante (`zone_slow` sur `fire_zone`).
 
-Les dégâts et les soins des sorts de zone (Pluie de braises, Nuage Toxique, Gel Soudain, Source de Vie) augmentent avec le niveau de la carte, comme ceux des troupes.
+Tous les sorts font des dégâts (l'Invasion de Rats par les rats qu'elle fait surgir) : monter leur niveau sert toujours à quelque chose. Les dégâts et les soins des sorts augmentent avec le niveau de la carte, comme ceux des troupes.
 
 ## Lot 5
 
@@ -78,10 +78,10 @@ Les dégâts et les soins des sorts de zone (Pluie de braises, Nuage Toxique, Ge
 | Porte-Bannière | troupe, commune, 3 | Aura : alliés proches plus rapides à la marche (x1,25) | Aura plus large (x1,4) | Ralliement : alliés plus rapides et plus agressifs |
 | Nécromancienne | troupe, épique, 5 | Tire à distance et relève un squelette toutes les 5 s | Toutes les 3,5 s | Armée des morts : 5 squelettes d'un coup |
 | Moine des Vents | troupe, rare, 3 | Chaque coup repousse la troupe frappée | Recul plus fort | Tornade : repousse tous les ennemis proches |
-| Paladin de l'Aube | troupe, légendaire, 6 | Bouclier de 320 PV et aura de protection | Bouclier de 495, reformé après 7 s | Lumière sacrée : boucliers et protection aux alliés |
+| Paladin de l'Aube | troupe, légendaire, 6 | Bouclier de 295 PV et aura de protection | Bouclier de 455, reformé après 7 s | Lumière sacrée : boucliers et protection aux alliés |
 | Tour à Flèches | bâtiment, rare, 4 | Tire sur les troupes ennemies (portée 200), dure 30 s | Tire plus vite et plus loin | Pluie de flèches : frappe de zone (150) |
 | Météore | sort, épique, 5 | S'abat après 1,4 s : 340 dégâts de zone | Zone plus large, étourdit 1 s | Zone cliquable : explosion de feu (230) |
-| Cri des Anciens | sort, commune, 2 | Zone : alliés qui attaquent et marchent 63 % plus vite pendant 7 s | Zone et durée plus grandes | Zone cliquable : fige les ennemis |
+| Cri des Anciens | sort, commune, 2 | Zone : alliés qui attaquent et marchent 63 % plus vite pendant 7 s, 15 dégâts par seconde aux ennemis | Zone et durée plus grandes | Zone cliquable : fige les ennemis |
 
 Nouveautés techniques du lot : ricochet (`chain`), charge (`charge`), aura de vitesse (`haste_aura`), invocation par une troupe (`spawn_token`), recul (`knockback`), bâtiment armé (bâtiment avec des dégâts), frappe retardée (`spell_kind: meteor`), zone d'exaltation (`spell_kind: rage_zone`). L'IA lance désormais les sorts de soin et d'exaltation sur ses propres troupes.
 
@@ -135,7 +135,7 @@ Nouveautés techniques du lot : ricochet (`chain`), charge (`charge`), aura de v
 | Volée de Flèches | sort, commune, 3 | Dégâts sur une grande zone | Zone plus large | Seconde volée : seconde volée |
 | Marais Gluant | sort, commune, 2 | Grande zone durable qui ralentit et blesse un peu | Plus grande et plus longue | fige |
 | Tornade | sort, rare, 3 | Aspire les ennemis vers son centre et les blesse | Plus grande et plus longue | Œil du cyclone : foudre au centre |
-| Égide | sort, rare, 3 | Bouclier de 300 aux troupes alliées | Zone plus large | Bénédiction : soin instantané |
+| Égide | sort, rare, 3 | Bouclier de 300 aux troupes alliées, 100 dégâts aux ennemis au lancement | Zone plus large | Bénédiction : soin instantané |
 | Invasion de Rats | sort, rare, 3 | Fait surgir 7 rats à l'endroit choisi | 11 rats | Panique : fige les ennemis |
 | Hiver Éternel | sort, épique, 5 | Gèle une grande zone 2,5 s | Plus grande, 3,2 s | Givre tenace : givre à nouveau |
 | Tempête d'Éclairs | sort, épique, 5 | Éclair qui frappe jusqu'à 9 cibles | 13 cibles | Foudre finale : foudre finale |

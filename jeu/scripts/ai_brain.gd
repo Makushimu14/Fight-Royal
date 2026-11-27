@@ -11,15 +11,77 @@ const PRESETS := {
 	"facile": {"kind": "random"},
 	# tactique mais imparfaite : réfléchit moins vite, se trompe parfois, hésite entre ses meilleures idées
 	"normale": {"kind": "tactical", "think": [1.1, 2.2], "mistake": 0.3, "top": 3, "save": 7.0, "spell_need": 0.75, "aim_error": 30.0},
-	# tactique au mieux de ses capacités
-	"difficile": {"kind": "tactical", "think": [0.4, 0.9], "mistake": 0.0, "top": 1, "save": 7.8, "spell_need": 0.85, "aim_error": 0.0},
+	# tactique au mieux de ses capacités, avec les réglages trouvés par apprentissage (outils/apprentissage, voir IA.md)
+	"difficile": {"kind": "tactical", "think": [0.4, 0.9], "mistake": 0.0, "top": 1, "save": 9.68, "spell_need": 1.2, "aim_error": 0.0,
+		"weights": {
+			"alert": 2.62, "defense_credit": 1.0, "defense_priority": 1.15, "overkill_margin": 2.53, "overkill_factor": 0.68,
+			"area_vs_swarm": 1.55, "vs_tank": 2.06, "lure_bonus": 14.0, "melee_ahead": 42.0, "ranged_back": 173.0,
+			"building_back": 109.0, "guard_lead": 1.76, "support_score": 1.66, "support_gap": 106.0, "tank_score": 1.5,
+			"tank_elixir": 8.98, "attack_score": 1.22, "rusher_bonus": 0.4, "strength_weight": 0.14, "ranged_depth": 131.0,
+			"leader_discount": 2.4, "counter_elixir": 9.6, "wave": 3.57, "wave_heavy": 7.84, "patience": 26.5,
+			"patience_push": 1.03, "spell_priority": 2.77, "tower_chip": 0.1, "king_wake": 2.59, "flip_bonus": 6.07,
+			"locked_bonus": 0.9, "tank_first": 0.15, "stun_pause": 0.79, "release": 1.0,
+		}},
+}
+
+# Les réglages de décision que l'apprentissage peut ajuster (outils/apprentissage). Un profil les remplace dans son
+# dictionnaire « weights » ; sans lui, l'IA joue avec les valeurs ci-dessous, choisies à la main.
+const WEIGHTS := {
+	# défense
+	"alert": 1.4,  # menace à partir de laquelle on défend
+	"defense_credit": 0.75,  # part de nos troupes en place déduite de la menace
+	"defense_priority": 2.0,  # poids d'une défense face à une attaque
+	"overkill_margin": 3.0,  # au-delà de ce surcoût par rapport à la menace, la carte est pénalisée
+	"overkill_factor": 0.75,
+	"area_vs_swarm": 1.8,
+	"vs_tank": 1.5,
+	"lure_bonus": 18.0,  # bâtiment contre les troupes qui foncent sur les tours
+	"melee_ahead": 34.0,  # distance devant la menace d'un défenseur au corps à corps
+	"ranged_back": 130.0,
+	"building_back": 90.0,
+	"guard_lead": 1.35,
+	# attaque
+	"support_score": 1.7,
+	"support_gap": 80.0,  # distance derrière la troupe soutenue
+	"tank_score": 1.6,
+	"tank_elixir": 9.0,  # élixir à partir duquel le colosse part de tout au fond
+	"attack_score": 0.8,
+	"rusher_bonus": 0.7,
+	"strength_weight": 0.3,
+	"ranged_depth": 150.0,
+	"leader_discount": 2.5,  # élixir gardé en moins quand une attaque est lancée
+	"counter_elixir": 9.4,  # élixir pour contre-attaquer pendant qu'on est attaqué
+	"wave": 5.0,
+	"wave_heavy": 9.0,
+	# patience et sorts
+	"patience": 28.0,
+	"patience_push": 1.2,
+	"spell_priority": 3.0,
+	"tower_chip": 0.25,
+	"king_wake": 3.0,
+	"flip_bonus": 4.0,
+	# tactiques contre les tours (elles gardent leur cible tant qu'on ne les paralyse pas)
+	"locked_bonus": 0.4,  # envoyer des renforts pendant qu'une tour tire sur notre troupe résistante
+	"tank_first": 0.3,  # ouvrir l'attaque avec la troupe résistante, retenir les fragiles
+	"stun_pause": 0.8,  # sort : valeur de 100 dégâts de tour évités en la paralysant
+	"release": 0.8,  # sort : libérer une troupe fragile pour que la tour reprenne une troupe résistante
 }
 
 const MELEE_RANGE := 60.0
+const TOUGH := 1100.0  # points de vie à partir desquels une troupe peut encaisser les tirs d'une tour
+const FRAGILE := 700.0  # en dessous, elle ne devrait pas ouvrir une attaque
 const MARGIN := 34.0  # distance minimale entre la rivière et le point où l'IA pose une carte
-const WAVE := 5.0  # secondes pendant lesquelles on renforce une attaque
-const WAVE_HEAVY := 9.0  # plus longtemps derrière un colosse, qui avance lentement
 const SEE_THREAT := -130.0  # un ennemi est une menace dès qu'il approche de la rivière (profondeur dans notre camp)
+
+
+# Un profil désigné par son nom, ou donné tel quel (le banc essaie ainsi des réglages qui ne sont pas dans PRESETS).
+static func profile_of(value: Variant) -> Dictionary:
+	return value if value is Dictionary else PRESETS[value]
+
+
+static func weight(profile: Dictionary, name: String) -> float:
+	var own: Dictionary = profile.get("weights", {})
+	return float(own.get(name, WEIGHTS[name]))
 
 
 # Profil d'un adversaire classé d'après sa force (0 à 1, selon son Elo) : les débutants jouent au hasard,
@@ -28,8 +90,13 @@ static func for_strength(s: float) -> Dictionary:
 	if s < 0.08:
 		return PRESETS["facile"].duplicate(true)
 	var k := clampf((s - 0.08) / 0.72, 0.0, 1.0)
+	var best: Dictionary = PRESETS["difficile"]
+	var weights := {}
+	for name in best["weights"]:
+		weights[name] = lerpf(WEIGHTS[name], best["weights"][name], k)
 	return {"kind": "tactical", "think": [lerpf(1.8, 0.4, k), lerpf(3.4, 0.9, k)], "mistake": lerpf(0.6, 0.0, k),
-		"top": 3 if k < 0.6 else 1, "save": lerpf(6.0, 8.5, k), "spell_need": lerpf(0.6, 0.9, k), "aim_error": lerpf(55.0, 0.0, k)}
+		"top": 3 if k < 0.6 else 1, "save": lerpf(6.0, best["save"], k), "spell_need": lerpf(0.6, best["spell_need"], k),
+		"aim_error": lerpf(55.0, 0.0, k), "weights": weights}
 
 
 # ---------- Repères : « profondeur » = distance à la rivière, positive dans notre camp ----------
@@ -128,20 +195,20 @@ static func traits(card: Dictionary) -> Dictionary:
 
 
 # Qualité d'une carte pour arrêter une menace.
-static func defense_score(info: Dictionary, threat: Dictionary) -> float:
+static func defense_score(info: Dictionary, threat: Dictionary, profile: Dictionary = {}) -> float:
 	var score: float = (info["dps"] + info["hp"] * 0.07 + (25.0 if info["spawner"] else 0.0)) / info["cost"]
 	if info["rusher"]:
 		return score * 0.15  # elle ignore les troupes : mauvaise défense
 	if threat["swarm"]:
-		score *= 1.8 if info["area"] else (1.15 if info["swarm"] else 0.8)
+		score *= weight(profile, "area_vs_swarm") if info["area"] else (1.15 if info["swarm"] else 0.8)
 	if threat["tank"]:
 		if info["anti_tank"] or info["swarm"]:
-			score *= 1.5
+			score *= weight(profile, "vs_tank")
 	if info["kind"] == "building":
 		if threat["rushers"]:
 			if info["lure"] or info["turret"]:
 				# attirer ou abattre un fonceur vaut bien plus que quelques troupes
-				score = score * 1.9 + 18.0
+				score = score * 1.9 + weight(profile, "lure_bonus")
 			else:
 				score *= 1.1
 		elif info["turret"]:
@@ -154,19 +221,19 @@ static func defense_score(info: Dictionary, threat: Dictionary) -> float:
 
 
 # Où poser une carte de défense dans le couloir menacé.
-static func defense_spot(main, team: int, info: Dictionary, lane: int, threat: Dictionary) -> Vector2:
+static func defense_spot(main, team: int, info: Dictionary, lane: int, threat: Dictionary, profile: Dictionary = {}) -> Vector2:
 	var front = threat["front"]
 	var front_depth := depth_of(main, team, front.position)
 	var lane_y: float = main.BRIDGES[lane]
 	if info["kind"] == "building":
 		# vers le centre : le bâtiment attire et couvre, assez en avant des tours
 		var y := lerpf(lane_y, (float(main.BRIDGES[0]) + float(main.BRIDGES[1])) * 0.5, 0.45)
-		return legal(main, team, spot(main, team, clampf(front_depth + 90.0, 100.0, 230.0), y))
+		return legal(main, team, spot(main, team, clampf(front_depth + weight(profile, "building_back"), 100.0, 230.0), y))
 	if info["ranged"]:
 		var side := -34.0 if lane == 0 else 34.0
-		return legal(main, team, spot(main, team, clampf(front_depth + 130.0, 90.0, 400.0), front.position.y + side * 0.5))
+		return legal(main, team, spot(main, team, clampf(front_depth + weight(profile, "ranged_back"), 90.0, 400.0), front.position.y + side * 0.5))
 	# au corps à corps : juste devant la menace, côté de nos tours
-	return legal(main, team, spot(main, team, front_depth + 34.0, front.position.y))
+	return legal(main, team, spot(main, team, front_depth + weight(profile, "melee_ahead"), front.position.y))
 
 
 # Fin de match : il faut marquer, on attaque plus volontiers.
@@ -196,11 +263,8 @@ static func spell_damage(card: Dictionary) -> float:
 
 # ---------- Tours et départage ----------
 
-const TOWER_CHIP := 0.25  # des dégâts qui ne changent rien au départage rapprochent quand même de la destruction
+# « tower_chip » (voir WEIGHTS) : des dégâts qui ne changent rien au départage rapprochent quand même de la destruction.
 const KING_CHIP := 0.1  # la tour du roi est loin d'être détruite et ne compte au départage que très abîmée
-const KING_WAKE := 3.0  # la toucher quand elle dort la réveille : un cadeau à l'adversaire
-const FLIP_BONUS := 4.0  # en fin de match, passer devant au départage
-const GUARD_LEAD := 1.35  # en fin de match, quand on mène au départage, le couloir de sa tour la plus faible passe d'abord
 
 
 # Vrai si, à cet instant, le départage donnerait la victoire à `team` (couronnes égales, sa tour la plus faible tient mieux).
@@ -210,7 +274,7 @@ static func leads_tiebreak(main, team: int) -> bool:
 
 # Ce que rapportent `damage` points de dégâts sur chacune des tours adverses `hit`.
 # La règle de fin de match : à couronnes égales, le camp qui a la tour avec le moins de points de vie perd.
-static func tower_value(main, team: int, hit: Array, damage: float) -> float:
+static func tower_value(main, team: int, hit: Array, damage: float, profile: Dictionary = {}) -> float:
 	if hit.is_empty() or damage <= 0.0:
 		return 0.0
 	var scale := 220.0 if pressing(main) else 380.0
@@ -228,10 +292,10 @@ static func tower_value(main, team: int, hit: Array, damage: float) -> float:
 		if king:
 			value += damage * KING_CHIP / scale
 			if not t.active:
-				value -= KING_WAKE
+				value -= weight(profile, "king_wake")  # la toucher quand elle dort la réveille
 		else:
 			# à couronnes inégales, seules les tours détruites comptent : tout dégât rapproche d'une couronne
-			value += damage * (TOWER_CHIP if tied_crowns else 1.0) / scale
+			value += damage * (weight(profile, "tower_chip") if tied_crowns else 1.0) / scale
 	if finishes or not tied_crowns:
 		return value
 	var before: float = main.weakest_tower_hp(1 - team)
@@ -241,13 +305,66 @@ static func tower_value(main, team: int, hit: Array, damage: float) -> float:
 	value += (before - after) / scale
 	var mine: float = main.weakest_tower_hp(team)
 	if pressing(main) and before >= mine and after < mine:
-		value += FLIP_BONUS
+		value += weight(profile, "flip_bonus")  # passer devant au départage
 	return value
+
+
+# ---------- Tactiques contre les tours ----------
+
+# La troupe qu'une tour est en train de viser (null si aucune).
+static func tower_target(tower):
+	var u = tower.target
+	if u == null or not is_instance_valid(u) or u.hp <= 0.0:
+		return null
+	return u
+
+
+static func is_tough(u) -> bool:
+	return u.hp + u.shield >= TOUGH
+
+
+# Notre troupe résistante qu'une tour adverse de ce couloir (ou la tour du roi) a prise pour cible : {} sinon.
+# Tant que la tour la garde, les troupes arrivant derrière elle ne craignent rien.
+static func drawn_tank(main, team: int, lane: int):
+	for t in main.towers:
+		if t.team == team or t.hp <= 0.0 or t.stun_t > 0.0:
+			continue
+		if t.kind != "king" and lane_of(main, t.position.y) != lane:
+			continue
+		var u = tower_target(t)
+		if u != null and u.team == team and is_tough(u):
+			return u
+	return null
+
+
+# Ce que rapporte un sort qui touche une tour occupée à tirer sur une de nos troupes : les tirs évités pendant la
+# paralysie, et la cible fragile libérée si la tour doit ensuite reprendre une troupe résistante plus proche.
+# `duration` vaut 0 pour un éclair, qui fait seulement changer de cible.
+static func stun_value(main, team: int, tower, duration: float, profile: Dictionary = {}) -> float:
+	var current = tower_target(tower)
+	if current == null or current.team != team or tower.stun_t > 0.0:
+		return 0.0
+	var value: float = tower.dmg * duration / tower.atk / 100.0 * weight(profile, "stun_pause")
+	var following = main.nearest_enemy_unit(tower.team, tower.position, tower.rng)
+	if following != null and following != current and is_tough(following) and not is_tough(current):
+		value += unit_value(current) * weight(profile, "release")
+	return value
+
+
+# Vrai si une troupe résistante, autre que cette carte, attend dans la main pour ouvrir l'attaque.
+static func _tough_in_hand(main, team: int, slot: int) -> bool:
+	for other in 4:
+		if other == slot:
+			continue
+		var info := traits(main.cards[main.hands[team][other]])
+		if info["kind"] == "troop" and info["hp"] >= TOUGH:
+			return true
+	return false
 
 
 # Meilleur endroit pour un sort et ce qu'il rapporte (en élixir à peu près). {"value", "pos"}.
 # `tie_aware` à faux : l'ancienne notation, la même pour toutes les tours (sert à comparer deux IA au banc).
-static func spell_option(main, team: int, card: Dictionary, tie_aware: bool = true) -> Dictionary:
+static func spell_option(main, team: int, card: Dictionary, tie_aware: bool = true, profile: Dictionary = {}) -> Dictionary:
 	var kind := String(card["spell_kind"])
 	var radius := _spell_radius(card)
 	var best := {"value": 0.0, "pos": Vector2.ZERO}
@@ -300,8 +417,12 @@ static func spell_option(main, team: int, card: Dictionary, tie_aware: bool = tr
 			for t in main.towers:
 				if t.team != team and t.hp > 0.0 and at.distance_to(t.position) - t.radius_hit() <= radius:
 					hit_towers.append(t)
+			if kind == "blast" or kind == "chain_bolt":
+				var pause: float = float(card.get("blast_stun", 0.0)) if kind == "blast" else 0.0
+				for t in hit_towers:
+					value += stun_value(main, team, t, pause, profile)
 			if tie_aware:
-				value += tower_value(main, team, hit_towers, tower_damage)
+				value += tower_value(main, team, hit_towers, tower_damage, profile)
 			else:
 				for t in hit_towers:
 					value += 12.0 if tower_damage >= t.hp else tower_damage / (220.0 if pressing(main) else 380.0)
@@ -317,9 +438,6 @@ static func spell_option(main, team: int, card: Dictionary, tie_aware: bool = tr
 
 # ---------- Patience ----------
 
-const PATIENCE := 28.0  # secondes au bout desquelles l'IA accepte presque n'importe quel moment pour une carte bloquée
-
-
 # Depuis combien de secondes la carte attend dans la main (l'IA note son arrivée à la première réflexion).
 static func waited(main, team: int, id: String) -> float:
 	var since: Dictionary = main.ai_waiting[team]
@@ -332,11 +450,12 @@ static func waited(main, team: int, id: String) -> float:
 
 
 # 1 pour une carte qui vient d'arriver, puis de moins en moins (jusqu'à 0,15) tant qu'elle reste bloquée avec de l'élixir.
-static func demand(main, team: int, id: String) -> float:
+static func demand(main, team: int, id: String, profile: Dictionary = {}) -> float:
 	var held := waited(main, team, id)
 	if main.elixir[team] < 8.0:
 		return 1.0
-	return clampf(1.0 - held / PATIENCE, 0.15, 1.0)
+	# « patience » : secondes au bout desquelles l'IA accepte presque n'importe quel moment pour une carte bloquée
+	return clampf(1.0 - held / weight(profile, "patience"), 0.15, 1.0)
 
 
 # ---------- Décision ----------
@@ -350,38 +469,38 @@ static func options(main, team: int, profile: Dictionary) -> Array:
 	var urgency := 0.0
 	var guarded := _guarded_lane(main, team) if bool(profile.get("tie_aware", true)) else -1
 	for lane in 2:
-		var need: float = danger[lane]["value"] - danger[lane]["defense"] * 0.75
+		var need: float = danger[lane]["value"] - danger[lane]["defense"] * weight(profile, "defense_credit")
 		if lane == guarded and need > 0.0:
-			need *= GUARD_LEAD
+			need *= weight(profile, "guard_lead")
 		if need > urgency and danger[lane]["front"] != null:
 			urgency = need
 			urgent = lane
-	var under_attack := urgency >= 1.4
+	var under_attack := urgency >= weight(profile, "alert")
 	for slot in 4:
 		var id: String = main.hands[team][slot]
 		var card: Dictionary = main.cards[id]
 		if elixir < float(card["cost"]):
 			continue
 		var info := traits(card)
-		var patience := demand(main, team, id)
+		var patience := demand(main, team, id, profile)
 		if info["kind"] == "spell":
-			var aim := spell_option(main, team, card, bool(profile.get("tie_aware", true)))
+			var aim := spell_option(main, team, card, bool(profile.get("tie_aware", true)), profile)
 			var need2: float = float(card["cost"]) * float(profile.get("spell_need", 0.9)) * patience
 			if aim["value"] >= need2 and aim["value"] > 0.0:
 				# un sort très rentable passe avant le reste
-				out.append({"slot": slot, "pos": aim["pos"], "score": 3.0 + (aim["value"] - need2), "why": "sort"})
+				out.append({"slot": slot, "pos": aim["pos"], "score": weight(profile, "spell_priority") + (aim["value"] - need2), "why": "sort"})
 			continue
 		if under_attack:
 			var threat: Dictionary = danger[urgent]
-			var score := defense_score(info, threat) / 25.0
+			var score := defense_score(info, threat, profile) / 25.0
 			# inutile de sortir bien plus cher que la menace
-			if info["cost"] > threat["value"] + 3.0:
-				score *= 0.75
-			out.append({"slot": slot, "pos": defense_spot(main, team, info, urgent, threat), "score": 2.0 + score, "why": "défense"})
+			if info["cost"] > threat["value"] + weight(profile, "overkill_margin"):
+				score *= weight(profile, "overkill_factor")
+			out.append({"slot": slot, "pos": defense_spot(main, team, info, urgent, threat, profile), "score": weight(profile, "defense_priority") + score, "why": "défense"})
 		var attack := _attack_option(main, team, slot, info, profile, danger, under_attack)
 		if not attack.is_empty():
 			# une carte qui attend depuis longtemps devient prioritaire quand l'élixir s'accumule
-			attack["score"] += (1.0 - patience) * 1.2
+			attack["score"] += (1.0 - patience) * weight(profile, "patience_push")
 			if attack["why"] == "attente" and patience < 0.5:
 				attack["why"] = "patience"
 			out.append(attack)
@@ -428,15 +547,22 @@ static func _attack_option(main, team: int, slot: int, info: Dictionary, profile
 			if leader == null or depth_of(main, team, u.position) < depth_of(main, team, leader.position):
 				leader = u
 	var strength: float = (info["dps"] + info["hp"] * 0.05) / info["cost"] / 40.0
+	# une tour adverse tire sur notre troupe résistante : c'est le moment d'envoyer les autres derrière elle
+	var relay: float = weight(profile, "locked_bonus")
+	if relay > 0.0 and info["kind"] == "troop" and info["hp"] < TOUGH and elixir >= info["cost"] and (not under_attack or elixir >= weight(profile, "counter_elixir")):
+		var shield_bearer = drawn_tank(main, team, lane)
+		if shield_bearer != null:
+			var behind_tank := spot(main, team, maxf(main.BAND + 22.0, depth_of(main, team, shield_bearer.position) + weight(profile, "support_gap")), shield_bearer.position.y)
+			return {"slot": slot, "pos": legal(main, team, behind_tank), "score": weight(profile, "support_score") + relay + strength * weight(profile, "strength_weight"), "why": "relais"}
 	if leader != null and info["kind"] == "troop" and (info["ranged"] or info["support"] or info["area"]) and elixir >= info["cost"] + 1.0:
-		var behind := spot(main, team, maxf(main.BAND + 20.0, depth_of(main, team, leader.position) + 80.0), leader.position.y)
-		return {"slot": slot, "pos": legal(main, team, behind), "score": 1.7 + strength * 0.3, "why": "soutien"}
+		var behind := spot(main, team, maxf(main.BAND + 20.0, depth_of(main, team, leader.position) + weight(profile, "support_gap")), leader.position.y)
+		return {"slot": slot, "pos": legal(main, team, behind), "score": weight(profile, "support_score") + strength * weight(profile, "strength_weight"), "why": "soutien"}
 	# sous la pression, on ne contre-attaque dans l'autre couloir que si l'élixir déborde
-	if under_attack and (elixir < 9.4 or danger[lane]["value"] > 0.5):
+	if under_attack and (elixir < weight(profile, "counter_elixir") or danger[lane]["value"] > 0.5):
 		return {}
 	var save := float(profile.get("save", 8.5))
 	if leader != null:
-		save -= 2.5  # une attaque est lancée : on la nourrit
+		save -= weight(profile, "leader_discount")  # une attaque est lancée : on la nourrit
 	if in_wave:
 		save = minf(save, float(info["cost"]) + 0.5)  # les renforts suivent aussitôt
 	if elixir < save:
@@ -453,10 +579,17 @@ static func _attack_option(main, team: int, slot: int, info: Dictionary, profile
 		return {"slot": slot, "pos": legal(main, team, spot(main, team, 130.0, (float(main.BRIDGES[0]) + float(main.BRIDGES[1])) * 0.5)), "score": 0.15, "why": "attente"}
 	if info["tank"]:
 		# le colosse part de l'arrière : le temps d'accumuler l'élixir pour le soutenir
-		var depth := 300.0 if elixir >= 9.0 else 120.0
-		return {"slot": slot, "pos": legal(main, team, spot(main, team, depth, lane_y + randf_range(-14.0, 14.0))), "score": 1.6 + strength * 0.1, "why": "attaque lourde"}
-	var score2: float = 0.8 + strength * 0.3 + (0.7 if info["rusher"] else 0.0)
-	var where := spot(main, team, main.BAND + 22.0 if not info["ranged"] else 150.0, lane_y + randf_range(-18.0, 18.0))
+		var depth := 300.0 if elixir >= weight(profile, "tank_elixir") else 120.0
+		var opening: float = weight(profile, "tank_first") if leader == null else 0.0
+		return {"slot": slot, "pos": legal(main, team, spot(main, team, depth, lane_y + randf_range(-14.0, 14.0))), "score": weight(profile, "tank_score") + opening + strength * 0.1, "why": "attaque lourde"}
+	var score2: float = weight(profile, "attack_score") + strength * weight(profile, "strength_weight") + (weight(profile, "rusher_bonus") if info["rusher"] else 0.0)
+	# ouvrir l'attaque : la troupe résistante d'abord, les fragiles attendent derrière elle
+	if leader == null and info["kind"] == "troop":
+		if info["hp"] >= TOUGH:
+			score2 += weight(profile, "tank_first")
+		elif info["hp"] < FRAGILE and not info["rusher"] and _tough_in_hand(main, team, slot):
+			score2 -= weight(profile, "tank_first")
+	var where := spot(main, team, main.BAND + 22.0 if not info["ranged"] else weight(profile, "ranged_depth"), lane_y + randf_range(-18.0, 18.0))
 	return {"slot": slot, "pos": legal(main, team, where), "score": score2, "why": "attaque"}
 
 
@@ -497,7 +630,7 @@ static func decide(main, team: int, profile: Dictionary) -> Dictionary:
 	if action["why"] in ["attaque", "attaque lourde"]:
 		var wave: Dictionary = main.ai_push[team]
 		if wave.is_empty() or main.elapsed >= float(wave["until"]):
-			var length := WAVE_HEAVY if action["why"] == "attaque lourde" else WAVE
+			var length := weight(profile, "wave_heavy" if action["why"] == "attaque lourde" else "wave")
 			main.ai_push[team] = {"lane": lane_of(main, action["pos"].y), "until": main.elapsed + length}
 	var error := float(profile.get("aim_error", 0.0))
 	if error > 0.0:
