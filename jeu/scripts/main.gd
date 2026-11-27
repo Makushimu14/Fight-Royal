@@ -318,18 +318,8 @@ func find_target(u):
 func spawn(team: int, id: String, pos: Vector2) -> void:
 	var data: Dictionary = cards[id].duplicate(true)
 	var lvl_mult := Profile.stat_mult(int(levels[team].get(id, 1)))
-	if data.has("dmg"):
-		data["dmg"] = float(data["dmg"]) * float(dmg_mult.get(id, 1.0)) * lvl_mult
-	if data.has("hp"):
-		data["hp"] = float(data["hp"]) * lvl_mult
-	if data.has("bolt_dmg"):
-		data["bolt_dmg"] = float(data["bolt_dmg"]) * lvl_mult * float(dmg_mult.get(id, 1.0))
-	for k in ["zone_dps", "zone_hps"]:
-		if data.has(k):
-			data[k] = float(data[k]) * lvl_mult * float(dmg_mult.get(id, 1.0))
-	for k in ["blast_dmg", "meteor_dmg"]:
-		if data.has(k):
-			data[k] = float(data[k]) * lvl_mult * float(dmg_mult.get(id, 1.0))
+	var balance := float(dmg_mult.get(id, 1.0))
+	scale_base(data, lvl_mult, balance)
 	var f: Dictionary = forms[team].get(id, {})
 	if f.get("evo", false) and data.has("evolution"):
 		if evo_ready(team, id):
@@ -343,9 +333,7 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 			Sfx.play("evo")
 		else:
 			evo_prog[team][id] = int(evo_prog[team].get(id, 0)) + 1
-	scale_effects(data, lvl_mult, float(dmg_mult.get(id, 1.0)))
-	if data.has("zone_shield"):
-		data["zone_shield"] = float(data["zone_shield"]) * lvl_mult
+	_scale_extras(data, lvl_mult, balance)
 	if f.get("hero", false) and data.has("hero"):
 		data["hero_ability"] = data["hero"]
 	var kind: String = data.get("type", "troop")
@@ -374,6 +362,30 @@ func spawn(team: int, id: String, pos: Vector2) -> void:
 		fx.burst(u.position, Color(0.8, 0.72, 0.6), 4, 26.0, 0.35)
 	if data.has("deploy_blast"):
 		_deploy_blast(team, pos, data["deploy_blast"])
+
+
+# Valeurs d'une carte à un niveau donné, telles qu'elles sont jouées (le menu des decks les affiche avec le même calcul).
+static func scale_card(card: Dictionary, lvl_mult: float, balance: float) -> Dictionary:
+	var data: Dictionary = card.duplicate(true)
+	scale_base(data, lvl_mult, balance)
+	_scale_extras(data, lvl_mult, balance)
+	return data
+
+
+# Valeurs principales : elles montent avec le niveau ; les dégâts et soins suivent aussi l'équilibrage de la saison.
+static func scale_base(data: Dictionary, lvl_mult: float, balance: float) -> void:
+	if data.has("hp"):
+		data["hp"] = float(data["hp"]) * lvl_mult
+	for k in ["dmg", "bolt_dmg", "zone_dps", "zone_hps", "blast_dmg", "meteor_dmg"]:
+		if data.has(k):
+			data[k] = float(data[k]) * lvl_mult * balance
+
+
+# Après une éventuelle évolution : effets annexes, créatures invoquées et bouclier donné par un sort.
+static func _scale_extras(data: Dictionary, lvl_mult: float, balance: float) -> void:
+	scale_effects(data, lvl_mult, balance)
+	if data.has("zone_shield"):
+		data["zone_shield"] = float(data["zone_shield"]) * lvl_mult
 
 
 # Les dégâts et soins annexes d'une carte (explosions, traînées, auras, épines, créatures invoquées) montent avec son niveau,

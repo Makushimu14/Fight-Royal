@@ -232,7 +232,9 @@ func test_collection_screen_lists_owned_cards() -> void:
 	eq(tiles, 8 + 8, "8 cartes du deck + 8 cartes de la collection")
 	var t := labels_text()
 	check(t.contains("Sentinelle"), "détail de la carte sélectionnée")
-	check(t.contains("PV 700"), "statistiques")
+	check(t.contains("Points de vie
+700
+"), "statistiques")
 
 
 func test_collection_buttons_work() -> void:

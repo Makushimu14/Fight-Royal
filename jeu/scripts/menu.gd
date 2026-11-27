@@ -1,7 +1,7 @@
 extends Control
 # Menu principal et écran « Collection et deck ».
 
-const MainScript := preload("res://scripts/main.gd")
+const CardStats := preload("res://scripts/card_stats.gd")
 const CardTile := preload("res://scripts/card_tile.gd")
 const Opponents := preload("res://scripts/opponents.gd")
 const UiTheme := preload("res://scripts/ui_theme.gd")
@@ -483,12 +483,20 @@ func _build_collection() -> void:
 	var tools := HBoxContainer.new()
 	tools.add_theme_constant_override("separation", 8)
 	root.add_child(tools)
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 16)
+	root.add_child(body)
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", root.get_theme_constant("separation"))
+	body.add_child(left)
 	var title_row := HBoxContainer.new()
 	title_row.add_theme_constant_override("separation", 8)
 	var deck_title := _label("", 18, Color(0.7, 0.85, 1.0))
 	deck_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(deck_title)
-	title_row.add_child(_label("Trier les cartes par :", 16, Color(0.7, 0.85, 1.0)))
+	title_row.add_child(_label("Trier par :", 16, Color(0.7, 0.85, 1.0)))
 	var sort_choice := OptionButton.new()
 	sort_choice.name = "SortChoice"
 	for text in SORT_LABELS:
@@ -506,19 +514,16 @@ func _build_collection() -> void:
 	direction.custom_minimum_size.y = 34
 	direction.add_theme_font_size_override("font_size", 16)
 	title_row.add_child(direction)
-	root.add_child(title_row)
+	left.add_child(title_row)
 	var deck_row := HBoxContainer.new()
 	deck_row.add_theme_constant_override("separation", 8)
-	root.add_child(deck_row)
+	left.add_child(deck_row)
 
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 16)
-	root.add_child(body)
 	var scroll := ScrollContainer.new()
 	scroll.name = "GridScroll"
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(scroll)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_child(scroll)
 	var grid := GridContainer.new()
 	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 8)
@@ -536,7 +541,7 @@ func _build_collection() -> void:
 	body.add_child(dscroll)
 	dscroll.add_child(panel)
 	var dv := VBoxContainer.new()
-	dv.add_theme_constant_override("separation", 8)
+	dv.add_theme_constant_override("separation", 5)
 	panel.add_child(dv)
 	_collection = {"sort": sort_choice, "direction": direction, "info": info, "tabs": tabs, "tools": tools, "deck_title": deck_title, "deck_row": deck_row,
 		"grid": grid, "detail_scroll": dscroll, "detail": dv, "detail_id": ""}
@@ -674,41 +679,54 @@ func _apply_tile_state(t, id: String) -> void:
 	t.queue_redraw()
 
 
-# Les petites valeurs gardent une décimale (« 3,8 ») : arrondies à l'entier, elles tromperaient.
-func _tower_amount(value: float) -> String:
-	if value < 10.0:
-		return ("%.1f" % value).trim_suffix(".0").replace(".", ",")
-	return Profile.fmt(roundi(value))
+# Boutons moins hauts dans le détail d'une carte : les statistiques doivent se voir sans faire défiler.
+func _compact(b: Button) -> void:
+	b.custom_minimum_size.y = 36
+	b.add_theme_font_size_override("font_size", 17)
 
 
-func _stat_line(data: Dictionary, level: int, id: String = "") -> String:
-	var parts: Array = []
-	var m := Profile.stat_mult(level)
+# Tableau des statistiques : le niveau actuel, et au niveau suivant les seules valeurs qui montent.
+func _stats_table(data: Dictionary, level: int, id: String) -> VBoxContainer:
 	var balance := float(Profile.dmg_mult.get(id, 1.0))
-	if data.has("hp"):
-		parts.append("PV %s" % Profile.fmt(int(float(data["hp"]) * m)))
-	if data.has("dmg") and float(data["dmg"]) > 0.0:
-		parts.append("Dégâts %s" % Profile.fmt(int(float(data["dmg"]) * m * balance)))
-	if data.has("bolt_dmg"):
-		parts.append("Dégâts %s" % Profile.fmt(int(float(data["bolt_dmg"]) * m * balance)))
-	for k in ["blast_dmg", "meteor_dmg"]:
-		if data.has(k):
-			parts.append("Dégâts %s" % Profile.fmt(int(float(data[k]) * m * balance)))
-	if data.has("zone_shield"):
-		parts.append("Bouclier %s" % Profile.fmt(int(float(data["zone_shield"]) * m)))
-	if data.has("zone_hps"):
-		parts.append("Soins %s par seconde" % Profile.fmt(int(float(data["zone_hps"]) * m * balance)))
-	if data.has("zone_dps"):
-		parts.append("Dégâts %s par seconde" % Profile.fmt(int(float(data["zone_dps"]) * m * balance)))
-	if String(data.get("type", "")) == "spell":
-		# les sorts abîment moins les tours : on montre les dégâts réellement subis par une tour couronnée
-		var share: float = MainScript.tower_share(data) * m * balance
-		for k in ["bolt_dmg", "blast_dmg", "meteor_dmg"]:
-			if data.has(k):
-				parts.append("Sur les tours couronnées %s" % _tower_amount(float(data[k]) * share))
-		if data.has("zone_dps"):
-			parts.append("Sur les tours couronnées %s par seconde" % _tower_amount(float(data["zone_dps"]) * share))
-	return "   ".join(parts)
+	var now: Array = CardStats.rows(data, Profile.stat_mult(level), balance)
+	var upgradable := level < Profile.MAX_LEVEL
+	var next: Array = CardStats.rows(data, Profile.stat_mult(level + 1), balance) if upgradable else []
+	var box := VBoxContainer.new()
+	box.name = "Stats"
+	box.add_theme_constant_override("separation", 4)
+	var grid: GridContainer = null
+	for i in now.size():
+		var row: Dictionary = now[i]
+		if row.has("title"):
+			box.add_child(_wrapped(row["title"], 15, Color(1, 0.85, 0.5)))
+			grid = null
+			continue
+		if grid == null:
+			grid = GridContainer.new()
+			grid.columns = 3
+			grid.add_theme_constant_override("h_separation", 8)
+			grid.add_theme_constant_override("v_separation", 2)
+			box.add_child(grid)
+			if box.get_child_count() == 1:
+				grid.add_child(_cell("", 0, Color.WHITE))
+				grid.add_child(_cell("Actuel", 80, Color(0.7, 0.8, 1.0)))
+				grid.add_child(_cell("Suivant" if upgradable else "", 62, Color(0.6, 0.9, 0.6)))
+		var label := _wrapped(row["label"], 15, Color(0.78, 0.82, 0.95))
+		label.custom_minimum_size = Vector2(160, 0)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(label)
+		grid.add_child(_cell(row["value"], 80, Color.WHITE))
+		var raised: String = next[i]["value"] if upgradable and next[i]["value"] != row["value"] else ""
+		grid.add_child(_cell(raised, 62, Color(0.6, 0.9, 0.6)))
+	return box
+
+
+func _cell(text: String, width: float, color: Color) -> Label:
+	var l := _wrapped(text, 15, color)
+	l.custom_minimum_size = Vector2(width, 0)
+	l.size_flags_horizontal = Control.SIZE_FILL
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	return l
 
 
 func _fill_detail(dv: VBoxContainer) -> void:
@@ -718,30 +736,29 @@ func _fill_detail(dv: VBoxContainer) -> void:
 	var id := selected_id
 	var data: Dictionary = Profile.cards[id]
 	var lvl := Profile.level_of(id)
-	dv.add_child(_label(data["name"], 28, Color(1, 1, 1)))
+	dv.add_child(_label(data["name"], 24, Color(1, 1, 1)))
 	var type_names := {"troop": "Troupe", "building": "Bâtiment", "spell": "Sort"}
 	dv.add_child(_label("%s  -  %s  -  coût %d" % [String(data.get("rarity", "")).capitalize(), type_names.get(data.get("type", "troop"), "Troupe"), int(data["cost"])], 16, Color(0.7, 0.8, 1.0)))
-	dv.add_child(_label("Niveau %s" % Profile.fmt(lvl), 22, Color(1, 0.9, 0.5)))
-	dv.add_child(_wrapped(_stat_line(data, lvl, id), 17))
-	if lvl < Profile.MAX_LEVEL:
-		dv.add_child(_wrapped("Au niveau %s : %s" % [Profile.fmt(lvl + 1), _stat_line(data, lvl + 1, id)], 15, Color(0.6, 0.9, 0.6)))
 	var bal := float(Profile.dmg_mult.get(id, 1.0))
 	if absf(bal - 1.0) > 0.0001:
 		dv.add_child(_wrapped("Équilibrage de saison : dégâts x%.2f" % bal, 14, Color(1, 0.85, 0.4) if bal > 1.0 else Color(1, 0.55, 0.5)))
 	var need := Profile.upgrade_copies_needed(lvl)
 	var cost := Profile.upgrade_coins_cost(lvl)
-	dv.add_child(_label("Exemplaires : %s / %s" % [Profile.fmt(int(Profile.owned[id]["copies"])), Profile.fmt(need)], 18))
+	dv.add_child(_label("Niveau %s   -   exemplaires %s / %s" % [Profile.fmt(lvl), Profile.fmt(int(Profile.owned[id]["copies"])), Profile.fmt(need)], 17, Color(1, 0.9, 0.5)))
 	var up := _button("Améliorer (%s pièces)" % Profile.fmt(cost), func():
 		Profile.upgrade(id)
 		Sfx.play("upgrade")
 		show_collection(), 340.0)
 	up.disabled = not Profile.can_upgrade(id)
+	_compact(up)
 	dv.add_child(up)
 	var dk := _button("Retirer du deck" if Profile.in_deck(id) else "Ajouter au deck", func():
 		Profile.toggle_deck(id)
 		show_collection(), 340.0)
 	dk.disabled = not Profile.in_deck(id) and Profile.deck.size() >= Profile.DECK_SIZE
+	_compact(dk)
 	dv.add_child(dk)
+	dv.add_child(_stats_table(data, lvl, id))
 	if data.has("evolution"):
 		var ev := CheckButton.new()
 		ev.text = "Évolution (après %d cycle)" % int(data["evolution"].get("cycles", 1))
