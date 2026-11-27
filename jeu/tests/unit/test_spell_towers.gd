@@ -2,7 +2,7 @@ extends "res://tests/test_case.gd"
 # Comme dans Clash Royale, les sorts n'infligent qu'une partie de leurs dégâts aux tours.
 
 const AiBrain := preload("res://scripts/ai_brain.gd")
-const MenuScript := preload("res://scripts/menu.gd")
+const CardStats := preload("res://scripts/card_stats.gd")
 
 var a: Node
 
@@ -150,46 +150,40 @@ func test_the_ai_counts_the_reduced_damage() -> void:
 
 
 # Le menu montre les dégâts que subit réellement une tour, pas un pourcentage.
+func _shown(card: Dictionary, label: String, mult: float = 1.0, balance: float = 1.0) -> String:
+	for row in CardStats.rows(card, mult, balance):
+		if row.get("label", "") == label:
+			return row["value"]
+	return ""
+
+
 func test_the_card_details_show_the_damage_to_crown_towers() -> void:
-	var menu = MenuScript.new()
 	var meteor: Dictionary = Profile.cards["meteore"]
 	var share: float = a.tower_share(meteor)
-	var line: String = menu._stat_line(meteor, 1)
-	check(line.contains("Sur les tours couronnées %s" % menu._tower_amount(float(meteor["meteor_dmg"]) * share)), line)
-	check(not line.contains("%"), "plus de pourcentage : " + line)
+	eq(_shown(meteor, "Dégâts sur tour couronnée"), CardStats.amount(float(meteor["meteor_dmg"]) * share))
+	for row in CardStats.rows(meteor, 1.0):
+		check(not str(row.get("value", "")).contains("%"), "plus de pourcentage : " + str(row))
 	var cloud: Dictionary = Profile.cards["nuage_toxique"]
-	var per_second: String = menu._tower_amount(float(cloud["zone_dps"]) * a.tower_share(cloud))
-	check(menu._stat_line(cloud, 1).contains("Sur les tours couronnées %s par seconde" % per_second), menu._stat_line(cloud, 1))
-	check(not menu._stat_line(Profile.cards["invasion_rats"], 1).contains("tours"), "un sort qui ne frappe pas lui-même n'en parle pas")
-	check(not menu._stat_line(Profile.cards["brute"], 1).contains("tours"))
-	menu.free()
+	eq(_shown(cloud, "Par seconde sur la tour"), CardStats.amount(float(cloud["zone_dps"]) * a.tower_share(cloud)))
 
 
 func test_the_shown_damage_follows_level_and_season_balance() -> void:
-	var menu = MenuScript.new()
 	var blast: Dictionary = Profile.cards["tonnerre"]
 	var base: float = float(blast["blast_dmg"]) * a.tower_share(blast)
-	check(menu._stat_line(blast, 11).contains("couronnées %s" % menu._tower_amount(base * 2.0)), menu._stat_line(blast, 11))
-	Profile.dmg_mult = {"tonnerre": 1.5, "nuage_toxique": 1.5}
-	check(menu._stat_line(blast, 1, "tonnerre").contains("couronnées %s" % menu._tower_amount(base * 1.5)))
+	eq(_shown(blast, "Dégâts sur tour couronnée", 2.0), CardStats.amount(base * 2.0))
+	eq(_shown(blast, "Dégâts sur tour couronnée", 1.0, 1.5), CardStats.amount(base * 1.5))
 	var cloud: Dictionary = Profile.cards["nuage_toxique"]
-	check(menu._stat_line(cloud, 1, "nuage_toxique").contains("Dégâts %d par seconde" % int(float(cloud["zone_dps"]) * 1.5)))
-	Profile.dmg_mult = {}
-	menu.free()
+	eq(_shown(cloud, "Dégâts par seconde", 1.0, 1.5), CardStats.amount(float(cloud["zone_dps"]) * 1.5))
 
 
 func test_the_shown_damage_is_what_a_tower_takes() -> void:
 	var tower := _tower(1)
 	var hp: float = tower.hp
 	a.cast_spell(0, _card("tonnerre"), tower.position)
-	var menu = MenuScript.new()
-	eq(menu._tower_amount(hp - tower.hp), menu._tower_amount(float(Profile.cards["tonnerre"]["blast_dmg"]) * a.tower_share(Profile.cards["tonnerre"])))
-	menu.free()
+	eq(CardStats.amount(hp - tower.hp), _shown(Profile.cards["tonnerre"], "Dégâts sur tour couronnée"))
 
 
 func test_small_amounts_keep_one_decimal() -> void:
-	var menu = MenuScript.new()
-	eq(menu._tower_amount(1.33), "1,3")
-	eq(menu._tower_amount(4.0), "4")
-	eq(menu._tower_amount(13.6), "14")
-	menu.free()
+	eq(CardStats.amount(1.33), "1,3")
+	eq(CardStats.amount(4.0), "4")
+	eq(CardStats.amount(13.6), "14")
