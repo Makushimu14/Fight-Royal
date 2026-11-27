@@ -674,6 +674,13 @@ func _apply_tile_state(t, id: String) -> void:
 	t.queue_redraw()
 
 
+# Les petites valeurs gardent une décimale (« 3,8 ») : arrondies à l'entier, elles tromperaient.
+func _tower_amount(value: float) -> String:
+	if value < 10.0:
+		return ("%.1f" % value).trim_suffix(".0").replace(".", ",")
+	return Profile.fmt(roundi(value))
+
+
 func _stat_line(data: Dictionary, level: int, id: String = "") -> String:
 	var parts: Array = []
 	var m := Profile.stat_mult(level)
@@ -692,9 +699,15 @@ func _stat_line(data: Dictionary, level: int, id: String = "") -> String:
 	if data.has("zone_hps"):
 		parts.append("Soins %s par seconde" % Profile.fmt(int(float(data["zone_hps"]) * m * balance)))
 	if data.has("zone_dps"):
-		parts.append("Dégâts %s par seconde" % Profile.fmt(int(float(data["zone_dps"]) * m)))
-	if String(data.get("type", "")) == "spell" and (data.has("bolt_dmg") or data.has("blast_dmg") or data.has("meteor_dmg") or data.has("zone_dps")):
-		parts.append("Contre les tours : %d %% des dégâts" % roundi(MainScript.tower_share(data) * 100.0))
+		parts.append("Dégâts %s par seconde" % Profile.fmt(int(float(data["zone_dps"]) * m * balance)))
+	if String(data.get("type", "")) == "spell":
+		# les sorts abîment moins les tours : on montre les dégâts réellement subis par une tour couronnée
+		var share: float = MainScript.tower_share(data) * m * balance
+		for k in ["bolt_dmg", "blast_dmg", "meteor_dmg"]:
+			if data.has(k):
+				parts.append("Sur les tours couronnées %s" % _tower_amount(float(data[k]) * share))
+		if data.has("zone_dps"):
+			parts.append("Sur les tours couronnées %s par seconde" % _tower_amount(float(data["zone_dps"]) * share))
 	return "   ".join(parts)
 
 
