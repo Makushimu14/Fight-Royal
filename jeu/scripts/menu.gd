@@ -1,7 +1,7 @@
 extends Control
 # Menu principal et écran « Collection et deck ».
 
-const MainScript := preload("res://scripts/main.gd")
+const CardStats := preload("res://scripts/card_stats.gd")
 const CardTile := preload("res://scripts/card_tile.gd")
 const Opponents := preload("res://scripts/opponents.gd")
 const UiTheme := preload("res://scripts/ui_theme.gd")
@@ -14,6 +14,7 @@ const HERO_NAMES := {
 }
 
 var selected_id := ""
+var stats_form := "normal"  # onglet des statistiques ; gardé d'une carte à l'autre pour comparer
 var _screen := ""
 var _collection := {}  # éléments permanents de l'écran de collection (voir _build_collection)
 var content: Control
@@ -57,12 +58,14 @@ func _ready() -> void:
 	show_main()
 	if not Profile.pending_summary.is_empty():
 		show_season_summary()
-	# Aides de test : --collection, --select=id, --shot=chemin
+	# Aides de test : --collection, --select=id, --tab=normal|evo|hero, --shot=chemin
 	var args := OS.get_cmdline_user_args()
 	var shot := ""
 	for a in args:
 		if a.begins_with("--select="):
 			selected_id = a.substr(9)
+		if a.begins_with("--tab="):
+			stats_form = a.substr(6)
 		if a.begins_with("--shot="):
 			shot = a.substr(7)
 	if "--main" in args:
@@ -483,12 +486,20 @@ func _build_collection() -> void:
 	var tools := HBoxContainer.new()
 	tools.add_theme_constant_override("separation", 8)
 	root.add_child(tools)
+	var body := HBoxContainer.new()
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 16)
+	root.add_child(body)
+	var left := VBoxContainer.new()
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.add_theme_constant_override("separation", root.get_theme_constant("separation"))
+	body.add_child(left)
 	var title_row := HBoxContainer.new()
 	title_row.add_theme_constant_override("separation", 8)
 	var deck_title := _label("", 18, Color(0.7, 0.85, 1.0))
 	deck_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(deck_title)
-	title_row.add_child(_label("Trier les cartes par :", 16, Color(0.7, 0.85, 1.0)))
+	title_row.add_child(_label("Trier par :", 16, Color(0.7, 0.85, 1.0)))
 	var sort_choice := OptionButton.new()
 	sort_choice.name = "SortChoice"
 	for text in SORT_LABELS:
@@ -506,19 +517,16 @@ func _build_collection() -> void:
 	direction.custom_minimum_size.y = 34
 	direction.add_theme_font_size_override("font_size", 16)
 	title_row.add_child(direction)
-	root.add_child(title_row)
+	left.add_child(title_row)
 	var deck_row := HBoxContainer.new()
 	deck_row.add_theme_constant_override("separation", 8)
-	root.add_child(deck_row)
+	left.add_child(deck_row)
 
-	var body := HBoxContainer.new()
-	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body.add_theme_constant_override("separation", 16)
-	root.add_child(body)
 	var scroll := ScrollContainer.new()
 	scroll.name = "GridScroll"
 	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body.add_child(scroll)
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	left.add_child(scroll)
 	var grid := GridContainer.new()
 	grid.columns = 6
 	grid.add_theme_constant_override("h_separation", 8)
@@ -536,7 +544,7 @@ func _build_collection() -> void:
 	body.add_child(dscroll)
 	dscroll.add_child(panel)
 	var dv := VBoxContainer.new()
-	dv.add_theme_constant_override("separation", 8)
+	dv.add_theme_constant_override("separation", 5)
 	panel.add_child(dv)
 	_collection = {"sort": sort_choice, "direction": direction, "info": info, "tabs": tabs, "tools": tools, "deck_title": deck_title, "deck_row": deck_row,
 		"grid": grid, "detail_scroll": dscroll, "detail": dv, "detail_id": ""}
@@ -674,41 +682,111 @@ func _apply_tile_state(t, id: String) -> void:
 	t.queue_redraw()
 
 
-# Les petites valeurs gardent une décimale (« 3,8 ») : arrondies à l'entier, elles tromperaient.
-func _tower_amount(value: float) -> String:
-	if value < 10.0:
-		return ("%.1f" % value).trim_suffix(".0").replace(".", ",")
-	return Profile.fmt(roundi(value))
+const STAT_TABS := [["normal", "Normale"], ["evo", "Évolution"], ["hero", "Héros"]]
+const EVO_COLOR := Color(0.86, 0.66, 1.0)
 
 
-func _stat_line(data: Dictionary, level: int, id: String = "") -> String:
-	var parts: Array = []
-	var m := Profile.stat_mult(level)
+# Les formes que la fiche possède, parmi les trois onglets.
+func _forms_of(data: Dictionary) -> Array:
+	return ["normal"] + (["evo"] if data.has("evolution") else []) + (["hero"] if data.has("hero") else [])
+
+
+# Trois onglets, puis les statistiques de la forme choisie. On peut les consulter même sans l'avoir débloquée.
+func _stats_tabs(data: Dictionary, level: int, id: String) -> VBoxContainer:
+	var form: String = stats_form if stats_form in _forms_of(data) else "normal"
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 5)
+	var tabs := HBoxContainer.new()
+	tabs.name = "StatTabs"
+	tabs.add_theme_constant_override("separation", 4)
+	for tab in STAT_TABS:
+		var key: String = tab[0]
+		var b := _button(tab[1], func():
+			stats_form = key
+			show_collection(), 112.0, key == form)
+		b.name = "Tab_" + key
+		b.custom_minimum_size.y = 32
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.add_theme_font_size_override("font_size", 16)
+		b.disabled = not key in _forms_of(data)
+		tabs.add_child(b)
+	box.add_child(tabs)
+	var note := ""
+	if form == "evo":
+		var cycles := int(data["evolution"].get("cycles", 1))
+		note = "1 pose sur %d  -  violet : ce qui change" % (cycles + 1)
+	elif form == "hero":
+		var h: Dictionary = data["hero"]
+		note = "%s  -  %s" % [h.get("name", HERO_NAMES.get(h["ability"], h["ability"])),
+			"clic sur la zone" if h.has("mark_time") else "clic sur la troupe"]
+	if form != "normal" and not bool(Profile.owned[id].get(form, false)):
+		note += "  (à débloquer)"
+	if note != "":
+		var line := _wrapped(note, 14, EVO_COLOR if form == "evo" else Color(1, 0.85, 0.4))
+		line.name = "FormNote"
+		box.add_child(line)
+	box.add_child(_stats_table(data, level, id, form))
+	return box
+
+
+# Boutons moins hauts dans le détail d'une carte : les statistiques doivent se voir sans faire défiler.
+func _compact(b: Button) -> void:
+	b.custom_minimum_size.y = 36
+	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	b.add_theme_font_size_override("font_size", 15)
+
+
+# Tableau des statistiques : le niveau actuel, et au niveau suivant les seules valeurs qui montent.
+func _stats_table(data: Dictionary, level: int, id: String, form: String = "normal") -> VBoxContainer:
 	var balance := float(Profile.dmg_mult.get(id, 1.0))
-	if data.has("hp"):
-		parts.append("PV %s" % Profile.fmt(int(float(data["hp"]) * m)))
-	if data.has("dmg") and float(data["dmg"]) > 0.0:
-		parts.append("Dégâts %s" % Profile.fmt(int(float(data["dmg"]) * m * balance)))
-	if data.has("bolt_dmg"):
-		parts.append("Dégâts %s" % Profile.fmt(int(float(data["bolt_dmg"]) * m * balance)))
-	for k in ["blast_dmg", "meteor_dmg"]:
-		if data.has(k):
-			parts.append("Dégâts %s" % Profile.fmt(int(float(data[k]) * m * balance)))
-	if data.has("zone_shield"):
-		parts.append("Bouclier %s" % Profile.fmt(int(float(data["zone_shield"]) * m)))
-	if data.has("zone_hps"):
-		parts.append("Soins %s par seconde" % Profile.fmt(int(float(data["zone_hps"]) * m * balance)))
-	if data.has("zone_dps"):
-		parts.append("Dégâts %s par seconde" % Profile.fmt(int(float(data["zone_dps"]) * m * balance)))
-	if String(data.get("type", "")) == "spell":
-		# les sorts abîment moins les tours : on montre les dégâts réellement subis par une tour couronnée
-		var share: float = MainScript.tower_share(data) * m * balance
-		for k in ["bolt_dmg", "blast_dmg", "meteor_dmg"]:
-			if data.has(k):
-				parts.append("Sur les tours couronnées %s" % _tower_amount(float(data[k]) * share))
-		if data.has("zone_dps"):
-			parts.append("Sur les tours couronnées %s par seconde" % _tower_amount(float(data["zone_dps"]) * share))
-	return "   ".join(parts)
+	var now: Array = CardStats.rows(data, Profile.stat_mult(level), balance, form)
+	var upgradable := level < Profile.MAX_LEVEL
+	var next: Array = CardStats.rows(data, Profile.stat_mult(level + 1), balance, form) if upgradable else []
+	# onglet évolution : ce qui diffère de la forme normale est en violet
+	var normal := {}
+	if form == "evo":
+		for row in CardStats.rows(data, Profile.stat_mult(level), balance):
+			if row.has("label"):
+				normal[row["label"]] = row["value"]
+	var box := VBoxContainer.new()
+	box.name = "Stats"
+	box.add_theme_constant_override("separation", 4)
+	var grid: GridContainer = null
+	for i in now.size():
+		var row: Dictionary = now[i]
+		if row.has("title"):
+			box.add_child(_wrapped(row["title"], 15, Color(1, 0.85, 0.5)))
+			grid = null
+			continue
+		if grid == null:
+			grid = GridContainer.new()
+			grid.columns = 3
+			grid.add_theme_constant_override("h_separation", 8)
+			grid.add_theme_constant_override("v_separation", 2)
+			box.add_child(grid)
+			if box.get_child_count() == 1:
+				grid.add_child(_cell("", 0, Color.WHITE))
+				grid.add_child(_cell("Actuel", 80, Color(0.7, 0.8, 1.0)))
+				grid.add_child(_cell("Suivant" if upgradable else "", 62, Color(0.6, 0.9, 0.6)))
+		var label := _wrapped(row["label"], 15, Color(0.78, 0.82, 0.95))
+		label.custom_minimum_size = Vector2(160, 0)
+		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(label)
+		var changed: bool = form == "evo" and normal.get(row["label"], "") != row["value"]
+		if changed:
+			label.add_theme_color_override("font_color", EVO_COLOR)
+		grid.add_child(_cell(row["value"], 80, EVO_COLOR if changed else Color.WHITE))
+		var raised: String = next[i]["value"] if upgradable and next[i]["value"] != row["value"] else ""
+		grid.add_child(_cell(raised, 62, Color(0.6, 0.9, 0.6)))
+	return box
+
+
+func _cell(text: String, width: float, color: Color) -> Label:
+	var l := _wrapped(text, 15, color)
+	l.custom_minimum_size = Vector2(width, 0)
+	l.size_flags_horizontal = Control.SIZE_FILL
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	return l
 
 
 func _fill_detail(dv: VBoxContainer) -> void:
@@ -718,50 +796,47 @@ func _fill_detail(dv: VBoxContainer) -> void:
 	var id := selected_id
 	var data: Dictionary = Profile.cards[id]
 	var lvl := Profile.level_of(id)
-	dv.add_child(_label(data["name"], 28, Color(1, 1, 1)))
+	dv.add_child(_label(data["name"], 24, Color(1, 1, 1)))
 	var type_names := {"troop": "Troupe", "building": "Bâtiment", "spell": "Sort"}
 	dv.add_child(_label("%s  -  %s  -  coût %d" % [String(data.get("rarity", "")).capitalize(), type_names.get(data.get("type", "troop"), "Troupe"), int(data["cost"])], 16, Color(0.7, 0.8, 1.0)))
-	dv.add_child(_label("Niveau %s" % Profile.fmt(lvl), 22, Color(1, 0.9, 0.5)))
-	dv.add_child(_wrapped(_stat_line(data, lvl, id), 17))
-	if lvl < Profile.MAX_LEVEL:
-		dv.add_child(_wrapped("Au niveau %s : %s" % [Profile.fmt(lvl + 1), _stat_line(data, lvl + 1, id)], 15, Color(0.6, 0.9, 0.6)))
 	var bal := float(Profile.dmg_mult.get(id, 1.0))
 	if absf(bal - 1.0) > 0.0001:
 		dv.add_child(_wrapped("Équilibrage de saison : dégâts x%.2f" % bal, 14, Color(1, 0.85, 0.4) if bal > 1.0 else Color(1, 0.55, 0.5)))
 	var need := Profile.upgrade_copies_needed(lvl)
 	var cost := Profile.upgrade_coins_cost(lvl)
-	dv.add_child(_label("Exemplaires : %s / %s" % [Profile.fmt(int(Profile.owned[id]["copies"])), Profile.fmt(need)], 18))
+	dv.add_child(_label("Niveau %s   -   exemplaires %s / %s" % [Profile.fmt(lvl), Profile.fmt(int(Profile.owned[id]["copies"])), Profile.fmt(need)], 17, Color(1, 0.9, 0.5)))
 	var up := _button("Améliorer (%s pièces)" % Profile.fmt(cost), func():
 		Profile.upgrade(id)
 		Sfx.play("upgrade")
-		show_collection(), 340.0)
+		show_collection(), 168.0)
 	up.disabled = not Profile.can_upgrade(id)
-	dv.add_child(up)
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", 6)
+	dv.add_child(actions)
+	_compact(up)
+	actions.add_child(up)
 	var dk := _button("Retirer du deck" if Profile.in_deck(id) else "Ajouter au deck", func():
 		Profile.toggle_deck(id)
-		show_collection(), 340.0)
+		show_collection(), 168.0)
 	dk.disabled = not Profile.in_deck(id) and Profile.deck.size() >= Profile.DECK_SIZE
-	dv.add_child(dk)
-	if data.has("evolution"):
-		var ev := CheckButton.new()
-		ev.text = "Évolution (après %d cycle)" % int(data["evolution"].get("cycles", 1))
-		ev.disabled = not bool(Profile.owned[id].get("evo", false))
-		ev.button_pressed = Profile.form_on(id, "evo")
-		ev.add_theme_font_size_override("font_size", 17)
-		ev.toggled.connect(func(v: bool):
-			Profile.set_form(id, "evo", v)
+	_compact(dk)
+	actions.add_child(dk)
+	# activation des formes en match, sur une seule ligne au-dessus des onglets
+	var switches := HBoxContainer.new()
+	switches.name = "FormSwitches"
+	for pair in [["evo", "evolution", "Jouer l'évolution"], ["hero", "hero", "Jouer le héros"]]:
+		if not data.has(pair[1]):
+			continue
+		var key: String = pair[0]
+		var toggle := CheckButton.new()
+		toggle.text = pair[2]
+		toggle.disabled = not bool(Profile.owned[id].get(key, false))
+		toggle.button_pressed = Profile.form_on(id, key)
+		toggle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		toggle.add_theme_font_size_override("font_size", 15)
+		toggle.toggled.connect(func(v: bool):
+			Profile.set_form(id, key, v)
 			show_collection())
-		dv.add_child(ev)
-	if data.has("hero"):
-		var h: Dictionary = data["hero"]
-		var hb := CheckButton.new()
-		hb.text = "Héros : %s" % h.get("name", HERO_NAMES.get(h["ability"], h["ability"]))
-		hb.disabled = not bool(Profile.owned[id].get("hero", false))
-		hb.button_pressed = Profile.form_on(id, "hero")
-		hb.add_theme_font_size_override("font_size", 17)
-		hb.toggled.connect(func(v: bool):
-			Profile.set_form(id, "hero", v)
-			show_collection())
-		dv.add_child(hb)
-		var cdn := float(h.get("cooldown", 0))
-		dv.add_child(_wrapped("Capacité : %d élixir%s" % [int(h["cost"]), ", recharge %d s" % int(cdn) if cdn > 0.0 else ", clic sur la zone"], 14, Color(0.8, 0.85, 1.0)))
+		switches.add_child(toggle)
+	dv.add_child(switches)
+	dv.add_child(_stats_tabs(data, lvl, id))
