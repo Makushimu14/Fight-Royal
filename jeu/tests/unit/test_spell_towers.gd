@@ -149,10 +149,47 @@ func test_the_ai_counts_the_reduced_damage() -> void:
 	check(AiBrain.spell_option(a, 1, a.cards["meteore"])["value"] >= 12.0, "là, elle l'achève")
 
 
-func test_the_card_details_tell_the_player() -> void:
+# Le menu montre les dégâts que subit réellement une tour, pas un pourcentage.
+func test_the_card_details_show_the_damage_to_crown_towers() -> void:
 	var menu = MenuScript.new()
-	var shown := roundi(a.tower_share(Profile.cards["meteore"]) * 100.0)
-	check(menu._stat_line(Profile.cards["meteore"], 1).contains("Contre les tours : %d %%" % shown))
+	var meteor: Dictionary = Profile.cards["meteore"]
+	var share: float = a.tower_share(meteor)
+	var line: String = menu._stat_line(meteor, 1)
+	check(line.contains("Sur les tours couronnées %s" % menu._tower_amount(float(meteor["meteor_dmg"]) * share)), line)
+	check(not line.contains("%"), "plus de pourcentage : " + line)
+	var cloud: Dictionary = Profile.cards["nuage_toxique"]
+	var per_second: String = menu._tower_amount(float(cloud["zone_dps"]) * a.tower_share(cloud))
+	check(menu._stat_line(cloud, 1).contains("Sur les tours couronnées %s par seconde" % per_second), menu._stat_line(cloud, 1))
 	check(not menu._stat_line(Profile.cards["egide"], 1).contains("tours"), "un sort sans dégâts n'en parle pas")
 	check(not menu._stat_line(Profile.cards["brute"], 1).contains("tours"))
+	menu.free()
+
+
+func test_the_shown_damage_follows_level_and_season_balance() -> void:
+	var menu = MenuScript.new()
+	var blast: Dictionary = Profile.cards["tonnerre"]
+	var base: float = float(blast["blast_dmg"]) * a.tower_share(blast)
+	check(menu._stat_line(blast, 11).contains("couronnées %s" % menu._tower_amount(base * 2.0)), menu._stat_line(blast, 11))
+	Profile.dmg_mult = {"tonnerre": 1.5, "nuage_toxique": 1.5}
+	check(menu._stat_line(blast, 1, "tonnerre").contains("couronnées %s" % menu._tower_amount(base * 1.5)))
+	var cloud: Dictionary = Profile.cards["nuage_toxique"]
+	check(menu._stat_line(cloud, 1, "nuage_toxique").contains("Dégâts %d par seconde" % int(float(cloud["zone_dps"]) * 1.5)))
+	Profile.dmg_mult = {}
+	menu.free()
+
+
+func test_the_shown_damage_is_what_a_tower_takes() -> void:
+	var tower := _tower(1)
+	var hp: float = tower.hp
+	a.cast_spell(0, _card("tonnerre"), tower.position)
+	var menu = MenuScript.new()
+	eq(menu._tower_amount(hp - tower.hp), menu._tower_amount(float(Profile.cards["tonnerre"]["blast_dmg"]) * a.tower_share(Profile.cards["tonnerre"])))
+	menu.free()
+
+
+func test_small_amounts_keep_one_decimal() -> void:
+	var menu = MenuScript.new()
+	eq(menu._tower_amount(1.33), "1,3")
+	eq(menu._tower_amount(4.0), "4")
+	eq(menu._tower_amount(13.6), "14")
 	menu.free()
