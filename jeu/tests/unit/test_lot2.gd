@@ -263,12 +263,16 @@ func test_guard_aura_protects_nearby_allies() -> void:
 
 
 func test_evolved_guard_aura_is_wider_and_stronger() -> void:
+	var base: Dictionary = a.cards["garde"]["guard_aura"]
+	var evo: Dictionary = a.cards["garde"]["evolution"]["guard_aura"]
+	check(float(evo["radius"]) > float(base["radius"]), "aura plus large")
+	check(float(evo["mult"]) < float(base["mult"]), "dégâts subis plus réduits")
 	evolved("garde")
 	var g := put(0, "garde", Vector2(500, 300))
-	var ally := put(0, "brute", Vector2(620, 300))
+	var ally := put(0, "brute", Vector2(500 + float(evo["radius"]) - 1.0, 300))
 	g.tick(0.1)
-	check(ally.guard_t > 0.0, "portée de 150")
-	near(ally.guard_mult, 0.75)
+	check(ally.guard_t > 0.0, "allié couvert par l'aura évoluée")
+	near(ally.guard_mult, float(evo["mult"]))
 
 
 # ---------- Mort : explosion et débris ----------
@@ -284,14 +288,15 @@ func test_skeleton_death_blast() -> void:
 	eq(count_named("Légion d'os"), 2, "les autres squelettes restent")
 
 
-func test_evolved_skeletons_are_four_with_bigger_blast() -> void:
+func test_evolved_skeletons_explode_harder() -> void:
 	evolved("squelettes")
 	var sk := put(0, "squelettes", Vector2(500, 300))
-	eq(count_named("Légion d'os"), 4)
-	var foe := put(1, "brute", Vector2(555, 300))
+	var foe := put(1, "brute", Vector2(530, 300))
 	sk.hp = 0.0
 	a._cleanup()
-	near(foe.hp, foe.max_hp - float(a.cards["squelettes"]["evolution"]["death_blast"]["dmg"]), 0.001, "explosion renforcée à 60 de rayon")
+	var blast := float(a.cards["squelettes"]["evolution"]["death_blast"]["dmg"])
+	check(blast > float(a.cards["squelettes"]["death_blast"]["dmg"]), "l'évolution renforce l'explosion")
+	near(foe.hp, foe.max_hp - blast, 0.001, "explosion renforcée à la mort")
 
 
 func test_blast_does_not_hurt_allies() -> void:

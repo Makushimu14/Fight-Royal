@@ -24,8 +24,8 @@
 	"evolution": {
 		"cycles": 1,
 		"guard_aura": {
-			"radius": 150,
-			"mult": 0.75
+			"radius": 120,
+			"mult": 0.81
 		}
 	},
 	"hero": {

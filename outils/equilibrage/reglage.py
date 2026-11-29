@@ -10,7 +10,8 @@ Usage (depuis la racine du projet) :
     python outils/equilibrage/reglage.py regler --cartes colosse_ancien,paladin --journal reglage.json
     python outils/equilibrage/reglage.py appliquer recettes.json
 
-Recette d'une carte : {"facteur": f, "pv": facteur à part pour les points de vie, "retouches": {champ: valeur}}.
+Recette d'une carte : {"facteur": f, "pv": facteur à part pour les points de vie, "retouches": {champ: valeur},
+"evolution": bloc qui remplace toute l'évolution (pour pouvoir en retirer un effet)}.
 Les fichiers corrections_<date>.json gardent la trace des recettes déjà appliquées.
 """
 import argparse
@@ -99,7 +100,10 @@ def correct(card, recipe):
     out = scale(card, factor)
     if "pv" in recipe:
         out["hp"] = rounded(card["hp"] * recipe["pv"])
-    return merge(out, recipe.get("retouches", {}))
+    out = merge(out, recipe.get("retouches", {}))
+    if "evolution" in recipe:
+        out["evolution"] = copy.deepcopy(recipe["evolution"])
+    return out
 
 
 def next_factor(factor, strength, damping=1.0):

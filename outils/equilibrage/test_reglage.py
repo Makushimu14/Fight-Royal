@@ -76,6 +76,11 @@ class RecipeTest(unittest.TestCase):
         self.assertEqual(out, {"echo_frac": 0.85, "evolution": {"cycles": 1, "echo_frac": 0.95}})
         self.assertEqual(card["evolution"]["echo_frac"], 0.75)
 
+    def test_an_evolution_block_can_replace_the_whole_one(self):
+        card = {"hp": 100, "evolution": {"cycles": 1, "count": 4, "death_blast": {"dmg": 56}}}
+        out = reglage.correct(card, {"evolution": {"cycles": 1, "count": 4}})
+        self.assertEqual(out["evolution"], {"cycles": 1, "count": 4})
+        self.assertIn("death_blast", card["evolution"])
 
 if __name__ == "__main__":
     unittest.main()

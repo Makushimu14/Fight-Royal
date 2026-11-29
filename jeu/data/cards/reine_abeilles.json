@@ -38,7 +38,7 @@
 	"spawn_interval": 3.8,
 	"evolution": {
 		"cycles": 1,
-		"spawn_interval": 2.6
+		"spawn_interval": 1.9
 	},
 	"hero": {
 		"ability": "summon",

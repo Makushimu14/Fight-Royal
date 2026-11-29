@@ -217,7 +217,42 @@ Les mesures précédentes portaient déjà sur les seules formes normales. Elles
 
 **Les 100 cartes sont dans la zone « correcte »**, entre 44,4 et 55,9 (matchs sans tour détruite : 90,6 % ; égalités : 2,2 % ; fiabilité : 0,85). Près des bords, la précision de la mesure (environ ±1,6 point en victoires brutes) ne permet pas de les départager plus finement.
 
-Restent à faire : les évolutions, puis les héros.
+### Évolutions (29/11/2026)
+
+Mesure « évolutions seules » (`banc.py --formes evo`) : les deux camps jouent toutes leurs cartes avec leur évolution. Au passage, l'IA a été corrigée pour lire les valeurs évoluées quand sa prochaine pose est évoluée.
+
+Première mesure sur 24 000 matchs : 12 évolutions hors de la zone « correcte ». Deux passes d'essais communs de 12 000 matchs ont suivi, chacune vérifiée sur 24 000 matchs (`corrections_2026-11-29_evolutions.json`, rapport dans `RAPPORT_EVOLUTIONS.md`). **Seul le bloc « évolution » des fiches a changé** : les formes normales restent telles quelles.
+
+| Carte | Avant → après | Évolution désormais |
+|---|---|---|
+| Dresseur de Bêtes | 60,0 → 54,2 | 2 louveteaux à 250 PV et 75 de dégâts (au lieu de 4 louveteaux) |
+| Légion d'os | 59,7 → 54,0 | explosion de 36 (au lieu de 4 squelettes et d'une explosion de 56) |
+| Alchimiste | 59,6 → 54,5 | flaque à 11 par seconde (au lieu de 35) |
+| Gel Soudain | 58,5 → 53,5 | rayon 110 pendant 3,4 s (au lieu de 130 et 4,5 s) |
+| Cri des Anciens | 57,7 → 55,0 | rayon 190 pendant 7,5 s (au lieu de 215 et 9,5 s) |
+| Gardien de Mousse | 57,6 → 55,3 | régénération de 44 (au lieu de 60) |
+| Baliste | 57,5 → 55,2 | un tir toutes les 1,51 s, 140 de dégâts (au lieu de 1,3 s et 150) |
+| Mage des Cendres | 56,8 → 53,7 | flaque : rayon 60, 3,3 s, 36 par seconde (au lieu de 75, 4 s et 47) |
+| Lutins Voltigeurs | 56,8 → 51,2 | 5 lutins (au lieu de 6) |
+| Porte-Bannière | 43,9 → 45,2 | aura : rayon 195, x1,55 (au lieu de 150 et x1,4) |
+| Duelliste | 43,2 → 45,5 | 630 PV et 84 de dégâts en plus de la montée jusqu'à x3 |
+| Moine des Vents | 41,7 → 45,6 | 920 PV et 100 de dégâts en plus du recul renforcé |
+
+La première passe a fait sortir un peu de la zone des cartes qui y étaient (la force d'une carte se mesure par rapport aux autres). La deuxième les a réglées :
+
+| Carte | Évolution désormais | Force finale |
+|---|---|---|
+| Garde royale | aura : rayon 120, -19 % (au lieu de 150 et -25 %) | 53,1 |
+| Colosse de Braise | traînée : rayon 40, 3,1 s, 18 par seconde (au lieu de 48, 4 s et 23) | 54,1 |
+| Nécromancienne | un squelette toutes les 2,1 s (au lieu de 3,5 s) | 46,1 |
+| Reine des Abeilles | une abeille toutes les 1,9 s (au lieu de 2,6 s) | 46,9 |
+| Géant de Glace | 3 200 PV en plus de la zone de givre | 47,2 |
+
+**99 évolutions sur 100 sont dans la zone « correcte »** (matchs sans tour détruite : 86,8 % ; égalités : 1,6 % ; fiabilité : 0,84). La seule en dehors, Tempête d'Éclairs (43,7), n'a pas été modifiée et reste à 0,3 point de la limite, moins que la précision de la mesure. D'un tirage de 12 000 matchs à l'autre, des cartes non modifiées bougent de plusieurs points : les corriger une à une reviendrait à courir après le hasard.
+
+À noter : plusieurs évolutions n'apportent plus qu'un petit avantage (Légion d'os, Alchimiste, Gel Soudain, Cri des Anciens). Renforcer la montée en dégâts du Duelliste n'avait presque aucun effet, d'où le bonus de PV et de dégâts.
+
+Restent à faire : les héros.
 
 ## Limites
 

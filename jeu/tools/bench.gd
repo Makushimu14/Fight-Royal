@@ -2,7 +2,7 @@ extends Node
 # Banc d'essai d'équilibrage (partie jeu) : joue des matchs IA contre IA sans affichage et écrit un résultat par ligne.
 # Lancé en plusieurs exemplaires par outils/equilibrage/banc.py (voir EQUILIBRAGE.md).
 # Usage : godot --headless --path jeu res://tools/bench.tscn -- --first=0 --blocks=10 --seed=1 --out=resultats.jsonl
-#         [--step=0.0667] [--adjust=reglages.json] [--forms] [--level=1] [--ai=difficile] [--duel=difficile,facile]
+#         [--step=0.0667] [--adjust=reglages.json] [--forms[=evo|hero]] [--level=1] [--ai=difficile] [--duel=difficile,facile]
 #         [--profiles=profils.json]  (profils nommés, utilisables dans --ai et --duel)
 #
 # Tirage équitable : à chaque « bloc », les cartes sont mélangées puis distribuées en decks de 8 qui s'affrontent deux à deux.
@@ -80,6 +80,13 @@ static func play(parent: Node, cards: Dictionary, config: Dictionary, step: floa
 	return result
 
 
+# Formes jouées : "false" (normales), "evo", "hero", ou "true" avec --forms seul (évolutions et héros).
+static func forms_of(args: PackedStringArray) -> String:
+	if args.has("--forms"):
+		return "true"
+	return _option(args, "forms", "false")
+
+
 static func _option(args: PackedStringArray, name: String, fallback: String) -> String:
 	for a in args:
 		if a.begins_with("--%s=" % name):
@@ -96,7 +103,7 @@ func _ready() -> void:
 	var seed_value := int(_option(args, "seed", "1"))
 	var step := float(_option(args, "step", str(DEFAULT_STEP)))
 	var level := int(_option(args, "level", "1"))
-	var with_forms := args.has("--forms")
+	var forms_mode := forms_of(args)
 	var out_path := _option(args, "out", "bench.jsonl")
 	var cards: Dictionary = CardDB.load_all()
 	var adjust_path := _option(args, "adjust", "")
@@ -134,7 +141,7 @@ func _ready() -> void:
 				var rivals := duel.split(",")
 				line_ups = [[rivals[0], rivals[1]], [rivals[1], rivals[0]]]
 			for i in line_ups.size():
-				var result := play(self, cards, {"decks": m["decks"], "seed": m["seed"], "level": level, "forms": with_forms, "ai": line_ups[i].map(func(n): return profiles.get(n, n))}, step)
+				var result := play(self, cards, {"decks": m["decks"], "seed": m["seed"], "level": level, "forms": forms_mode, "ai": line_ups[i].map(func(n): return profiles.get(n, n))}, step)
 				result["decks"] = m["decks"]
 				result["block"] = b
 				if duel != "":

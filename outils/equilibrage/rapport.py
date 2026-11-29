@@ -25,6 +25,10 @@ LIMITS = [
 ]
 
 
+def forms_label(forms):
+    return {"evo": "évolutions seules", "hero": "héros seuls", True: "évolutions et héros"}.get(forms, "non")
+
+
 def verdict(strength):
     if strength >= VERY_STRONG:
         return "beaucoup trop forte"
@@ -55,7 +59,7 @@ def build(report, title="Rapport d'équilibrage"):
     settings = report.get("settings", {})
     out = ["# " + title, ""]
     out.append("%d matchs IA contre IA (IA %s, graine %s, niveau %s, formes %s)." % (
-        report["matches"], settings.get("ai", "au hasard"), settings.get("seed", "?"), settings.get("level", 1), "oui" if settings.get("forms") else "non"))
+        report["matches"], settings.get("ai", "au hasard"), settings.get("seed", "?"), settings.get("level", 1), forms_label(settings.get("forms"))))
     out += ["", "## Comment lire ce rapport", ""]
     out += LIMITS
     out += ["", "## Qualité de la mesure", "",
