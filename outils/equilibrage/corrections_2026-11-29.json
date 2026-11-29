@@ -1,0 +1,14 @@
+{
+ "samourai": {
+  "facteur": 0.934
+ },
+ "cavalier_loup": {
+  "facteur": 0.939
+ },
+ "totem": {
+  "facteur": 1.151
+ },
+ "lutins": {
+  "facteur": 1.075
+ }
+}

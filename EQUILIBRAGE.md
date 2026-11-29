@@ -198,6 +198,27 @@ Nouvelle mesure après trois changements : les tours gardent leur cible, l'IA le
 
 Restent légèrement hors zone : Samouraï (56,6), Cavalier Loup (56,1), Totem Gardien (43,9) et Lutins Voltigeurs (42,5). La fiabilité de la mesure est plus basse (0,86 contre 0,94) : les cartes sont si proches que le hasard pèse davantage dans leur classement.
 
+## Équilibrage par forme
+
+Chaque forme est équilibrée **à part** : les formes normales entre elles, puis les évolutions entre elles, puis les héros entre eux. Opposer une évolution à une forme normale n'aurait pas de sens, puisqu'elle doit être meilleure. On ne passe à la forme suivante qu'après accord. Pour les évolutions et les héros, seules les valeurs propres à la forme seront modifiées, pour que les formes normales restent équilibrées.
+
+Les mesures précédentes portaient déjà sur les seules formes normales. Elles sont faites au niveau 1 : à niveaux égaux, les règles et l'IA sont proportionnelles (voir IA.md), elles valent donc pour tous les niveaux.
+
+### Formes normales (29/11/2026)
+
+4 cartes étaient légèrement hors de la zone « correcte ». Trois essais communs de 12 000 matchs, puis une mesure sur 24 000 matchs (`corrections_2026-11-29.json`) :
+
+| Carte | Avant → après | Changement |
+|---|---|---|
+| Samouraï | 56,6 → 51,8 | PV 900 → 840, dégâts 180 → 170 |
+| Cavalier Loup | 56,1 → 53,9 | PV 950 → 890, dégâts 120 → 115, frappe d'arrivée 90 → 85 (évolution : 170 → 160) |
+| Totem Gardien | 43,9 → 45,3 | PV 800 → 920 |
+| Lutins Voltigeurs | 42,5 → 49,7 | PV 110 → 120, dégâts 55 → 59 |
+
+**Les 100 cartes sont dans la zone « correcte »**, entre 44,4 et 55,9 (matchs sans tour détruite : 90,6 % ; égalités : 2,2 % ; fiabilité : 0,85). Près des bords, la précision de la mesure (environ ±1,6 point en victoires brutes) ne permet pas de les départager plus finement.
+
+Restent à faire : les évolutions, puis les héros.
+
 ## Limites
 
 La force est mesurée entre les mains d'une IA, moins habile qu'un joueur : voir « Comment lire ce rapport » dans le rapport.
