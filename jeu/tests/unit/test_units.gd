@@ -487,6 +487,8 @@ func test_ai_uses_hero_abilities() -> void:
 	var h := put(1, "roi_fantome", Vector2(700, 300))
 	h.hero_cd = 0.0
 	var foe := put(0, "brute", Vector2(760, 300))
+	foe.in_reach = true  # l'ennemi frappe le héros
+	foe.target = h
 	a.elixir[1] = 10.0
 	a.ai_heroes(1)
 	near(foe.stun_t, 2.0)

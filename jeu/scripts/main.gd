@@ -9,6 +9,7 @@ const HudScript := preload("res://scripts/hud.gd")
 const PauseScript := preload("res://scripts/pause_menu.gd")
 const SpellFxScript := preload("res://scripts/spell_fx.gd")
 const AiBrain := preload("res://scripts/ai_brain.gd")
+const HeroBrain := preload("res://scripts/hero_brain.gd")
 const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
@@ -764,29 +765,22 @@ func _try_hero_click(mp: Vector2) -> bool:
 	return false
 
 
+# L'IA n'utilise une capacité que lorsqu'elle rapporte quelque chose (règles dans hero_brain.gd).
 func ai_heroes(team: int) -> void:
 	for u in units:
 		if u.team != team or u.hp <= 0.0 or u.hero_cd > 0.0 or not u.d.has("hero_ability"):
 			continue
-		var h: Dictionary = u.d["hero_ability"]
-		if elixir[team] < float(h["cost"]):
-			continue
-		var n := 0
-		for o in units:
-			if o.team != team and o.hp > 0.0 and u.position.distance_to(o.position) <= float(h.get("trigger_radius", h["radius"])):
-				n += 1
-		if n >= 1:
-			elixir[team] -= float(h["cost"])
+		var cost := float(u.d["hero_ability"]["cost"])
+		if elixir[team] >= cost and HeroBrain.should_use(self, u):
+			elixir[team] -= cost
 			activate_hero(u)
 	for z in zones.duplicate():
-		if z.team != team or z.click.is_empty() or elixir[team] < float(z.click["cost"]):
+		if z.team != team or z.click.is_empty() or z.time_left <= 0.0 or elixir[team] < float(z.click["cost"]):
 			continue
-		for o in units:
-			if o.team != team and o.hp > 0.0 and z.position.distance_to(o.position) <= float(z.click["radius"]):
-				elixir[team] -= float(z.click["cost"])
-				stat_hero += 1
-				_trigger_mark(z)
-				break
+		if HeroBrain.should_trigger(self, z):
+			elixir[team] -= float(z.click["cost"])
+			stat_hero += 1
+			_trigger_mark(z)
 
 
 func play_slot(team: int, slot: int, pos: Vector2) -> void:

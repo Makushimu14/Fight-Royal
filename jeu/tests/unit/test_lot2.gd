@@ -542,7 +542,9 @@ func test_ai_uses_rampart_when_enemies_are_close() -> void:
 	hero("soldat", 1)
 	var h := put(1, "soldat", Vector2(800, 300))
 	h.hero_cd = 0.0
-	put(0, "brute", Vector2(950, 300))
+	var foe := put(0, "brute", Vector2(950, 300))
+	foe.in_reach = true  # le combat est engagé
+	foe.target = h
 	a.ai_heroes(1)
 	near(h.shield, 550.0)
 	near(a.elixir[1], 8.0)
