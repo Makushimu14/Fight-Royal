@@ -23,10 +23,9 @@
 	},
 	"evolution": {
 		"cycles": 1,
-		"count": 4,
 		"death_blast": {
-			"radius": 60,
-			"dmg": 56
+			"radius": 45,
+			"dmg": 36
 		}
 	},
 	"hero": {

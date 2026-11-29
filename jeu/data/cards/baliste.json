@@ -20,8 +20,8 @@
 	"lifetime": 25,
 	"evolution": {
 		"cycles": 1,
-		"atk_speed": 1.3,
-		"dmg": 150
+		"atk_speed": 1.51,
+		"dmg": 140
 	},
 	"hero": {
 		"ability": "volley",

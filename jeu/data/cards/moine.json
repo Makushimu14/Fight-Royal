@@ -20,7 +20,9 @@
 	"knockback": 26,
 	"evolution": {
 		"cycles": 1,
-		"knockback": 42
+		"knockback": 42,
+		"hp": 920,
+		"dmg": 100
 	},
 	"hero": {
 		"ability": "impulse",

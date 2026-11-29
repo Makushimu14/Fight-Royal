@@ -3,6 +3,6 @@
 	"cost": 4, "hp": 350, "dmg": 90, "range": 150, "speed": 32, "atk_speed": 1.6,
 	"count": 1, "radius": 13, "targets": "all", "color": [0.7, 0.4, 0.85],
 	"splash": 55,
-	"evolution": {"cycles": 1, "puddle": {"radius": 45, "time": 3.0, "dps": 35}},
+	"evolution": {"cycles": 1, "puddle": {"radius": 45, "time": 3.0, "dps": 11}},
 	"hero": {"ability": "acid", "cost": 2, "cooldown": 16, "radius": 110, "time": 4.0, "dps": 90}
 }

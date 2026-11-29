@@ -1,0 +1,160 @@
+{
+ "dresseur": {
+  "evolution": {
+   "cycles": 1,
+   "death_token": {
+    "icon": "dagger",
+    "name": "Louveteau",
+    "hp": 250,
+    "dmg": 75,
+    "range": 8,
+    "speed": 70,
+    "atk_speed": 0.9,
+    "count": 1,
+    "radius": 10,
+    "targets": "all",
+    "color": [
+     0.55,
+     0.55,
+     0.62
+    ],
+    "art_id": "meute_loups"
+   }
+  }
+ },
+ "squelettes": {
+  "evolution": {
+   "cycles": 1,
+   "death_blast": {
+    "radius": 45,
+    "dmg": 36
+   }
+  }
+ },
+ "alchimiste": {
+  "evolution": {
+   "cycles": 1,
+   "puddle": {
+    "radius": 45,
+    "time": 3.0,
+    "dps": 11
+   }
+  }
+ },
+ "gel_soudain": {
+  "evolution": {
+   "cycles": 1,
+   "zone_radius": 110,
+   "zone_time": 3.4
+  }
+ },
+ "cri_anciens": {
+  "evolution": {
+   "cycles": 1,
+   "zone_radius": 190,
+   "area": 190,
+   "zone_time": 7.5
+  }
+ },
+ "gardien_mousse": {
+  "evolution": {
+   "cycles": 1,
+   "regen": 44,
+   "regen_share": 110
+  }
+ },
+ "baliste": {
+  "evolution": {
+   "cycles": 1,
+   "atk_speed": 1.51,
+   "dmg": 140
+  }
+ },
+ "mage_cendres": {
+  "evolution": {
+   "cycles": 1,
+   "puddle": {
+    "radius": 60,
+    "time": 3.3,
+    "dps": 36
+   }
+  }
+ },
+ "lutins": {
+  "evolution": {
+   "cycles": 1,
+   "count": 5
+  }
+ },
+ "banniere": {
+  "evolution": {
+   "cycles": 1,
+   "haste_aura": {
+    "radius": 195,
+    "mult": 1.55
+   }
+  }
+ },
+ "duelliste": {
+  "evolution": {
+   "cycles": 1,
+   "ramp": {
+    "step": 0.25,
+    "max": 3.0
+   },
+   "hp": 630,
+   "dmg": 84
+  }
+ },
+ "moine": {
+  "evolution": {
+   "cycles": 1,
+   "knockback": 42,
+   "hp": 920,
+   "dmg": 100
+  }
+ },
+ "garde": {
+  "evolution": {
+   "cycles": 1,
+   "guard_aura": {
+    "radius": 120,
+    "mult": 0.81
+   }
+  }
+ },
+ "colosse_braise": {
+  "evolution": {
+   "cycles": 1,
+   "trail": {
+    "radius": 40,
+    "time": 3.1,
+    "dps": 18,
+    "interval": 0.4
+   }
+  }
+ },
+ "necromancienne": {
+  "evolution": {
+   "cycles": 1,
+   "spawn_interval": 2.1
+  }
+ },
+ "reine_abeilles": {
+  "evolution": {
+   "cycles": 1,
+   "spawn_interval": 1.9
+  }
+ },
+ "geant_glace": {
+  "evolution": {
+   "cycles": 1,
+   "death_zone": {
+    "radius": 110,
+    "time": 5.0,
+    "slow": 0.45
+   },
+   "hp": 3200
+  }
+ }
+}
