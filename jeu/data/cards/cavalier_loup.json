@@ -4,8 +4,8 @@
 	"rarity": "rare",
 	"type": "troop",
 	"cost": 4,
-	"hp": 950,
-	"dmg": 120,
+	"hp": 890,
+	"dmg": 115,
 	"range": 8,
 	"speed": 76,
 	"atk_speed": 1.1,
@@ -19,13 +19,13 @@
 	],
 	"deploy_blast": {
 		"radius": 60,
-		"dmg": 90
+		"dmg": 85
 	},
 	"evolution": {
 		"cycles": 1,
 		"deploy_blast": {
 			"radius": 80,
-			"dmg": 170
+			"dmg": 160
 		}
 	},
 	"hero": {
