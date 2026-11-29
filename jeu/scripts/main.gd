@@ -57,6 +57,7 @@ var ai_form_chance := 0.6  # chance qu'une carte de l'IA soit en évolution ou e
 var ranked := false
 var opponent := {}
 var levels := [{}, {}]  # par équipe : id -> niveau de la carte
+var _cards_at_level := {}  # cartes mises à leur niveau (voir card_for)
 var king_levels := [1, 1]
 var hud
 var pause_menu
@@ -518,6 +519,21 @@ func _echo_data(team: int, data: Dictionary, lvl_mult: float = 1.0, balance: flo
 	if data.get("evolved", false):
 		src["evolved"] = true
 	return src
+
+
+# La carte telle que `team` la joue : à son niveau, équilibrage de la saison compris. L'IA juge ses cartes avec ces valeurs.
+func card_for(team: int, id: String) -> Dictionary:
+	var level := int(levels[team].get(id, 1))
+	var balance := float(dmg_mult.get(id, 1.0))
+	var key := "%d/%s/%d/%f" % [team, id, level, balance]
+	if not _cards_at_level.has(key):
+		_cards_at_level[key] = scale_card(cards[id], Profile.stat_mult(level), balance)
+	return _cards_at_level[key]
+
+
+# Puissance d'un camp d'après son niveau de roi : les seuils de l'IA (« beaucoup de points de vie ») la suivent.
+func ref_mult(team: int) -> float:
+	return Profile.stat_mult(int(king_levels[team]))
 
 
 static func tower_share(data: Dictionary) -> float:

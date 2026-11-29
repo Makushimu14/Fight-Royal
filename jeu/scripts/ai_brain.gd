@@ -126,6 +126,8 @@ static func lane_of(main, y: float) -> int:
 
 
 # ---------- Lecture de la situation ----------
+# Les cartes de la main sont lues à leur niveau (main.card_for). Les grandeurs sont ensuite rapportées à la puissance d'un
+# camp (main.ref_mult) : à niveaux égaux, l'IA juge ainsi une partie de haut niveau comme une partie de niveau 1.
 
 # Ce que vaut une troupe sur le plateau, en élixir à peu près.
 static func unit_value(u) -> float:
@@ -133,7 +135,7 @@ static func unit_value(u) -> float:
 	if u.d.has("cost"):
 		base = float(u.d["cost"]) / maxf(1.0, float(u.d.get("count", 1)))
 	else:
-		base = clampf(u.max_hp / 350.0, 0.2, 2.5)
+		base = clampf(u.max_hp / u.main.ref_mult(u.team) / 350.0, 0.2, 2.5)
 	return base * (0.4 + 0.6 * clampf(u.hp / maxf(u.max_hp, 1.0), 0.0, 1.0))
 
 
@@ -156,9 +158,10 @@ static func threats(main, team: int) -> Array:
 			t["units"].append(u)
 			if t["front"] == null or depth > depth_of(main, team, t["front"].position):
 				t["front"] = u
-			if u.max_hp < 330.0:
+			var sturdiness: float = u.max_hp / main.ref_mult(u.team)
+			if sturdiness < 330.0:
 				small[lane] += 1
-			if u.max_hp > 1500.0:
+			if sturdiness > 1500.0:
 				t["tank"] = true
 			if String(u.d.get("targets", "all")) == "towers":
 				t["rushers"] = true
@@ -173,12 +176,17 @@ static func threats(main, team: int) -> Array:
 	return out
 
 
-# Ce qu'une carte sait faire.
-static func traits(card: Dictionary) -> Dictionary:
+# Ce que sait faire une carte de la main de `team` : au niveau où elle est jouée, rapporté à la puissance de son camp.
+static func hand_traits(main, team: int, id: String) -> Dictionary:
+	return traits(main.card_for(team, id), main.ref_mult(team))
+
+
+# Ce qu'une carte sait faire. `ref` : puissance à laquelle rapporter ses points de vie et ses dégâts.
+static func traits(card: Dictionary, ref: float = 1.0) -> Dictionary:
 	var kind := String(card.get("type", "troop"))
 	var count := float(card.get("count", 1))
-	var hp := float(card.get("hp", 0.0)) * count
-	var dps := float(card.get("dmg", 0.0)) * count / maxf(0.1, float(card.get("atk_speed", 1.0)))
+	var hp := float(card.get("hp", 0.0)) * count / ref
+	var dps := float(card.get("dmg", 0.0)) * count / maxf(0.1, float(card.get("atk_speed", 1.0))) / ref
 	return {
 		"kind": kind, "cost": float(card["cost"]), "hp": hp, "dps": dps,
 		"ranged": float(card.get("range", 0.0)) > MELEE_RANGE,
@@ -277,7 +285,8 @@ static func leads_tiebreak(main, team: int) -> bool:
 static func tower_value(main, team: int, hit: Array, damage: float, profile: Dictionary = {}) -> float:
 	if hit.is_empty() or damage <= 0.0:
 		return 0.0
-	var scale := 220.0 if pressing(main) else 380.0
+	# des points de vie de tour : ils montent avec le niveau de leur camp
+	var scale: float = (220.0 if pressing(main) else 380.0) * main.ref_mult(1 - team)
 	var value := 0.0
 	var finishes := false
 	for t in hit:
@@ -319,8 +328,9 @@ static func tower_target(tower):
 	return u
 
 
+# Capable d'encaisser les tirs d'une tour adverse, d'autant plus forts que le camp d'en face a un niveau élevé.
 static func is_tough(u) -> bool:
-	return u.hp + u.shield >= TOUGH
+	return (u.hp + u.shield) / u.main.ref_mult(1 - u.team) >= TOUGH
 
 
 # Notre troupe résistante qu'une tour adverse de ce couloir (ou la tour du roi) a prise pour cible : {} sinon.
@@ -344,7 +354,7 @@ static func stun_value(main, team: int, tower, duration: float, profile: Diction
 	var current = tower_target(tower)
 	if current == null or current.team != team or tower.stun_t > 0.0:
 		return 0.0
-	var value: float = tower.dmg * duration / tower.atk / 100.0 * weight(profile, "stun_pause")
+	var value: float = tower.dmg * duration / tower.atk / (100.0 * main.ref_mult(tower.team)) * weight(profile, "stun_pause")
 	var following = main.nearest_enemy_unit(tower.team, tower.position, tower.rng)
 	if following != null and following != current and is_tough(following) and not is_tough(current):
 		value += unit_value(current) * weight(profile, "release")
@@ -356,7 +366,7 @@ static func _tough_in_hand(main, team: int, slot: int) -> bool:
 	for other in 4:
 		if other == slot:
 			continue
-		var info := traits(main.cards[main.hands[team][other]])
+		var info := hand_traits(main, team, main.hands[team][other])
 		if info["kind"] == "troop" and info["hp"] >= TOUGH:
 			return true
 	return false
@@ -390,7 +400,7 @@ static func spell_option(main, team: int, card: Dictionary, tie_aware: bool = tr
 					continue
 				match kind:
 					"heal_zone":
-						value += clampf((u.max_hp - u.hp) / 380.0, 0.0, 2.5)
+						value += clampf((u.max_hp - u.hp) / (380.0 * main.ref_mult(team)), 0.0, 2.5)
 					"shield_zone":
 						value += unit_value(u) * (0.75 if u.in_reach else 0.2)
 					"rage_zone":
@@ -425,7 +435,7 @@ static func spell_option(main, team: int, card: Dictionary, tie_aware: bool = tr
 				value += tower_value(main, team, hit_towers, tower_damage, profile)
 			else:
 				for t in hit_towers:
-					value += 12.0 if tower_damage >= t.hp else tower_damage / (220.0 if pressing(main) else 380.0)
+					value += 12.0 if tower_damage >= t.hp else tower_damage / ((220.0 if pressing(main) else 380.0) * main.ref_mult(1 - team))
 		if kind == "summon_zone":
 			value = 0.0
 			for u in main.units:
@@ -478,10 +488,10 @@ static func options(main, team: int, profile: Dictionary) -> Array:
 	var under_attack := urgency >= weight(profile, "alert")
 	for slot in 4:
 		var id: String = main.hands[team][slot]
-		var card: Dictionary = main.cards[id]
+		var card: Dictionary = main.card_for(team, id)
 		if elixir < float(card["cost"]):
 			continue
-		var info := traits(card)
+		var info := hand_traits(main, team, id)
 		var patience := demand(main, team, id, profile)
 		if info["kind"] == "spell":
 			var aim := spell_option(main, team, card, bool(profile.get("tie_aware", true)), profile)
@@ -543,7 +553,7 @@ static func _attack_option(main, team: int, slot: int, info: Dictionary, profile
 	# une attaque déjà lancée à soutenir : notre troupe la plus avancée qui a assez de vie
 	var leader = null
 	for u in main.units:
-		if u.team == team and u.hp > 0.0 and not u.is_building and u.hp > 600.0 and depth_of(main, team, u.position) < 330.0:
+		if u.team == team and u.hp > 0.0 and not u.is_building and u.hp > 600.0 * main.ref_mult(team) and depth_of(main, team, u.position) < 330.0:
 			if leader == null or depth_of(main, team, u.position) < depth_of(main, team, leader.position):
 				leader = u
 	var strength: float = (info["dps"] + info["hp"] * 0.05) / info["cost"] / 40.0

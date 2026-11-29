@@ -29,6 +29,12 @@ En entraînement, le niveau change aussi celui des cartes adverses (-2, égal, +
 
 Les capacités de héros sont déclenchées comme auparavant, à tous les niveaux.
 
+## Les niveaux des cartes
+
+Les IA tactiques lisent chaque carte de leur main **à son niveau réel**, équilibrage de saison compris (`card_for` dans `main.gd`). Leurs repères (« beaucoup de points de vie », « assez résistante pour une tour »...) sont rapportés à la puissance du camp, c'est-à-dire à son niveau de roi : une carte au-dessus de ce niveau est jugée plus forte.
+
+À niveaux égaux, une partie de haut niveau se joue donc comme une partie de niveau 1 (les règles du jeu sont elles aussi proportionnelles). Vérifié le 29/11/2026 sur 1 008 matchs entre IA difficiles : au niveau 11, tous sont identiques à ceux du niveau 1 ; au niveau 7, 1 003 ont le même vainqueur (de rares écarts, probablement dus aux arrondis). Avant cette correction, l'IA lisait les valeurs du niveau 1 et le vainqueur changeait dans 40 % des matchs au niveau 11.
+
 ## Tactiques contre les tours
 
 Une tour garde sa cible tant qu'elle n'est pas paralysée. Les IA normale et difficile s'en servent :
@@ -62,4 +68,4 @@ Le choix du deck n'est pas encore appris : il est tiré au hasard (avec une pré
 
 ## Tests
 
-`jeu/tests/unit/test_ai_brain.gd` : défense, placement, sorts, patience, attaque, niveaux, et deux affrontements réels vérifiant que la difficile et la normale battent la facile. `test_ai_tactics.gd` : les tactiques contre les tours. `outils/apprentissage/test_apprentissage.py` : la recherche, et l'accord entre ses valeurs de départ et celles du jeu.
+`jeu/tests/unit/test_ai_brain.gd` : défense, placement, sorts, patience, attaque, niveaux, et deux affrontements réels vérifiant que la difficile et la normale battent la facile. `test_ai_tactics.gd` : les tactiques contre les tours. `test_ai_levels.gd` : l'IA aux niveaux élevés. `outils/apprentissage/test_apprentissage.py` : la recherche, et l'accord entre ses valeurs de départ et celles du jeu.
