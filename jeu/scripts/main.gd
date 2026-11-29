@@ -199,8 +199,9 @@ func _ready_sim() -> void:
 		var deck: Array = (sim_config["decks"][t] as Array).duplicate()
 		deck.shuffle()
 		for id in deck:
-			var with_forms: bool = sim_config.get("forms", false)
-			forms[t][id] = {"evo": with_forms, "hero": with_forms}
+			# « forms » : false (formes normales), "evo", "hero", ou true (les deux à la fois)
+			var mode := str(sim_config.get("forms", false))
+			forms[t][id] = {"evo": mode in ["true", "evo"], "hero": mode in ["true", "hero"]}
 			levels[t][id] = level
 			evo_prog[t][id] = 0
 		hands[t] = deck.slice(0, 4)
@@ -525,9 +526,13 @@ func _echo_data(team: int, data: Dictionary, lvl_mult: float = 1.0, balance: flo
 func card_for(team: int, id: String) -> Dictionary:
 	var level := int(levels[team].get(id, 1))
 	var balance := float(dmg_mult.get(id, 1.0))
-	var key := "%d/%s/%d/%f" % [team, id, level, balance]
+	var evolved := evo_ready(team, id)  # la prochaine pose sera évoluée : l'IA lit ces valeurs-là
+	var key := "%d/%s/%d/%f/%s" % [team, id, level, balance, str(evolved)]
 	if not _cards_at_level.has(key):
-		_cards_at_level[key] = scale_card(cards[id], Profile.stat_mult(level), balance)
+		var source: Dictionary = cards[id].duplicate(true)
+		if evolved:
+			apply_evolution(source)
+		_cards_at_level[key] = scale_card(source, Profile.stat_mult(level), balance)
 	return _cards_at_level[key]
 
 

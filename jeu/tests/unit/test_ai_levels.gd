@@ -115,6 +115,17 @@ func test_a_card_above_the_match_level_is_judged_stronger() -> void:
 	near(AiBrain.hand_traits(a, 1, "brute")["dps"], AiBrain.traits(a.cards["brute"])["dps"] * 2.0, 0.01)
 
 
+func test_the_ai_reads_the_evolved_values_when_its_next_play_is_evolved() -> void:
+	a.forms[1]["baliste"] = {"evo": true, "hero": false}
+	a.evo_prog[1]["baliste"] = 0
+	near(float(a.card_for(1, "baliste")["dmg"]), float(a.cards["baliste"]["dmg"]), 0.01, "pose normale d'abord")
+	a.evo_prog[1]["baliste"] = 1
+	near(float(a.card_for(1, "baliste")["dmg"]), float(a.cards["baliste"]["evolution"]["dmg"]), 0.01, "la suivante est évoluée")
+	a.evo_prog[1]["baliste"] = 0
+	near(float(a.card_for(1, "baliste")["dmg"]), float(a.cards["baliste"]["dmg"]), 0.01)
+	near(float(a.card_for(0, "baliste")["dmg"]), float(a.cards["baliste"]["dmg"]), 0.01, "l'adversaire n'a pas l'évolution")
+
+
 # La preuve par le jeu : à niveaux égaux, les mêmes matchs se déroulent à l'identique au niveau 1 et au niveau 11.
 func test_the_tactical_ai_plays_the_same_match_at_any_equal_level() -> void:
 	var cards := CardDB.load_all()
