@@ -82,7 +82,44 @@ Le jeu ne doit pas être modifié pendant l'apprentissage : chaque match est jou
 
 Limite : elle a appris contre une seule IA. Elle fait aussi mieux contre la normale et la facile, mais rien ne mesure encore son niveau contre un joueur humain.
 
-Le choix du deck n'est pas encore appris : il est tiré au hasard (avec une préférence pour les cartes renforcées par l'équilibrage de saison).
+Le choix du deck n'est pas encore appris dans le jeu (voir « Composition des decks » ci-dessous) : il est tiré au hasard en entraînement, avec une préférence pour les cartes renforcées par l'équilibrage de saison ; en classé, l'adversaire prend dans sa collection surtout ses cartes les mieux montées.
+
+## Composition des decks (`outils/decks`)
+
+Première étape de l'apprentissage du choix du deck : **mesurer** ce qui fait un bon deck. Rien n'est encore changé dans le jeu.
+
+Le banc d'équilibrage tire déjà les decks au hasard. Des modèles apprennent à prévoir le vainqueur sur un premier jeu de matchs, puis sont jugés sur un second, jamais vu. Les matchs bruts ne sont pas gardés dans le dépôt ; les mêmes graines les redonnent tant que le jeu ne change pas.
+
+```powershell
+python outils/equilibrage/banc.py --matchs 80000 --graine 5001 --bruts apprentissage.jsonl
+```
+
+```powershell
+python outils/equilibrage/banc.py --matchs 24000 --graine 7001 --bruts verification.jsonl
+```
+
+```powershell
+python outils/decks/analyse.py apprentissage.jsonl verification.jsonl --rapport outils/decks/RAPPORT_DECKS.md
+```
+
+**Résultat du 30/11/2026** (formes normales, IA difficile des deux côtés, niveau 1, détails dans `outils/decks/RAPPORT_DECKS.md`) :
+
+| Ce que le modèle regarde | Vainqueur bien prédit | Dans le quart des matchs aux decks les plus inégaux |
+|---|---|---|
+| La composition seule, sans savoir quelles cartes | 54,6 % | 59,4 % |
+| La force de chaque carte | 60,0 % | 69,4 % |
+| Les cartes et la composition | 60,7 % | 69,8 % |
+| Les cartes, la composition et les paires | 61,3 % | 72,2 % |
+
+- **La force propre des cartes compte le plus.** Le choix actuel du deck (`Opponents.pick_deck`, `LeagueSim.build_deck`) ne la connaît pas.
+- La composition et les paires ajoutent un gain plus petit, mais plus grand que sa marge d'incertitude.
+- **Sorts**, l'effet de composition le plus net, par rapport à ce que les cartes laissaient prévoir : 1 ou 2 sorts, environ +1 point ; aucun, environ −2 ; 4 et plus, environ −8.
+- Plus petits, retrouvés dans les deux jeux de matchs : aucun tireur, ou 4 et plus, environ −2 points ; une seule carte à dégâts de zone, environ −2.
+- **Non établi :** un effet du coût moyen, des cartes peu chères ou chères, des troupes qui visent les tours, au-delà de la force des cartes. Les pénalités vues à l'apprentissage pour 3 bâtiments ou 3 troupes résistantes et plus ne dépassent pas la marge sur les matchs de vérification.
+- Les paires aident ensemble à prévoir, mais chaque paire prise seule reste incertaine.
+- Les 11 bâtiments sont en moyenne plus faibles que les troupes et les sorts dans ces matchs.
+
+Limites : formes normales et niveau 1 seulement, contre la même IA ; un deck construit exprès pour être fort n'a pas encore été essayé. La force des cartes change à chaque rééquilibrage : l'analyse est alors à refaire.
 
 ## Tests
 
