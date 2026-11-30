@@ -50,6 +50,12 @@ class ScaleTest(unittest.TestCase):
         out = reglage.scale({"regen": 70.0, "regen_share": 110, "evolution": {"regen": 110.0}}, 0.5)
         self.assertEqual((out["regen"], out["regen_share"], out["evolution"]["regen"]), (35, 110, 55))
 
+    def test_a_recipe_can_replace_the_hero_ability(self):
+        card = {"hp": 100, "hero": {"ability": "snipe", "cost": 2, "dmg": 700}}
+        out = reglage.correct(card, {"hero": {"ability": "snipe", "cost": 2, "dmg": 335}})
+        self.assertEqual(out, {"hp": 100, "hero": {"ability": "snipe", "cost": 2, "dmg": 335}})
+        self.assertEqual(card["hero"]["dmg"], 700)
+
 
 class NextFactorTest(unittest.TestCase):
     def test_in_target_does_not_move(self):

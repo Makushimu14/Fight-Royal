@@ -37,9 +37,9 @@
 	"hero": {
 		"ability": "stasis",
 		"name": "Panique",
-		"radius": 110,
-		"time": 1.2,
-		"cost": 2,
+		"radius": 120,
+		"time": 1.5,
+		"cost": 1,
 		"cooldown": 0,
 		"mark_time": 6
 	}
