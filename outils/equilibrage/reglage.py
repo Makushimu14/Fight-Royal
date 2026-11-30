@@ -11,7 +11,8 @@ Usage (depuis la racine du projet) :
     python outils/equilibrage/reglage.py appliquer recettes.json
 
 Recette d'une carte : {"facteur": f, "pv": facteur à part pour les points de vie, "retouches": {champ: valeur},
-"evolution": bloc qui remplace toute l'évolution (pour pouvoir en retirer un effet)}.
+"evolution": bloc qui remplace toute l'évolution (pour pouvoir en retirer un effet),
+"hero": bloc qui remplace toute la capacité de héros}.
 Les fichiers corrections_<date>.json gardent la trace des recettes déjà appliquées.
 """
 import argparse
@@ -103,6 +104,8 @@ def correct(card, recipe):
     out = merge(out, recipe.get("retouches", {}))
     if "evolution" in recipe:
         out["evolution"] = copy.deepcopy(recipe["evolution"])
+    if "hero" in recipe:
+        out["hero"] = copy.deepcopy(recipe["hero"])
     return out
 
 

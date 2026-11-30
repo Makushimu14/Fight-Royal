@@ -25,9 +25,9 @@
 	"hero": {
 		"ability": "roots",
 		"name": "Bave collante",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
-		"radius": 110,
-		"time": 1.8
+		"radius": 115,
+		"time": 2.0
 	}
 }

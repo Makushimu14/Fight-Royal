@@ -21,10 +21,10 @@
 	},
 	"hero": {
 		"ability": "stasis",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 0,
 		"radius": 100,
-		"time": 1.5,
+		"time": 1.6,
 		"mark_time": 6
 	},
 	"zone_dps": 40,

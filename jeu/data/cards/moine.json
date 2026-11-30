@@ -27,9 +27,9 @@
 	"hero": {
 		"ability": "impulse",
 		"name": "Tornade",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 15,
-		"radius": 130,
-		"push": 140
+		"radius": 135,
+		"push": 145
 	}
 }

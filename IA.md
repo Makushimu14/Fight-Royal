@@ -57,7 +57,7 @@ L'IA ne dépense son élixir que si la capacité rapporte quelque chose à cet i
 
 Un ennemi déjà paralysé ne compte pas pour une paralysie ; un ennemi déjà paralysé ou immobilisé ne compte pas pour une immobilisation. Ainsi la marque d'un sort qui paralyse (Hiver éternel) attend la fin de la paralysie du sort.
 
-Avant ces règles (29/11/2026), l'IA activait toute capacité dès qu'un ennemi était assez proche : les neuf héros les plus faibles faisaient tous mieux quand elle ne s'en servait jamais. Avec elles, sur 24 000 matchs entre héros, les héros hors de la zone 44–56 passent de 21 à 16 : la Pluie de flèches des Archers (43,4 → 48,8) et le Marais gluant (43,4 → 44,6) reviennent dans la zone, mais sept héros restent trop faibles. Leur capacité reste à régler (voir EQUILIBRAGE.md).
+Avant ces règles (29/11/2026), l'IA activait toute capacité dès qu'un ennemi était assez proche : les neuf héros les plus faibles faisaient tous mieux quand elle ne s'en servait jamais. Avec elles, sur 24 000 matchs entre héros, les héros hors de la zone 44–56 passent de 21 à 16 : la Pluie de flèches des Archers (43,4 → 48,8) et le Marais gluant (43,4 → 44,6) reviennent dans la zone, mais sept héros restent trop faibles. Leur capacité a ensuite été réglée (voir EQUILIBRAGE.md).
 
 ## L'apprentissage (`outils/apprentissage`)
 

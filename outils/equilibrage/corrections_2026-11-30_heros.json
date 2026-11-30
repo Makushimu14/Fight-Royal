@@ -1,0 +1,346 @@
+{
+ "assassin": {
+  "hero": {
+   "ability": "snipe",
+   "name": "Coup fatal",
+   "cost": 2,
+   "cooldown": 16,
+   "radius": 200,
+   "dmg": 335
+  }
+ },
+ "chevalier_maudit": {
+  "hero": {
+   "ability": "clone",
+   "name": "Spectre du chevalier",
+   "cost": 3,
+   "cooldown": 18,
+   "radius": 100,
+   "time": 3.6
+  }
+ },
+ "chevaucheur": {
+  "hero": {
+   "ability": "buff_allies",
+   "name": "Charge électrique",
+   "cost": 2,
+   "cooldown": 16,
+   "radius": 5,
+   "trigger_radius": 250,
+   "statuses": [
+    [
+     "haste",
+     2.5,
+     1.5
+    ]
+   ]
+  }
+ },
+ "crapaud": {
+  "hero": {
+   "ability": "roots",
+   "name": "Bave collante",
+   "cost": 1,
+   "cooldown": 16,
+   "radius": 115,
+   "time": 2.0
+  }
+ },
+ "dresseur": {
+  "hero": {
+   "ability": "summon",
+   "name": "Siffler la meute",
+   "cost": 3,
+   "cooldown": 16,
+   "radius": 150,
+   "count": 2,
+   "token": {
+    "icon": "dagger",
+    "name": "Louveteau",
+    "hp": 110,
+    "dmg": 33,
+    "range": 8,
+    "speed": 70,
+    "atk_speed": 0.9,
+    "count": 1,
+    "radius": 10,
+    "targets": "all",
+    "color": [
+     0.55,
+     0.55,
+     0.62
+    ],
+    "art_id": "meute_loups"
+   }
+  }
+ },
+ "garde": {
+  "hero": {
+   "ability": "buff_allies",
+   "name": "Bouclier du roi",
+   "cost": 3,
+   "cooldown": 18,
+   "radius": 130,
+   "trigger_radius": 200,
+   "statuses": [
+    [
+     "guard",
+     2.3,
+     0.39
+    ]
+   ]
+  }
+ },
+ "gardien_temps": {
+  "hero": {
+   "ability": "blizzard",
+   "name": "Arrêt du temps",
+   "cost": 2,
+   "cooldown": 20,
+   "radius": 160,
+   "time": 3.1
+  }
+ },
+ "gel_soudain": {
+  "hero": {
+   "ability": "stasis",
+   "cost": 1,
+   "cooldown": 0,
+   "radius": 100,
+   "time": 1.6,
+   "mark_time": 6
+  }
+ },
+ "gladiateur": {
+  "hero": {
+   "ability": "buff_allies",
+   "name": "Clameur de l'arène",
+   "cost": 2,
+   "cooldown": 16,
+   "radius": 60,
+   "trigger_radius": 200,
+   "statuses": [
+    [
+     "guard",
+     2.6,
+     0.49
+    ],
+    [
+     "rage",
+     2.6,
+     1.26
+    ]
+   ]
+  }
+ },
+ "hiver_eternel": {
+  "hero": {
+   "ability": "stasis",
+   "name": "Givre tenace",
+   "radius": 150,
+   "time": 2.0,
+   "cost": 1,
+   "cooldown": 0,
+   "mark_time": 6
+  }
+ },
+ "invasion_rats": {
+  "hero": {
+   "ability": "stasis",
+   "name": "Panique",
+   "radius": 120,
+   "time": 1.5,
+   "cost": 1,
+   "cooldown": 0,
+   "mark_time": 6
+  }
+ },
+ "lancier": {
+  "hero": {
+   "ability": "buff_allies",
+   "name": "Percée",
+   "cost": 2,
+   "cooldown": 16,
+   "radius": 5,
+   "trigger_radius": 200,
+   "statuses": [
+    [
+     "haste",
+     2.3,
+     1.54
+    ],
+    [
+     "guard",
+     2.3,
+     0.61
+    ]
+   ]
+  }
+ },
+ "maraudeur": {
+  "hero": {
+   "ability": "snipe",
+   "name": "Poignard lancé",
+   "cost": 2,
+   "cooldown": 16,
+   "radius": 160,
+   "dmg": 265
+  }
+ },
+ "meute_loups": {
+  "hero": {
+   "ability": "summon",
+   "name": "Hurlement",
+   "cost": 4,
+   "cooldown": 16,
+   "radius": 150,
+   "count": 2,
+   "token": {
+    "icon": "dagger",
+    "name": "Louveteau",
+    "hp": 185,
+    "dmg": 56,
+    "range": 8,
+    "speed": 70,
+    "atk_speed": 0.9,
+    "count": 1,
+    "radius": 10,
+    "targets": "all",
+    "color": [
+     0.55,
+     0.55,
+     0.62
+    ],
+    "art_id": "meute_loups"
+   }
+  }
+ },
+ "miliciens": {
+  "hero": {
+   "ability": "buff_allies",
+   "name": "Aux armes",
+   "cost": 1,
+   "cooldown": 16,
+   "radius": 120,
+   "trigger_radius": 200,
+   "statuses": [
+    [
+     "rage",
+     5.2,
+     1.46
+    ]
+   ]
+  }
+ },
+ "moine": {
+  "hero": {
+   "ability": "impulse",
+   "name": "Tornade",
+   "cost": 1,
+   "cooldown": 15,
+   "radius": 135,
+   "push": 145
+  }
+ },
+ "paladin": {
+  "hero": {
+   "ability": "buff_allies",
+   "name": "Lumière sacrée",
+   "cost": 3,
+   "cooldown": 20,
+   "radius": 140,
+   "trigger_radius": 200,
+   "statuses": [
+    [
+     "shield",
+     0,
+     160
+    ],
+    [
+     "guard",
+     2.0,
+     0.66
+    ]
+   ]
+  }
+ },
+ "samourai": {
+  "hero": {
+   "ability": "snipe",
+   "name": "Coup du dragon",
+   "cost": 2,
+   "cooldown": 16,
+   "radius": 110,
+   "dmg": 355
+  }
+ },
+ "scarabee": {
+  "hero": {
+   "ability": "quake",
+   "name": "Charge de la carapace",
+   "cost": 2,
+   "cooldown": 16,
+   "radius": 100,
+   "time": 0.6,
+   "dmg": 72
+  }
+ },
+ "soldat": {
+  "hero": {
+   "ability": "buff_allies",
+   "name": "Rempart",
+   "cost": 3,
+   "cooldown": 15,
+   "radius": 120,
+   "trigger_radius": 200,
+   "statuses": [
+    [
+     "shield",
+     0,
+     185
+    ]
+   ]
+  }
+ },
+ "squelettes": {
+  "hero": {
+   "ability": "summon",
+   "name": "Appel des os",
+   "cost": 3,
+   "cooldown": 16,
+   "radius": 150,
+   "count": 2,
+   "token": {
+    "icon": "dagger",
+    "name": "Squelette",
+    "hp": 53,
+    "dmg": 30,
+    "range": 8,
+    "speed": 50,
+    "atk_speed": 1.0,
+    "count": 1,
+    "radius": 9,
+    "targets": "all",
+    "color": [
+     0.92,
+     0.92,
+     0.85
+    ],
+    "death_blast": {
+     "radius": 45,
+     "dmg": 30
+    }
+   }
+  }
+ },
+ "vague_temporelle": {
+  "hero": {
+   "ability": "stasis",
+   "cost": 1,
+   "cooldown": 0,
+   "radius": 155,
+   "time": 1.1,
+   "mark_time": 6
+  }
+ }
+}

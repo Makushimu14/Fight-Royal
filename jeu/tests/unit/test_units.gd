@@ -604,7 +604,7 @@ func test_spell_hero_mark_stasis() -> void:
 	a.spawn(0, "vague_temporelle", Vector2(500, 300))
 	a.elixir[0] = 5.0
 	a._try_hero_click(Vector2(505, 300))
-	near(foe.stun_t, 1.0)
+	near(foe.stun_t, float(a.cards["vague_temporelle"]["hero"]["time"]))
 
 
 func test_spell_hero_mark_expires() -> void:

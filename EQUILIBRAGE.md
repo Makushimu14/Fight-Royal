@@ -252,7 +252,49 @@ La première passe a fait sortir un peu de la zone des cartes qui y étaient (la
 
 À noter : plusieurs évolutions n'apportent plus qu'un petit avantage (Légion d'os, Alchimiste, Gel Soudain, Cri des Anciens). Renforcer la montée en dégâts du Duelliste n'avait presque aucun effet, d'où le bonus de PV et de dégâts.
 
-Restent à faire : les héros.
+### Héros (30/11/2026)
+
+Mesure « héros seuls » (`banc.py --formes hero`) : les deux camps jouent toutes leurs cartes en héros. Elle a d'abord révélé deux défauts, corrigés à part :
+- des effets forts ne s'arrêtaient jamais sous une aura plus faible (la Garde royale montait à 94,9) ;
+- l'IA gaspillait les capacités (voir IA.md, « Capacités de héros »). Après les deux corrections, 16 héros restaient hors de la zone « correcte ».
+
+Deux passes d'essais communs de 12 000 matchs ont suivi, chacune vérifiée sur 24 000 matchs (`corrections_2026-11-30_heros.json`, rapport dans `RAPPORT_HEROS.md`). **Seul le bloc « héros » des fiches a changé** : les formes normales et les évolutions restent telles quelles.
+
+| Carte | Avant → après | Capacité désormais |
+|---|---|---|
+| Dresseur de Bêtes | 68,2 → 55,2 | 3 élixirs, 2 louveteaux à 110 PV et 33 de dégâts (au lieu de 2 élixirs, 3 à 200 et 60) |
+| Chevalier Maudit | 65,6 → 52,8 | 3 élixirs, clone de 3,6 s (au lieu de 2 élixirs et 10 s) |
+| Garde royale | 62,0 → 52,6 | 3 élixirs, -61 % pendant 2,3 s (au lieu de 2 élixirs, -80 % et 3 s) |
+| Paladin de l'Aube | 61,9 → 53,1 | bouclier 160, -34 % pendant 2 s (au lieu de 350, -50 % et 3 s) |
+| Sentinelle | 61,8 → 51,8 | 3 élixirs, bouclier 185 (au lieu de 2 élixirs et 300) |
+| Meute de Loups | 60,8 → 52,2 | 4 élixirs, 2 louveteaux à 185 PV et 56 de dégâts (au lieu de 3 élixirs, 3 à 200 et 60) |
+| Légion d'os | 60,7 → 55,8 | 3 élixirs, 2 squelettes à 53 PV, 30 de dégâts (au lieu de 2 élixirs, 3 à 70 et 40) |
+| Scarabée Cuirassé | 58,1 → 53,8 | 72 de dégâts, 0,6 s (au lieu de 130 et 1 s) |
+| Assassin de l'Ombre | 56,8 → 53,5 | 335 de dégâts (au lieu de 700) |
+| Moine des Vents | 43,4 → 48,2 | 1 élixir (au lieu de 2), portée et poussée un peu plus grandes |
+| Vague Temporelle | 43,2 → 46,6 | 1 élixir (au lieu de 2), 1,1 s |
+| Gardien du Temps | 43,1 → 46,2 | 2 élixirs (au lieu de 3), rayon 160, 3,1 s (au lieu de 140 et 2,2 s) |
+| Miliciens | 42,5 → 46,8 | 1 élixir (au lieu de 2), x1,46 pendant 5,2 s (au lieu de x1,35 et 4 s) |
+| Crapaud Géant | 42,4 → 47,3 | 1 élixir (au lieu de 2), 2 s |
+| Hiver Éternel | 40,6 → 45,0 | 1 élixir (au lieu de 2), rayon 150, 2 s (au lieu de 140 et 1,6 s) |
+| Invasion de Rats | 40,3 → 49,4 | 1 élixir (au lieu de 2), rayon 120, 1,5 s |
+
+La force d'une carte se mesure par rapport aux autres : en ramenant les plus fortes, la première passe a fait sortir des héros de la zone. La deuxième les a réglés :
+
+| Carte | Avant → après | Capacité désormais |
+|---|---|---|
+| Samouraï | 55,0 → 54,6 | 355 de dégâts (au lieu de 500) |
+| Maraudeur | 53,9 → 55,9 | 265 de dégâts (au lieu de 380) |
+| Gladiateur au Trident | 55,0 → 53,9 | -51 % et x1,26 pendant 2,6 s (au lieu de -60 %, x1,3 et 3 s) |
+| Lancier de Choc | 54,8 → 53,6 | vitesse x1,54 et -39 % pendant 2,3 s (au lieu de x1,7, -50 % et 3 s) |
+| Chevaucheur de Foudre | 55,0 → 58,1 | vitesse x1,5 pendant 2,5 s (au lieu de x1,6 et 3 s) |
+| Gel Soudain | 44,1 → 47,8 | 1 élixir (au lieu de 2), 1,6 s |
+
+**97 héros sur 100 sont dans la zone « correcte »** (matchs sans tour détruite : 89,4 % ; égalités : 1,1 % ; fiabilité : 0,86). Restent en dehors :
+- le Chevaucheur de Foudre (58,1) : sa force réagit très peu à sa capacité (entre 54,7 et 58 selon les essais, même plus chère ou plus faible), la version la moins affaiblie est donc gardée. Le Maraudeur et la Légion d'os réagissent aussi très peu ;
+- la Lame Fantôme (56,5) et le Colosse de Rouille (56,1), non modifiés : l'écart est inférieur à la précision de la mesure (environ ±1,6 point).
+
+**À vérifier en jouant.** L'IA est moins habile qu'un joueur. Plusieurs capacités ont beaucoup baissé (Dresseur de Bêtes, Meute de Loups, Légion d'os, Chevalier Maudit) et pourraient sembler trop chères. À l'inverse, les paralysies à 1 élixir pourraient être très rentables entre les mains d'un joueur qui choisit bien son moment.
 
 ## Limites
 

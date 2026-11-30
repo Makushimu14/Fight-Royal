@@ -34,7 +34,7 @@
 		"cost": 2,
 		"cooldown": 16,
 		"radius": 100,
-		"time": 1.0,
-		"dmg": 130
+		"time": 0.6,
+		"dmg": 72
 	}
 }

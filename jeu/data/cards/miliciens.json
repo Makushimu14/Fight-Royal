@@ -24,15 +24,15 @@
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Aux armes",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 120,
 		"trigger_radius": 200,
 		"statuses": [
 			[
 				"rage",
-				4.0,
-				1.35
+				5.2,
+				1.46
 			]
 		]
 	}
