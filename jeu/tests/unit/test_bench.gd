@@ -182,3 +182,38 @@ func test_rage_spell_preview_matches_its_zone() -> void:
 	var cry: Dictionary = CardDB.load_all()["cri_anciens"]
 	near(float(cry["area"]), float(cry["zone_radius"]))
 	near(float(cry["evolution"]["area"]), float(cry["evolution"]["zone_radius"]))
+
+
+# ---------- Formes jouées au banc : chaque forme est équilibrée à part ----------
+
+func _forms_played(mode) -> Array:
+	var cards := CardDB.load_all()
+	var m: Dictionary = Bench.block_matches(cards.keys(), 5, 0)[0]
+	var arena = load("res://scenes/main.tscn").instantiate()
+	arena.sim_config = {"decks": m["decks"], "seed": 5, "forms": mode}
+	arena.cards = cards
+	host.add_child(arena)
+	var out: Array = []
+	for team in 2:
+		for id in arena.forms[team]:
+			var form := "%s/%s" % [arena.forms[team][id]["evo"], arena.forms[team][id]["hero"]]
+			if not out.has(form):
+				out.append(form)
+	free_arena(arena)
+	return out
+
+
+func test_each_forms_mode_gives_only_its_own_form_to_both_sides() -> void:
+	eq(_forms_played(false), ["false/false"], "formes normales")
+	eq(_forms_played("false"), ["false/false"])
+	eq(_forms_played("evo"), ["true/false"], "évolutions seules")
+	eq(_forms_played("hero"), ["false/true"], "héros seuls")
+	eq(_forms_played("true"), ["true/true"])
+
+
+func test_the_bench_reads_the_forms_option() -> void:
+	eq(Bench.forms_of(PackedStringArray([])), "false")
+	eq(Bench.forms_of(PackedStringArray(["--forms=evo"])), "evo")
+	eq(Bench.forms_of(PackedStringArray(["--forms=hero"])), "hero")
+	eq(Bench.forms_of(PackedStringArray(["--forms"])), "true")
+

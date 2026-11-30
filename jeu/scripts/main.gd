@@ -9,6 +9,7 @@ const HudScript := preload("res://scripts/hud.gd")
 const PauseScript := preload("res://scripts/pause_menu.gd")
 const SpellFxScript := preload("res://scripts/spell_fx.gd")
 const AiBrain := preload("res://scripts/ai_brain.gd")
+const HeroBrain := preload("res://scripts/hero_brain.gd")
 const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
@@ -57,6 +58,7 @@ var ai_form_chance := 0.6  # chance qu'une carte de l'IA soit en évolution ou e
 var ranked := false
 var opponent := {}
 var levels := [{}, {}]  # par équipe : id -> niveau de la carte
+var _cards_at_level := {}  # cartes mises à leur niveau (voir card_for)
 var king_levels := [1, 1]
 var hud
 var pause_menu
@@ -198,8 +200,9 @@ func _ready_sim() -> void:
 		var deck: Array = (sim_config["decks"][t] as Array).duplicate()
 		deck.shuffle()
 		for id in deck:
-			var with_forms: bool = sim_config.get("forms", false)
-			forms[t][id] = {"evo": with_forms, "hero": with_forms}
+			# « forms » : false (formes normales), "evo", "hero", ou true (les deux à la fois)
+			var mode := str(sim_config.get("forms", false))
+			forms[t][id] = {"evo": mode in ["true", "evo"], "hero": mode in ["true", "hero"]}
 			levels[t][id] = level
 			evo_prog[t][id] = 0
 		hands[t] = deck.slice(0, 4)
@@ -520,6 +523,25 @@ func _echo_data(team: int, data: Dictionary, lvl_mult: float = 1.0, balance: flo
 	return src
 
 
+# La carte telle que `team` la joue : à son niveau, équilibrage de la saison compris. L'IA juge ses cartes avec ces valeurs.
+func card_for(team: int, id: String) -> Dictionary:
+	var level := int(levels[team].get(id, 1))
+	var balance := float(dmg_mult.get(id, 1.0))
+	var evolved := evo_ready(team, id)  # la prochaine pose sera évoluée : l'IA lit ces valeurs-là
+	var key := "%d/%s/%d/%f/%s" % [team, id, level, balance, str(evolved)]
+	if not _cards_at_level.has(key):
+		var source: Dictionary = cards[id].duplicate(true)
+		if evolved:
+			apply_evolution(source)
+		_cards_at_level[key] = scale_card(source, Profile.stat_mult(level), balance)
+	return _cards_at_level[key]
+
+
+# Puissance d'un camp d'après son niveau de roi : les seuils de l'IA (« beaucoup de points de vie ») la suivent.
+func ref_mult(team: int) -> float:
+	return Profile.stat_mult(int(king_levels[team]))
+
+
 static func tower_share(data: Dictionary) -> float:
 	return float(data.get("tower_share", SPELL_TOWER_DAMAGE))
 
@@ -743,29 +765,22 @@ func _try_hero_click(mp: Vector2) -> bool:
 	return false
 
 
+# L'IA n'utilise une capacité que lorsqu'elle rapporte quelque chose (règles dans hero_brain.gd).
 func ai_heroes(team: int) -> void:
 	for u in units:
 		if u.team != team or u.hp <= 0.0 or u.hero_cd > 0.0 or not u.d.has("hero_ability"):
 			continue
-		var h: Dictionary = u.d["hero_ability"]
-		if elixir[team] < float(h["cost"]):
-			continue
-		var n := 0
-		for o in units:
-			if o.team != team and o.hp > 0.0 and u.position.distance_to(o.position) <= float(h.get("trigger_radius", h["radius"])):
-				n += 1
-		if n >= 1:
-			elixir[team] -= float(h["cost"])
+		var cost := float(u.d["hero_ability"]["cost"])
+		if elixir[team] >= cost and HeroBrain.should_use(self, u):
+			elixir[team] -= cost
 			activate_hero(u)
 	for z in zones.duplicate():
-		if z.team != team or z.click.is_empty() or elixir[team] < float(z.click["cost"]):
+		if z.team != team or z.click.is_empty() or z.time_left <= 0.0 or elixir[team] < float(z.click["cost"]):
 			continue
-		for o in units:
-			if o.team != team and o.hp > 0.0 and z.position.distance_to(o.position) <= float(z.click["radius"]):
-				elixir[team] -= float(z.click["cost"])
-				stat_hero += 1
-				_trigger_mark(z)
-				break
+		if HeroBrain.should_trigger(self, z):
+			elixir[team] -= float(z.click["cost"])
+			stat_hero += 1
+			_trigger_mark(z)
 
 
 func play_slot(team: int, slot: int, pos: Vector2) -> void:

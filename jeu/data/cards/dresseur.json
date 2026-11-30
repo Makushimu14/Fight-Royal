@@ -38,20 +38,37 @@
 	"death_count": 2,
 	"evolution": {
 		"cycles": 1,
-		"death_count": 4
+		"death_token": {
+			"icon": "dagger",
+			"name": "Louveteau",
+			"hp": 250,
+			"dmg": 75,
+			"range": 8,
+			"speed": 70,
+			"atk_speed": 0.9,
+			"count": 1,
+			"radius": 10,
+			"targets": "all",
+			"color": [
+				0.55,
+				0.55,
+				0.62
+			],
+			"art_id": "meute_loups"
+		}
 	},
 	"hero": {
 		"ability": "summon",
 		"name": "Siffler la meute",
-		"cost": 2,
+		"cost": 3,
 		"cooldown": 16,
 		"radius": 150,
-		"count": 3,
+		"count": 2,
 		"token": {
 			"icon": "dagger",
 			"name": "Louveteau",
-			"hp": 200,
-			"dmg": 60,
+			"hp": 110,
+			"dmg": 33,
 			"range": 8,
 			"speed": 70,
 			"atk_speed": 0.9,

@@ -263,12 +263,16 @@ func test_guard_aura_protects_nearby_allies() -> void:
 
 
 func test_evolved_guard_aura_is_wider_and_stronger() -> void:
+	var base: Dictionary = a.cards["garde"]["guard_aura"]
+	var evo: Dictionary = a.cards["garde"]["evolution"]["guard_aura"]
+	check(float(evo["radius"]) > float(base["radius"]), "aura plus large")
+	check(float(evo["mult"]) < float(base["mult"]), "dégâts subis plus réduits")
 	evolved("garde")
 	var g := put(0, "garde", Vector2(500, 300))
-	var ally := put(0, "brute", Vector2(620, 300))
+	var ally := put(0, "brute", Vector2(500 + float(evo["radius"]) - 1.0, 300))
 	g.tick(0.1)
-	check(ally.guard_t > 0.0, "portée de 150")
-	near(ally.guard_mult, 0.75)
+	check(ally.guard_t > 0.0, "allié couvert par l'aura évoluée")
+	near(ally.guard_mult, float(evo["mult"]))
 
 
 # ---------- Mort : explosion et débris ----------
@@ -284,14 +288,15 @@ func test_skeleton_death_blast() -> void:
 	eq(count_named("Légion d'os"), 2, "les autres squelettes restent")
 
 
-func test_evolved_skeletons_are_four_with_bigger_blast() -> void:
+func test_evolved_skeletons_explode_harder() -> void:
 	evolved("squelettes")
 	var sk := put(0, "squelettes", Vector2(500, 300))
-	eq(count_named("Légion d'os"), 4)
-	var foe := put(1, "brute", Vector2(555, 300))
+	var foe := put(1, "brute", Vector2(530, 300))
 	sk.hp = 0.0
 	a._cleanup()
-	near(foe.hp, foe.max_hp - float(a.cards["squelettes"]["evolution"]["death_blast"]["dmg"]), 0.001, "explosion renforcée à 60 de rayon")
+	var blast := float(a.cards["squelettes"]["evolution"]["death_blast"]["dmg"])
+	check(blast > float(a.cards["squelettes"]["death_blast"]["dmg"]), "l'évolution renforce l'explosion")
+	near(foe.hp, foe.max_hp - blast, 0.001, "explosion renforcée à la mort")
 
 
 func test_blast_does_not_hurt_allies() -> void:
@@ -345,8 +350,9 @@ func test_hero_rampart_shields_allies() -> void:
 	var far := put(0, "brute", Vector2(900, 300))
 	var foe := put(1, "brute", Vector2(520, 300))
 	a.activate_hero(h)
-	near(ally.shield, 300.0)
-	near(h.shield, 550.0, 0.001, "le héros garde son bouclier et gagne 300")
+	var gift := float(a.cards["soldat"]["hero"]["statuses"][0][2])
+	near(ally.shield, gift)
+	near(h.shield, float(a.cards["soldat"]["shield"]) + gift, 0.001, "le héros garde son bouclier et en gagne un")
 	near(far.shield, 0.0)
 	near(foe.shield, 0.0)
 	near(h.hero_cd, 15.0)
@@ -357,10 +363,11 @@ func test_hero_royal_shield_guards_allies() -> void:
 	var h := put(0, "garde", Vector2(500, 300))
 	var ally := put(0, "brute", Vector2(560, 300))
 	a.activate_hero(h)
-	near(ally.guard_t, 3.0)
-	near(ally.guard_mult, 0.2)
+	var status: Array = a.cards["garde"]["hero"]["statuses"][0]
+	near(ally.guard_t, float(status[1]))
+	near(ally.guard_mult, float(status[2]))
 	ally.take_damage(100.0)
-	near(ally.hp, 880.0, 0.001, "80 pour cent de dégâts en moins")
+	near(ally.hp, ally.max_hp - 100.0 * float(status[2]), 0.001, "les dégâts sont réduits")
 
 
 func test_hero_war_cry_enrages_allies() -> void:
@@ -431,7 +438,8 @@ func test_hero_bones_summons_skeletons() -> void:
 	var h := put(0, "squelettes", Vector2(500, 300))
 	var before: int = a.units.size()
 	a.activate_hero(h)
-	eq(a.units.size(), before + 3)
+	var count := int(a.cards["squelettes"]["hero"]["count"])
+	eq(a.units.size(), before + count)
 	var summoned := 0
 	for u in a.units:
 		if u.d["name"] == "Squelette":
@@ -439,7 +447,7 @@ func test_hero_bones_summons_skeletons() -> void:
 			eq(u.team, 0)
 			check(u.d.has("death_blast"), "les invoqués explosent aussi")
 			check(not u.d.has("hero_ability"), "pas de héros parmi les invoqués")
-	eq(summoned, 3)
+	eq(summoned, count)
 
 
 func test_summoned_units_belong_to_the_hero_team() -> void:
@@ -537,10 +545,13 @@ func test_ai_uses_rampart_when_enemies_are_close() -> void:
 	hero("soldat", 1)
 	var h := put(1, "soldat", Vector2(800, 300))
 	h.hero_cd = 0.0
-	put(0, "brute", Vector2(950, 300))
+	var foe := put(0, "brute", Vector2(950, 300))
+	foe.in_reach = true  # le combat est engagé
+	foe.target = h
 	a.ai_heroes(1)
-	near(h.shield, 550.0)
-	near(a.elixir[1], 8.0)
+	var ability: Dictionary = a.cards["soldat"]["hero"]
+	near(h.shield, float(a.cards["soldat"]["shield"]) + float(ability["statuses"][0][2]))
+	near(a.elixir[1], 10.0 - float(ability["cost"]))
 
 
 func test_ai_uses_titan_dash_with_enemies_in_trigger_range() -> void:

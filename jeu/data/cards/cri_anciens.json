@@ -17,9 +17,9 @@
 	"zone_haste": 1.63,
 	"evolution": {
 		"cycles": 1,
-		"zone_radius": 215,
-		"area": 215,
-		"zone_time": 9.5
+		"zone_radius": 190,
+		"area": 190,
+		"zone_time": 7.5
 	},
 	"hero": {
 		"ability": "stasis",

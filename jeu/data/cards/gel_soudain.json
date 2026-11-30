@@ -16,15 +16,15 @@
 	"zone_slow": 0.2,
 	"evolution": {
 		"cycles": 1,
-		"zone_radius": 130,
-		"zone_time": 4.5
+		"zone_radius": 110,
+		"zone_time": 3.4
 	},
 	"hero": {
 		"ability": "stasis",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 0,
 		"radius": 100,
-		"time": 1.5,
+		"time": 1.6,
 		"mark_time": 6
 	},
 	"zone_dps": 40,

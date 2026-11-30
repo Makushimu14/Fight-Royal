@@ -43,6 +43,14 @@ var haste_t := 0.0
 var haste_mult := 1.0
 var rage_t := 0.0
 var rage_mult := 1.0
+# Effets chiffrés en cours, chacun avec sa durée : nom -> [[valeur, temps restant], …].
+# Les champs « *_mult » et « *_t » ci-dessus reflètent le plus fort et le temps qu'il lui reste.
+var _effects := {}
+# nom -> [préfixe des champs, valeur sans effet, true si la plus petite valeur est la plus forte]
+const VALUED_EFFECTS := {
+	"slow": ["slow", 1.0, true], "guard": ["guard", 1.0, true], "haste": ["haste", 1.0, false],
+	"rage": ["rage", 1.0, false], "vulnerable": ["vuln", 0.0, false],
+}
 var frenzy_hits := 0
 var attack_count := 0
 var stealthed := false  # furtif : ni les troupes ni les tours ne le voient tant qu'il n'a pas frappé
@@ -259,32 +267,56 @@ func add_shield(amount: float) -> void:
 
 
 func apply_status(kind: String, dur: float, val: float = 1.0) -> void:
+	if VALUED_EFFECTS.has(kind):
+		_add_effect(kind, dur, val)
+		return
 	match kind:
-		"slow":
-			if slow_t <= 0.0:
-				slow_mult = val
-			else:
-				slow_mult = minf(slow_mult, val)
-			slow_t = maxf(slow_t, dur)
 		"stun":
 			stun_t = maxf(stun_t, dur)
 			reset_aggro()
 		"root":
 			root_t = maxf(root_t, dur)
-		"vulnerable":
-			vuln_mult = maxf(vuln_mult, val) if vuln_t > 0.0 else val
-			vuln_t = maxf(vuln_t, dur)
-		"guard":
-			guard_mult = minf(guard_mult, val) if guard_t > 0.0 else val
-			guard_t = maxf(guard_t, dur)
-		"haste":
-			haste_mult = maxf(haste_mult, val) if haste_t > 0.0 else val
-			haste_t = maxf(haste_t, dur)
-		"rage":
-			rage_mult = maxf(rage_mult, val) if rage_t > 0.0 else val
-			rage_t = maxf(rage_t, dur)
 		"shield":
 			add_shield(val)
+
+
+# Une même valeur réappliquée prolonge l'effet ; une autre valeur s'ajoute à côté, avec sa propre durée.
+func _add_effect(kind: String, dur: float, val: float) -> void:
+	var list: Array = _effects.get(kind, [])
+	var known := false
+	for e in list:
+		if is_equal_approx(e[0], val):
+			e[1] = maxf(e[1], dur)
+			known = true
+			break
+	if not known:
+		list.append([val, dur])
+	_effects[kind] = list
+	_refresh_effect(kind)
+
+
+func _tick_effects(delta: float) -> void:
+	for kind in _effects.keys():
+		var list: Array = _effects[kind]
+		for k in range(list.size() - 1, -1, -1):
+			list[k][1] -= delta
+			if list[k][1] <= 0.000001:
+				list.remove_at(k)
+		_refresh_effect(kind)
+
+
+# Seul le plus fort des effets en cours agit (ils ne s'additionnent pas).
+func _refresh_effect(kind: String) -> void:
+	var info: Array = VALUED_EFFECTS[kind]
+	var value: float = info[1]
+	var left := 0.0
+	for e in _effects.get(kind, []):
+		var stronger: bool = e[0] < value if info[2] else e[0] > value
+		if left <= 0.0 or stronger:
+			value = e[0]
+			left = e[1]
+	set(info[0] + "_mult", value)
+	set(info[0] + "_t", left)
 
 
 # Multiplicateur de vitesse d'attaque dû à la frénésie : monte à chaque coup jusqu'au plafond.
@@ -379,21 +411,9 @@ func tick(delta: float) -> void:
 	move_amt = move_toward(move_amt, 1.0 if moved else 0.0, delta * 8.0)
 	hit_t = maxf(0.0, hit_t - delta)
 	hero_cd = maxf(0.0, hero_cd - delta)
-	slow_t = maxf(0.0, slow_t - delta)
 	stun_t = maxf(0.0, stun_t - delta)
 	root_t = maxf(0.0, root_t - delta)
-	vuln_t = maxf(0.0, vuln_t - delta)
-	guard_t = maxf(0.0, guard_t - delta)
-	haste_t = maxf(0.0, haste_t - delta)
-	rage_t = maxf(0.0, rage_t - delta)
-	if vuln_t <= 0.0:
-		vuln_mult = 0.0
-	if guard_t <= 0.0:
-		guard_mult = 1.0
-	if haste_t <= 0.0:
-		haste_mult = 1.0
-	if rage_t <= 0.0:
-		rage_mult = 1.0
+	_tick_effects(delta)
 	idle_t += delta
 	# Le bouclier se reforme après un moment sans dégâts (évolution de la Sentinelle).
 	var reform := float(d.get("shield_regen", 0.0))

@@ -24,22 +24,22 @@
 	"evolution": {
 		"cycles": 1,
 		"guard_aura": {
-			"radius": 150,
-			"mult": 0.75
+			"radius": 120,
+			"mult": 0.81
 		}
 	},
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Bouclier du roi",
-		"cost": 2,
+		"cost": 3,
 		"cooldown": 18,
 		"radius": 130,
 		"trigger_radius": 200,
 		"statuses": [
 			[
 				"guard",
-				3.0,
-				0.2
+				2.3,
+				0.39
 			]
 		]
 	}

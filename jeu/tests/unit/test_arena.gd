@@ -297,7 +297,7 @@ func test_evolution_cycle() -> void:
 	check(a.evo_ready(0, "gardien_mousse"), "évolution prête après un cycle")
 	var u2 := put(0, "gardien_mousse", Vector2(300, 200))
 	check(u2.d.get("evolved", false), "deuxième déploiement évolué")
-	eq(float(u2.d["regen"]), 60.0, "l'évolution modifie la régénération")
+	eq(float(u2.d["regen"]), float(a.cards["gardien_mousse"]["evolution"]["regen"]), "l'évolution modifie la régénération")
 	check(not a.evo_ready(0, "gardien_mousse"), "le compteur repart à zéro")
 	var u3 := put(0, "gardien_mousse", Vector2(300, 300))
 	check(not u3.d.get("evolved", false), "retour à la forme normale")

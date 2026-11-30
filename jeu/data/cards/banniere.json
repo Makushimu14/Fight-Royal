@@ -24,8 +24,8 @@
 	"evolution": {
 		"cycles": 1,
 		"haste_aura": {
-			"radius": 150,
-			"mult": 1.4
+			"radius": 195,
+			"mult": 1.55
 		}
 	},
 	"hero": {

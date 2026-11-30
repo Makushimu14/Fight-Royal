@@ -50,6 +50,15 @@ def split_blocks(blocks, workers):
     return out
 
 
+def forms_argument(forms):
+    """Option du jeu pour les formes jouées : True (évolutions et héros), "evo" ou "hero"."""
+    if forms is True:
+        return "--forms"
+    if forms not in ("evo", "hero"):
+        raise ValueError("formes inconnues : %r" % (forms,))
+    return "--forms=%s" % forms
+
+
 def run(matches, workers, seed, godot, step=None, adjust=None, forms=False, level=1, quiet=False, ai="difficile", duel=None, profiles=None):
     """Joue au moins `matches` matchs et renvoie la liste des résultats."""
     info = load_cards()
@@ -73,7 +82,7 @@ def run(matches, workers, seed, godot, step=None, adjust=None, forms=False, leve
             if adjust:
                 cmd.append("--adjust=%s" % os.path.abspath(adjust))
             if forms:
-                cmd.append("--forms")
+                cmd.append(forms_argument(forms))
             procs.append((subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), out, log, count))
         for proc, out, log, count in procs:
             proc.wait()
@@ -101,7 +110,8 @@ def main():
     parser.add_argument("--graine", type=int, default=1)
     parser.add_argument("--pas", type=float, default=None, help="durée simulée d'une étape, en secondes (défaut 1/15)")
     parser.add_argument("--niveau", type=int, default=1)
-    parser.add_argument("--formes", action="store_true", help="toutes les cartes avec évolution et héros")
+    parser.add_argument("--formes", nargs="?", const=True, default=False, choices=["evo", "hero"],
+                        help="evo : toutes les cartes avec leur évolution ; hero : avec leur héros ; sans valeur : les deux")
     parser.add_argument("--reglages", help="fichier JSON {carte: facteur} à essayer sans modifier les fiches")
     parser.add_argument("--sortie", help="écrit le résumé en JSON")
     parser.add_argument("--ia", default="difficile", choices=["facile", "normale", "difficile"], help="IA des deux camps")

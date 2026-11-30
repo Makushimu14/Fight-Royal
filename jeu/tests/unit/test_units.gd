@@ -179,7 +179,8 @@ func test_evolved_guardian_heals_allies() -> void:
 	ally.hp = 100.0
 	check(g.d.get("evolved", false), "gardien évolué")
 	g.tick(1.0)
-	near(ally.hp, 130.0, 0.01, "60 x 0,5 par seconde")
+	var evo: Dictionary = a.cards["gardien_mousse"]["evolution"]
+	near(ally.hp, 100.0 + float(evo["regen"]) * 0.5, 0.01, "l'allié reçoit la moitié de la régénération")
 
 
 func test_splash_damages_neighbours() -> void:
@@ -219,7 +220,7 @@ func test_evolved_alchemist_leaves_puddle() -> void:
 	alch.target = foe
 	alch._attack()
 	eq(a.zones.size(), zones_before + 1, "flaque créée")
-	near(float(a.zones.back().dps), 35.0)
+	near(float(a.zones.back().dps), float(a.cards["alchimiste"]["evolution"]["puddle"]["dps"]))
 
 
 func test_trail_leaves_fire_zones() -> void:
@@ -486,6 +487,8 @@ func test_ai_uses_hero_abilities() -> void:
 	var h := put(1, "roi_fantome", Vector2(700, 300))
 	h.hero_cd = 0.0
 	var foe := put(0, "brute", Vector2(760, 300))
+	foe.in_reach = true  # l'ennemi frappe le héros
+	foe.target = h
 	a.elixir[1] = 10.0
 	a.ai_heroes(1)
 	near(foe.stun_t, 2.0)
@@ -601,7 +604,7 @@ func test_spell_hero_mark_stasis() -> void:
 	a.spawn(0, "vague_temporelle", Vector2(500, 300))
 	a.elixir[0] = 5.0
 	a._try_hero_click(Vector2(505, 300))
-	near(foe.stun_t, 1.0)
+	near(foe.stun_t, float(a.cards["vague_temporelle"]["hero"]["time"]))
 
 
 func test_spell_hero_mark_expires() -> void:

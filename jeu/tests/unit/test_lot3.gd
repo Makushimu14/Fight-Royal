@@ -59,7 +59,8 @@ func test_lutins_come_in_a_swarm_that_grows_with_evolution() -> void:
 	a.evo_prog[0]["lutins"] = 1
 	a.units.clear()
 	a.spawn(0, "lutins", Vector2(300, 300))
-	eq(a.units.size(), 6, "6 lutins en évolution")
+	eq(a.units.size(), int(a.cards["lutins"]["evolution"]["count"]), "essaim évolué")
+	check(a.units.size() > 4, "l'évolution grossit l'essaim")
 
 
 func test_forgeron_has_a_shield_that_reforms_when_evolved() -> void:

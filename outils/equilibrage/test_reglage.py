@@ -50,6 +50,12 @@ class ScaleTest(unittest.TestCase):
         out = reglage.scale({"regen": 70.0, "regen_share": 110, "evolution": {"regen": 110.0}}, 0.5)
         self.assertEqual((out["regen"], out["regen_share"], out["evolution"]["regen"]), (35, 110, 55))
 
+    def test_a_recipe_can_replace_the_hero_ability(self):
+        card = {"hp": 100, "hero": {"ability": "snipe", "cost": 2, "dmg": 700}}
+        out = reglage.correct(card, {"hero": {"ability": "snipe", "cost": 2, "dmg": 335}})
+        self.assertEqual(out, {"hp": 100, "hero": {"ability": "snipe", "cost": 2, "dmg": 335}})
+        self.assertEqual(card["hero"]["dmg"], 700)
+
 
 class NextFactorTest(unittest.TestCase):
     def test_in_target_does_not_move(self):
@@ -76,6 +82,11 @@ class RecipeTest(unittest.TestCase):
         self.assertEqual(out, {"echo_frac": 0.85, "evolution": {"cycles": 1, "echo_frac": 0.95}})
         self.assertEqual(card["evolution"]["echo_frac"], 0.75)
 
+    def test_an_evolution_block_can_replace_the_whole_one(self):
+        card = {"hp": 100, "evolution": {"cycles": 1, "count": 4, "death_blast": {"dmg": 56}}}
+        out = reglage.correct(card, {"evolution": {"cycles": 1, "count": 4}})
+        self.assertEqual(out["evolution"], {"cycles": 1, "count": 4})
+        self.assertIn("death_blast", card["evolution"])
 
 if __name__ == "__main__":
     unittest.main()

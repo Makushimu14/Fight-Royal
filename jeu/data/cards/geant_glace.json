@@ -33,7 +33,8 @@
 			"radius": 110,
 			"time": 5.0,
 			"slow": 0.45
-		}
+		},
+		"hp": 3200
 	},
 	"hero": {
 		"ability": "blizzard",

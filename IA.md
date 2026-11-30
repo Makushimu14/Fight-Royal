@@ -27,13 +27,37 @@ En entraînement, le niveau change aussi celui des cartes adverses (-2, égal, +
 5. **Attaque** : elle garde son élixir, vise la tour la plus faible, fait partir les colosses de l'arrière, attaque en vagues et soutient ses troupes ; elle attaque davantage en fin de match.
 6. **Départage** : à couronnes égales, la tour la plus faible décide du match. L'IA donne plus de valeur aux dégâts de sort sur la tour adverse la plus faible, ajoute un bonus en fin de match au sort qui la fait passer devant, évite de réveiller la tour du roi (elle ne compte que très abîmée), et, quand elle mène en fin de match, défend d'abord le côté de sa tour de princesse la plus faible. Les IA normale et difficile le font ; sur 6 000 matchs, cette version a battu la précédente dans 66,4 % des cas (± 1,2).
 
-Les capacités de héros sont déclenchées comme auparavant, à tous les niveaux.
+Les capacités de héros suivent les mêmes règles à tous les niveaux (voir ci-dessous).
+
+## Les niveaux des cartes
+
+Les IA tactiques lisent chaque carte de leur main **à son niveau réel**, équilibrage de saison compris (`card_for` dans `main.gd`). Leurs repères (« beaucoup de points de vie », « assez résistante pour une tour »...) sont rapportés à la puissance du camp, c'est-à-dire à son niveau de roi : une carte au-dessus de ce niveau est jugée plus forte.
+
+À niveaux égaux, une partie de haut niveau se joue donc comme une partie de niveau 1 (les règles du jeu sont elles aussi proportionnelles). Vérifié le 29/11/2026 sur 1 008 matchs entre IA difficiles : au niveau 11, tous sont identiques à ceux du niveau 1 ; au niveau 7, 1 003 ont le même vainqueur (de rares écarts, probablement dus aux arrondis). Avant cette correction, l'IA lisait les valeurs du niveau 1 et le vainqueur changeait dans 40 % des matchs au niveau 11.
 
 ## Tactiques contre les tours
 
 Une tour garde sa cible tant qu'elle n'est pas paralysée. Les IA normale et difficile s'en servent :
 - **Attirer la tour** : elles ouvrent l'attaque avec une troupe résistante (1 100 PV et plus), retiennent les fragiles, et envoient les renforts derrière elle dès qu'une tour la prend pour cible.
 - **Paralyser la tour** : un sort étourdissant vaut davantage quand il arrête les tirs sur leurs troupes. Un étourdissement ou un éclair vaut aussi davantage quand il fait lâcher une troupe fragile à la tour au profit d'une troupe résistante plus proche.
+
+## Capacités de héros (`jeu/scripts/hero_brain.gd`)
+
+L'IA ne dépense son élixir que si la capacité rapporte quelque chose à cet instant. Les zones testées sont celles où la capacité agit réellement.
+
+| Capacité | L'IA l'utilise… |
+|---|---|
+| Dégâts | sur au moins deux ennemis, ou sur un seul qu'elle achève ou qui attaque une de ses tours |
+| Paralysie, immobilisation, poussée, zone qui dure | sur au moins deux ennemis, ou sur un seul qui attaque une de ses troupes ou de ses tours |
+| Tir de précision | si au moins la moitié de ses dégâts sert |
+| Renfort | quand un des alliés concernés combat (il frappe un ennemi, ou une troupe ou une tour le frappe) |
+| Hâte seule | tant qu'un des alliés concernés ne combat pas : elle n'accélère que le déplacement |
+| Soin | quand un allié de la zone est sous 75 % de ses points de vie |
+| Invocation, clone | dès qu'un ennemi approche |
+
+Un ennemi déjà paralysé ne compte pas pour une paralysie ; un ennemi déjà paralysé ou immobilisé ne compte pas pour une immobilisation. Ainsi la marque d'un sort qui paralyse (Hiver éternel) attend la fin de la paralysie du sort.
+
+Avant ces règles (29/11/2026), l'IA activait toute capacité dès qu'un ennemi était assez proche : les neuf héros les plus faibles faisaient tous mieux quand elle ne s'en servait jamais. Avec elles, sur 24 000 matchs entre héros, les héros hors de la zone 44–56 passent de 21 à 16 : la Pluie de flèches des Archers (43,4 → 48,8) et le Marais gluant (43,4 → 44,6) reviennent dans la zone, mais sept héros restent trop faibles. Leur capacité a ensuite été réglée (voir EQUILIBRAGE.md).
 
 ## L'apprentissage (`outils/apprentissage`)
 
@@ -62,4 +86,4 @@ Le choix du deck n'est pas encore appris : il est tiré au hasard (avec une pré
 
 ## Tests
 
-`jeu/tests/unit/test_ai_brain.gd` : défense, placement, sorts, patience, attaque, niveaux, et deux affrontements réels vérifiant que la difficile et la normale battent la facile. `test_ai_tactics.gd` : les tactiques contre les tours. `outils/apprentissage/test_apprentissage.py` : la recherche, et l'accord entre ses valeurs de départ et celles du jeu.
+`jeu/tests/unit/test_ai_brain.gd` : défense, placement, sorts, patience, attaque, niveaux, et deux affrontements réels vérifiant que la difficile et la normale battent la facile. `test_ai_tactics.gd` : les tactiques contre les tours. `test_ai_levels.gd` : l'IA aux niveaux élevés. `test_hero_ai.gd` : les capacités de héros. `outils/apprentissage/test_apprentissage.py` : la recherche, et l'accord entre ses valeurs de départ et celles du jeu.

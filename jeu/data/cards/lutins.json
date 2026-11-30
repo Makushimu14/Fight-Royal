@@ -4,8 +4,8 @@
 	"rarity": "commune",
 	"type": "troop",
 	"cost": 3,
-	"hp": 110,
-	"dmg": 55,
+	"hp": 120,
+	"dmg": 59,
 	"range": 8,
 	"speed": 75,
 	"atk_speed": 0.9,
@@ -19,7 +19,7 @@
 	],
 	"evolution": {
 		"cycles": 1,
-		"count": 6
+		"count": 5
 	},
 	"hero": {
 		"ability": "volley",
