@@ -35,7 +35,7 @@
 	"hero": {
 		"ability": "inferno",
 		"name": "Bûcher",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 90,
 		"time": 3.0,

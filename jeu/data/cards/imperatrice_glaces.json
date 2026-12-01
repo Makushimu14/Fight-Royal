@@ -37,7 +37,7 @@
 	"hero": {
 		"ability": "blizzard",
 		"name": "Hiver royal",
-		"cost": 3,
+		"cost": 2,
 		"cooldown": 20,
 		"radius": 170,
 		"time": 2.2

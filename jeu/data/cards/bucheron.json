@@ -31,7 +31,7 @@
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Coupe franche",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 40,
 		"trigger_radius": 200,

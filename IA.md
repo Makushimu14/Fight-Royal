@@ -75,7 +75,18 @@ Ces règles ne suffisaient pas : l'IA payait environ 21 capacités par match. À
 
 Les capacités sont puissantes quand elles sont gratuites, mais à leur prix elles rapportent le plus souvent moins que les cartes que le même élixir permettrait de jouer. Les exaltations d'alliés pesaient le plus : seules, elles faisaient tomber le camp à 36,1 %.
 
-**La correction supprime le désavantage, sans donner aux héros un avantage net** (les évolutions, au même test : 66,0 %). Prix essayés au banc, **sans modifier les cartes**, avec la nouvelle IA : chaque capacité à 1 élixir de moins, jusqu'à 59,1 % ± 2,0 ; toutes à 1 élixir, jusqu'à 60,5 % ± 2,0 (exigence 2,5 dans les deux cas). Le prix reste à décider. L'équilibrage des héros entre eux, mesuré avec l'ancienne IA, est à revérifier ensuite.
+**La correction supprime le désavantage, sans donner aux héros un avantage net** (les évolutions, au même test : 66,0 %). Prix essayés au banc, **sans modifier les cartes**, avec la nouvelle IA : chaque capacité à 1 élixir de moins, jusqu'à 59,1 % ± 2,0 ; toutes à 1 élixir, jusqu'à 60,5 % ± 2,0 (exigence 2,5 dans les deux cas).
+
+**Décision : chaque capacité coûte 1 élixir de moins** (au moins 1). Avec les nouveaux prix, l'exigence de l'IA a été remesurée (3 840 matchs par réglage, ± 1,6) :
+
+| Exigence (gain ≥ N fois le coût) | Activations par match | Victoires du camp tout en héros |
+|---|---|---|
+| 1,5 | 14,2 | 57,4 % |
+| **2,0 (gardée)** | 10,4 | **59,6 %** |
+| 2,5 | 7,4 | 58,8 % |
+| 3,0 | 5,3 | 60,0 % |
+
+Les écarts sont inférieurs à la précision de la mesure : l'exigence reste à 2,0. Les héros ont ensuite été rééquilibrés entre eux (voir EQUILIBRAGE.md). Avec les valeurs finales, le camp tout en héros gagne **57,7 %** des matchs (± 1,6, 10,1 activations par match) : les héros apportent un avantage réel, plus modéré que celui des évolutions.
 
 Limites : l'estimation du gain est faite à la main et n'a pas été apprise capacité par capacité ; elle ne dit rien de leur intérêt pour un joueur humain, qui choisit mieux son moment.
 

@@ -465,10 +465,10 @@ func test_hero_click_spends_elixir_once_per_cooldown() -> void:
 	var foe := put(1, "brute", Vector2(560, 300))
 	a.elixir[0] = 5.0
 	check(a._try_hero_click(Vector2(502, 302)), "clic sur le héros")
-	near(a.elixir[0], 3.0)
+	near(a.elixir[0], 5.0 - float(a.cards["roi_fantome"]["hero"]["cost"]))
 	near(foe.stun_t, 2.0)
 	check(a._try_hero_click(Vector2(502, 302)), "clic pendant la recharge capté")
-	near(a.elixir[0], 3.0, 0.001, "rien dépensé pendant la recharge")
+	near(a.elixir[0], 5.0 - float(a.cards["roi_fantome"]["hero"]["cost"]), 0.001, "rien dépensé pendant la recharge")
 	check(not a._try_hero_click(Vector2(900, 100)), "clic dans le vide")
 
 
@@ -476,9 +476,10 @@ func test_hero_click_needs_elixir() -> void:
 	hero("roi_fantome")
 	var h := put(0, "roi_fantome", Vector2(500, 300))
 	h.hero_cd = 0.0
-	a.elixir[0] = 1.0
+	var short := float(a.cards["roi_fantome"]["hero"]["cost"]) - 0.5  # juste pas assez
+	a.elixir[0] = short
 	a._try_hero_click(Vector2(500, 300))
-	near(a.elixir[0], 1.0)
+	near(a.elixir[0], short)
 	near(h.hero_cd, 0.0, 0.001, "capacité non utilisée")
 
 
@@ -498,7 +499,7 @@ func test_ai_uses_hero_abilities() -> void:
 	a.elixir[1] = 10.0
 	a.ai_heroes(1)
 	near(foe.stun_t, 2.0)
-	near(a.elixir[1], 8.0)
+	near(a.elixir[1], 10.0 - float(a.cards["roi_fantome"]["hero"]["cost"]))
 
 
 # ---------- Sorts ----------
@@ -597,7 +598,7 @@ func test_spell_hero_mark_burst() -> void:
 	var hp: float = foe.hp
 	a.elixir[0] = 5.0
 	check(a._try_hero_click(Vector2(505, 300)), "clic sur la zone")
-	near(a.elixir[0], 3.0)
+	near(a.elixir[0], 5.0 - float(a.cards["eclair_chaine"]["hero"]["cost"]))
 	near(hp - foe.hp, 200.0, 0.01, "frappe de zone de 200")
 	near(foe.stun_t, 0.8)
 	for z in a.zones:

@@ -27,7 +27,7 @@
 	"hero": {
 		"ability": "impulse",
 		"name": "Coup de masse",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 15,
 		"radius": 110,
 		"push": 90

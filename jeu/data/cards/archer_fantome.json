@@ -30,7 +30,7 @@
 	"hero": {
 		"ability": "volley",
 		"name": "Pluie spectrale",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 14,
 		"radius": 120,
 		"dmg": 160

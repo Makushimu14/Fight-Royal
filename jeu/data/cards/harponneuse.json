@@ -25,7 +25,7 @@
 	"hero": {
 		"ability": "roots",
 		"name": "Filet lesté",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 120,
 		"time": 2.0

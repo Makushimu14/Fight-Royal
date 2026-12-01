@@ -22,9 +22,9 @@
 	"hero": {
 		"ability": "burst",
 		"radius": 70,
-		"dmg": 150,
-		"time": 0.6,
-		"cost": 2,
+		"dmg": 64,
+		"time": 0.3,
+		"cost": 1,
 		"cooldown": 0,
 		"mark_time": 6
 	},

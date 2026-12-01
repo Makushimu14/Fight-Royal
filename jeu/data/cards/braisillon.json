@@ -34,7 +34,7 @@
 	},
 	"hero": {
 		"ability": "inferno",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 14,
 		"radius": 110,
 		"time": 3.5,

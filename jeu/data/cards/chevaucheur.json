@@ -24,7 +24,7 @@
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Charge électrique",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 5,
 		"trigger_radius": 250,

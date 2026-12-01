@@ -44,7 +44,7 @@
 	"hero": {
 		"ability": "summon",
 		"name": "Mobilisation",
-		"cost": 3,
+		"cost": 2,
 		"cooldown": 20,
 		"radius": 160,
 		"count": 3,

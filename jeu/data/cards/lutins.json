@@ -24,7 +24,7 @@
 	"hero": {
 		"ability": "volley",
 		"name": "Piqué général",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 14,
 		"radius": 110,
 		"dmg": 120

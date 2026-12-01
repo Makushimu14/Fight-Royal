@@ -31,7 +31,7 @@
 	"hero": {
 		"ability": "snipe",
 		"name": "Coup du dragon",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 110,
 		"dmg": 355

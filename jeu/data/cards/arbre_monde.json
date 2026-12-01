@@ -36,7 +36,7 @@
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Sève sacrée",
-		"cost": 3,
+		"cost": 2,
 		"cooldown": 22,
 		"radius": 180,
 		"trigger_radius": 200,

@@ -31,7 +31,7 @@
 	"hero": {
 		"ability": "summon",
 		"name": "Appel des os",
-		"cost": 3,
+		"cost": 2,
 		"cooldown": 16,
 		"radius": 150,
 		"count": 2,

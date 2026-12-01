@@ -24,7 +24,7 @@
 		"ability": "stasis",
 		"radius": 120,
 		"time": 1.2,
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 0,
 		"mark_time": 6
 	},

@@ -22,7 +22,7 @@
 	"hero": {
 		"ability": "fire_burst",
 		"name": "Explosion de braises",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 0,
 		"radius": 130,
 		"dmg": 220,

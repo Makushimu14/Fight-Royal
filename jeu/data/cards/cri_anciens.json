@@ -23,7 +23,7 @@
 	},
 	"hero": {
 		"ability": "stasis",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 0,
 		"radius": 130,
 		"time": 1.3,

@@ -42,7 +42,7 @@
 	"hero": {
 		"ability": "summon",
 		"name": "Armée des morts",
-		"cost": 3,
+		"cost": 2,
 		"cooldown": 20,
 		"radius": 150,
 		"count": 5,
