@@ -119,8 +119,50 @@ python outils/decks/analyse.py apprentissage.jsonl verification.jsonl --rapport 
 - Les paires aident ensemble à prévoir, mais chaque paire prise seule reste incertaine.
 - Les 11 bâtiments sont en moyenne plus faibles que les troupes et les sorts dans ces matchs.
 
-Limites : formes normales et niveau 1 seulement, contre la même IA ; un deck construit exprès pour être fort n'a pas encore été essayé. La force des cartes change à chaque rééquilibrage : l'analyse est alors à refaire.
+Limites de cette mesure : formes normales et niveau 1 seulement, contre la même IA. La force des cartes change à chaque rééquilibrage : l'analyse est alors à refaire.
+
+### Construire un deck (`jeu/scripts/deck_builder.gd`)
+
+Deuxième étape. Le constructeur cherche dans une collection le deck de plus grande valeur d'après un modèle : force de chaque carte, niveau, évolution et héros débloqués, et selon le modèle composition et paires. Il part des meilleures cartes puis échange une carte à la fois tant que le deck y gagne ; il repart aussi des paires les plus prometteuses, qu'un échange à la fois ne réunirait pas. Pour varier d'un match à l'autre, chaque carte reçoit un bonus ou malus tiré au hasard (réglage « variété »). **Aucune partie du jeu ne l'utilise encore.**
+
+Pour apprendre ce que valent un niveau et les formes, des matchs tirent au hasard le niveau (1 à 6) et les formes de chaque carte :
+
+```powershell
+python outils/equilibrage/banc.py --mix --matchs 16000 --graine 9001 --bruts mix_apprentissage.jsonl
+```
+
+```powershell
+python outils/equilibrage/banc.py --mix --matchs 4000 --graine 9101 --bruts mix_verification.jsonl
+```
+
+```powershell
+python outils/decks/modele.py --apprentissage apprentissage.jsonl mix_apprentissage.jsonl --verification verification.jsonl mix_verification.jsonl --dossier modeles
+```
+
+La comparaison donne la même collection au constructeur et à la méthode actuelle, puis fait s'affronter leurs decks deux fois en échangeant les camps (`jeu/tools/deck_bench.gd`) :
+
+```powershell
+python outils/decks/comparer.py modeles/modele_paires.json --scenario complet --variete 0.1 --essais 1500 --graine 31001
+```
+
+**Résultat du 01/12/2026**, les 100 cartes au niveau 1 sans formes (la méthode actuelle y tire au hasard), IA difficile des deux côtés, 3 000 matchs par ligne :
+
+| Modèle | Variété | Le deck construit gagne | Cartes communes à deux decks successifs |
+|---|---|---|---|
+| Force des cartes | 0,1 | 75,9 % ± 1,6 | 2,0 sur 8 |
+| Avec la composition | 0,1 | 77,2 % ± 1,6 | 2,0 sur 8 |
+| Avec la composition et les paires | 0,1 | **87,2 % ± 1,2** | 2,0 sur 8 |
+| Force des cartes | 0,25 | 65,0 % ± 1,8 | 1,0 sur 8 |
+| Avec la composition | 0,25 | 67,1 % ± 1,8 | 1,0 sur 8 |
+| Avec la composition et les paires | 0,25 | 75,2 % ± 1,7 | 1,0 sur 8 |
+
+- Les paires apportent bien plus en match que ce que leur faible gain de prévision laissait penser. L'écart entre composition et force seule reste dans la marge.
+- La variété se règle : plus elle est grande, plus les decks changent et plus ils sont faibles.
+- Avec les paires, la construction prend 2 à 3 secondes (mesuré avec 12 processus en parallèle), contre environ 0,1 seconde sans elles : à accélérer avant tout usage dans le jeu.
+- **Pas encore mesuré :** la comparaison avec des collections de joueurs (niveaux et formes variés) face à `LeagueSim.build_deck`, ni le niveau de ces decks contre un joueur humain.
+
+**Défaut trouvé : l'IA et les héros.** Les modèles donnaient à un héros une valeur négative. Vérification à decks identiques, un camp avec toutes ses cartes dans une forme et l'autre en formes normales (2 880 matchs par cas, ± 1,8) : tout en héros, il gagne **19,6 %** des matchs quand l'IA utilise les capacités et 50,0 % quand elle ne les utilise jamais ; tout en évolution, 66,0 %. La dépense des capacités fait donc perdre l'IA, sans que ce test dise si c'est son jugement ou le prix des capacités. L'équilibrage des héros (héros contre héros) ne pouvait pas le voir. Tant que ce n'est pas corrigé, la comparaison avec des collections serait faussée : le constructeur éviterait les héros.
 
 ## Tests
 
-`jeu/tests/unit/test_ai_brain.gd` : défense, placement, sorts, patience, attaque, niveaux, et deux affrontements réels vérifiant que la difficile et la normale battent la facile. `test_ai_tactics.gd` : les tactiques contre les tours. `test_ai_levels.gd` : l'IA aux niveaux élevés. `test_hero_ai.gd` : les capacités de héros. `outils/apprentissage/test_apprentissage.py` : la recherche, et l'accord entre ses valeurs de départ et celles du jeu.
+`jeu/tests/unit/test_ai_brain.gd` : défense, placement, sorts, patience, attaque, niveaux, et deux affrontements réels vérifiant que la difficile et la normale battent la facile. `test_ai_tactics.gd` : les tactiques contre les tours. `test_ai_levels.gd` : l'IA aux niveaux élevés. `test_hero_ai.gd` : les capacités de héros. `test_deck_builder.gd` : le constructeur de decks. `test_deck_bench.gd` : la comparaison de deux façons de choisir un deck. `outils/decks/test_*.py` : l'analyse, les modèles exportés et le résumé des comparaisons. `outils/apprentissage/test_apprentissage.py` : la recherche, et l'accord entre ses valeurs de départ et celles du jeu.
