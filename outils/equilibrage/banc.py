@@ -59,7 +59,7 @@ def forms_argument(forms):
     return "--forms=%s" % forms
 
 
-def run(matches, workers, seed, godot, step=None, adjust=None, forms=False, level=1, quiet=False, ai="difficile", duel=None, profiles=None):
+def run(matches, workers, seed, godot, step=None, adjust=None, forms=False, level=1, quiet=False, ai="difficile", duel=None, profiles=None, mix=False):
     """Joue au moins `matches` matchs et renvoie la liste des résultats."""
     info = load_cards()
     per_block = matches_per_block(len(info)) * (2 if duel else 1)
@@ -83,6 +83,8 @@ def run(matches, workers, seed, godot, step=None, adjust=None, forms=False, leve
                 cmd.append("--adjust=%s" % os.path.abspath(adjust))
             if forms:
                 cmd.append(forms_argument(forms))
+            if mix:
+                cmd.append("--mix")
             procs.append((subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT), out, log, count))
         for proc, out, log, count in procs:
             proc.wait()
@@ -112,6 +114,8 @@ def main():
     parser.add_argument("--niveau", type=int, default=1)
     parser.add_argument("--formes", nargs="?", const=True, default=False, choices=["evo", "hero"],
                         help="evo : toutes les cartes avec leur évolution ; hero : avec leur héros ; sans valeur : les deux")
+    parser.add_argument("--mix", action="store_true",
+                        help="niveau et formes tirés au hasard pour chaque carte (outils/decks, écrire avec --bruts)")
     parser.add_argument("--reglages", help="fichier JSON {carte: facteur} à essayer sans modifier les fiches")
     parser.add_argument("--sortie", help="écrit le résumé en JSON")
     parser.add_argument("--ia", default="difficile", choices=["facile", "normale", "difficile"], help="IA des deux camps")
@@ -120,7 +124,7 @@ def main():
     parser.add_argument("--godot", default=os.environ.get("GODOT", DEFAULT_GODOT))
     args = parser.parse_args()
     results = run(args.matchs, args.processus, args.graine, args.godot, args.pas, args.reglages, args.formes, args.niveau,
-                  ai=args.ia, duel=args.duel)
+                  ai=args.ia, duel=args.duel, mix=args.mix)
     if args.duel:
         first, second = args.duel.split(",")
         rate, margin = stats.duel_rate(results)

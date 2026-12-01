@@ -39,7 +39,7 @@ ROLES = {
     "cheres": ("Cartes à 5 élixirs ou plus", 4),
 }
 COST_STEPS = (3.0, 3.5, 4.0, 4.5)
-RIDGES = {"cartes": 2.0, "composition": 5.0}
+RIDGES = {"cartes": 2.0, "composition": 5.0, "bonus": 0.1}
 PAIR_RIDGES = (60.0, 200.0, 600.0, 2000.0)
 
 
@@ -129,6 +129,24 @@ def deck_features(deck, cards, level):
     return out
 
 
+def stat_mult(level):
+    """Comme Profile.stat_mult dans le jeu : +10 % des statistiques de base par niveau."""
+    return 1.0 + 0.1 * (level - 1)
+
+
+def team_bonus(match, team):
+    """Valeur des niveaux et des formes du deck d'un camp, pour les matchs qui les précisent (banc.py --mix)."""
+    out = {}
+    if "levels" in match:
+        out["bonus:niveau"] = sum(math.log(stat_mult(level)) for level in match["levels"][team].values())
+    if "forms" in match:
+        # {carte: [évolution, héros]} ou {carte: {"evo", "hero"}}
+        owned = [(f["evo"], f["hero"]) if isinstance(f, dict) else tuple(f) for f in match["forms"][team].values()]
+        out["bonus:evo"] = float(sum(bool(e) for e, _ in owned))
+        out["bonus:hero"] = float(sum(bool(h) for _, h in owned))
+    return out
+
+
 def score_of(match):
     """Score du camp 0 : 1 victoire, 0 défaite, 0,5 égalité."""
     return 1.0 if match["winner"] == 0 else (0.0 if match["winner"] == 1 else 0.5)
@@ -140,7 +158,10 @@ def build_rows(matches, cards, level, index):
     names = []
     for m in matches:
         diff = dict(deck_features(m["decks"][0], cards, level))
-        for k, v in deck_features(m["decks"][1], cards, level).items():
+        diff.update(team_bonus(m, 0))
+        other = dict(deck_features(m["decks"][1], cards, level))
+        other.update(team_bonus(m, 1))
+        for k, v in other.items():
             diff[k] = diff.get(k, 0.0) - v
         names.append((diff, score_of(m)))
     if grow:
@@ -256,7 +277,7 @@ def train(matches, cards, level, pair_ridge=60.0):
     ridge = [0.0] * len(index)
     for name, i in index.items():
         kind = name.split(":", 1)[0]
-        ridge[i] = {"carte": RIDGES["cartes"], "compo": RIDGES["composition"], "paire": pair_ridge}[kind]
+        ridge[i] = {"carte": RIDGES["cartes"], "compo": RIDGES["composition"], "paire": pair_ridge, "bonus": RIDGES["bonus"]}[kind]
     return {"level": level, "index": index, "weights": fit(rows, ridge)}
 
 
@@ -463,6 +484,23 @@ def report(data):
     for weight, name in pairs[:10] + pairs[-5:]:
         lines.append("| %s | %s |" % (name[len("paire:"):].replace("+", " + "), ("%+.3f" % weight).replace(".", ",")))
     return "\n".join(lines) + "\n"
+
+
+def export_model(model, cards):
+    """Le modèle tel que le lit le constructeur de decks du jeu (jeu/scripts/deck_builder.gd)."""
+    def weight(name):
+        i = model["index"].get(name)
+        return 0.0 if i is None else round(model["weights"][i], 4)
+
+    out = {"level": weight("bonus:niveau"), "evo": weight("bonus:evo"), "hero": weight("bonus:hero"),
+           "cards": {cid: {"force": weight("carte:" + cid), "roles": sorted(roles_of(cards[cid]))} for cid in sorted(cards)},
+           "cost": [0.0, 0.0], "roles": {}, "pairs": {}}
+    if model["level"] in ("composition", "paires"):
+        out["cost"] = [weight("compo:coût moyen"), weight("compo:coût moyen²")]
+        out["roles"] = {role: [weight("compo:%s=%d" % (role, n)) for n in range(top + 1)] for role, (_, top) in ROLES.items()}
+    if model["level"] == "paires":
+        out["pairs"] = {name[len("paire:"):]: weight(name) for name in sorted(model["index"]) if name.startswith("paire:")}
+    return out
 
 
 def read_matches(path):

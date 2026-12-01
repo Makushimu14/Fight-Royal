@@ -196,14 +196,18 @@ func _ready_sim() -> void:
 	ranked = false
 	dmg_mult = {}
 	_build_towers()
+	# Réglages carte par carte, un dictionnaire par camp : « card_levels » {id: niveau} et « card_forms » {id: {evo, hero}}.
+	var card_levels: Array = sim_config.get("card_levels", [{}, {}])
+	var card_forms: Array = sim_config.get("card_forms", [{}, {}])
 	for t in 2:
 		var deck: Array = (sim_config["decks"][t] as Array).duplicate()
 		deck.shuffle()
 		for id in deck:
 			# « forms » : false (formes normales), "evo", "hero", ou true (les deux à la fois)
 			var mode := str(sim_config.get("forms", false))
-			forms[t][id] = {"evo": mode in ["true", "evo"], "hero": mode in ["true", "hero"]}
-			levels[t][id] = level
+			var own: Dictionary = card_forms[t].get(id, {"evo": mode in ["true", "evo"], "hero": mode in ["true", "hero"]})
+			forms[t][id] = {"evo": bool(own.get("evo", false)), "hero": bool(own.get("hero", false))}
+			levels[t][id] = int(card_levels[t].get(id, level))
 			evo_prog[t][id] = 0
 		hands[t] = deck.slice(0, 4)
 		queues[t] = deck.slice(4, 8)
