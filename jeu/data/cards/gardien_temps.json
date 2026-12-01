@@ -31,7 +31,7 @@
 	"hero": {
 		"ability": "blizzard",
 		"name": "Arrêt du temps",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 20,
 		"radius": 160,
 		"time": 3.1

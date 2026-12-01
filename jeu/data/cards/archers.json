@@ -29,7 +29,7 @@
 	"hero": {
 		"ability": "volley",
 		"name": "Pluie de flèches",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 14,
 		"radius": 110,
 		"trigger_radius": 180,

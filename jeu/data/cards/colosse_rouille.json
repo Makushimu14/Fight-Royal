@@ -41,7 +41,7 @@
 	},
 	"hero": {
 		"ability": "quake",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 18,
 		"radius": 120,
 		"time": 1.2,

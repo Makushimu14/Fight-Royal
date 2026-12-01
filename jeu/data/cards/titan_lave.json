@@ -32,7 +32,7 @@
 	"hero": {
 		"ability": "inferno",
 		"name": "Éruption",
-		"cost": 3,
+		"cost": 2,
 		"cooldown": 16,
 		"radius": 140,
 		"time": 4.0,

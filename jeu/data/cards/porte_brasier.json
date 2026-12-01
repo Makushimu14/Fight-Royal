@@ -31,7 +31,7 @@
 	"hero": {
 		"ability": "inferno",
 		"name": "Embrasement",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 110,
 		"time": 3.5,

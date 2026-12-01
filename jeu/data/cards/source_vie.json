@@ -21,7 +21,7 @@
 	},
 	"hero": {
 		"ability": "heal_burst",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 0,
 		"radius": 120,
 		"heal": 500,

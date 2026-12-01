@@ -34,7 +34,7 @@
 	"hero": {
 		"ability": "quake",
 		"name": "Colère de la terre",
-		"cost": 3,
+		"cost": 2,
 		"cooldown": 20,
 		"radius": 160,
 		"time": 1.6,

@@ -34,7 +34,7 @@
 	"hero": {
 		"ability": "inferno",
 		"name": "Brasier infernal",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 120,
 		"time": 4.0,

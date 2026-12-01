@@ -495,7 +495,7 @@ func test_fire_rain_hero_leaves_clickable_burst() -> void:
 	eq(marks, 1)
 	a.elixir[0] = 5.0
 	check(a._try_hero_click(Vector2(505, 300)), "clic sur la zone")
-	near(a.elixir[0], 3.0)
+	near(a.elixir[0], 5.0 - float(a.cards["pluie_braises"]["hero"]["cost"]))
 	near(foe.hp, 680.0, 0.001, "explosion de 220")
 
 

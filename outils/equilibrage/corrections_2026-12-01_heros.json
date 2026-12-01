@@ -1,0 +1,99 @@
+{
+ "baliste": {
+  "hero": {
+   "ability": "volley",
+   "name": "Carreaux en rafale",
+   "cost": 1,
+   "cooldown": 16,
+   "radius": 150,
+   "dmg": 94
+  }
+ },
+ "banniere": {
+  "hero": {
+   "ability": "buff_allies",
+   "name": "Ralliement",
+   "cost": 1,
+   "cooldown": 18,
+   "radius": 140,
+   "trigger_radius": 200,
+   "statuses": [
+    [
+     "rage",
+     5.5,
+     1.48
+    ],
+    [
+     "haste",
+     5.5,
+     1.48
+    ]
+   ]
+  }
+ },
+ "boule_roc": {
+  "hero": {
+   "ability": "burst",
+   "radius": 70,
+   "dmg": 64,
+   "time": 0.3,
+   "cost": 1,
+   "cooldown": 0,
+   "mark_time": 6
+  }
+ },
+ "colosse_braise": {
+  "hero": {
+   "ability": "quake",
+   "cost": 1,
+   "cooldown": 18,
+   "radius": 130,
+   "time": 0.7,
+   "dmg": 110
+  }
+ },
+ "miliciens": {
+  "hero": {
+   "ability": "buff_allies",
+   "name": "Aux armes",
+   "cost": 1,
+   "cooldown": 16,
+   "radius": 120,
+   "trigger_radius": 200,
+   "statuses": [
+    [
+     "rage",
+     8.2,
+     1.73
+    ]
+   ]
+  }
+ },
+ "soigneuse": {
+  "hero": {
+   "ability": "buff_allies",
+   "name": "Bulle protectrice",
+   "cost": 1,
+   "cooldown": 16,
+   "radius": 130,
+   "trigger_radius": 200,
+   "statuses": [
+    [
+     "shield",
+     0,
+     150
+    ]
+   ]
+  }
+ },
+ "tisseuse": {
+  "hero": {
+   "ability": "snipe",
+   "name": "Foudre céleste",
+   "cost": 1,
+   "cooldown": 16,
+   "radius": 220,
+   "dmg": 310
+  }
+ }
+}

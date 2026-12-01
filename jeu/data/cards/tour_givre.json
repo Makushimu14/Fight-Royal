@@ -32,7 +32,7 @@
 	"hero": {
 		"ability": "blizzard",
 		"name": "Gel profond",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 150,
 		"time": 1.6

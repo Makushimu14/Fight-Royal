@@ -26,9 +26,9 @@
 	"hero": {
 		"ability": "volley",
 		"name": "Carreaux en rafale",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 150,
-		"dmg": 170
+		"dmg": 94
 	}
 }

@@ -23,7 +23,7 @@
 		"name": "Seconde volée",
 		"radius": 130,
 		"dmg": 170,
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 0,
 		"mark_time": 6
 	},

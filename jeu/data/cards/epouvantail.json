@@ -29,7 +29,7 @@
 	"hero": {
 		"ability": "terror",
 		"name": "Effroi",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 120,
 		"time": 1.5

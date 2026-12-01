@@ -23,7 +23,7 @@
 	"hero": {
 		"ability": "fire_burst",
 		"name": "Explosion toxique",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 0,
 		"radius": 110,
 		"dmg": 200,

@@ -31,7 +31,7 @@
 	"hero": {
 		"ability": "blizzard",
 		"name": "Souffle polaire",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 130,
 		"time": 1.6

@@ -5,5 +5,5 @@
 	"count": 1, "radius": 16, "targets": "all", "color": [0.75, 0.75, 0.85],
 	"shield": 250,
 	"evolution": {"cycles": 1, "shield": 500, "shield_regen": 6.0},
-	"hero": {"ability": "buff_allies", "name": "Rempart", "cost": 3, "cooldown": 15, "radius": 120, "trigger_radius": 200, "statuses": [["shield", 0, 185]]}
+	"hero": {"ability": "buff_allies", "name": "Rempart", "cost": 2, "cooldown": 15, "radius": 120, "trigger_radius": 200, "statuses": [["shield", 0, 185]]}
 }

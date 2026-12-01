@@ -36,7 +36,7 @@
 	"hero": {
 		"ability": "inferno",
 		"name": "Souffle du dragon",
-		"cost": 3,
+		"cost": 2,
 		"cooldown": 16,
 		"radius": 140,
 		"time": 3.5,

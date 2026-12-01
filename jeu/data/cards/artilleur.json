@@ -25,7 +25,7 @@
 	"hero": {
 		"ability": "volley",
 		"name": "Salve de mortier",
-		"cost": 3,
+		"cost": 2,
 		"cooldown": 16,
 		"radius": 140,
 		"dmg": 200

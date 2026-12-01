@@ -31,7 +31,7 @@
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Au pas de course",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 60,
 		"trigger_radius": 200,

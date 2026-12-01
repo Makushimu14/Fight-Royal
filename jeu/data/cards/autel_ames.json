@@ -48,7 +48,7 @@
 	"hero": {
 		"ability": "terror",
 		"name": "Cri des damnés",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 20,
 		"radius": 160,
 		"time": 2.0
