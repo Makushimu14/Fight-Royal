@@ -40,6 +40,7 @@ SPACE = {
     "patience": (28.0, 8.0, 60.0), "patience_push": (1.2, 0.0, 3.0), "spell_priority": (3.0, 1.0, 4.5),
     "tower_chip": (0.25, 0.0, 1.5), "king_wake": (3.0, 0.0, 8.0), "flip_bonus": (4.0, 0.0, 12.0),
     "locked_bonus": (0.4, 0.0, 2.0), "tank_first": (0.3, 0.0, 1.5), "stun_pause": (0.8, 0.0, 3.0), "release": (0.8, 0.0, 2.5),
+    "hero_need": (2.0, 0.0, 5.0),
 }
 BASE_PROFILE = {"kind": "tactical", "think": [0.4, 0.9], "mistake": 0.0, "top": 1, "aim_error": 0.0}
 

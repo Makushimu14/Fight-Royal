@@ -482,7 +482,13 @@ func test_hero_click_needs_elixir() -> void:
 	near(h.hero_cd, 0.0, 0.001, "capacité non utilisée")
 
 
+# Les tests des capacités jouent des situations minimales : l'IA n'y demande pas de rentabilité (voir test_hero_ai.gd).
+func _no_demand() -> void:
+	a.ai_profiles[1] = {"kind": "tactical", "weights": {"hero_need": 0.0}}
+
+
 func test_ai_uses_hero_abilities() -> void:
+	_no_demand()
 	a.forms[1]["roi_fantome"] = {"evo": false, "hero": true}
 	var h := put(1, "roi_fantome", Vector2(700, 300))
 	h.hero_cd = 0.0
