@@ -43,7 +43,7 @@ Une tour garde sa cible tant qu'elle n'est pas paralysée. Les IA normale et dif
 
 ## Capacités de héros (`jeu/scripts/hero_brain.gd`)
 
-L'IA ne dépense son élixir que si la capacité rapporte quelque chose à cet instant. Les zones testées sont celles où la capacité agit réellement.
+L'IA ne paie une capacité que si deux conditions sont réunies à cet instant : la situation s'y prête (tableau ci-dessous), **et** ce qu'elle rapporte, estimé en élixir comme pour les sorts, vaut au moins **deux fois son coût** (réglage `hero_need`). Les zones testées sont celles où la capacité agit réellement.
 
 | Capacité | L'IA l'utilise… |
 |---|---|
@@ -55,9 +55,29 @@ L'IA ne dépense son élixir que si la capacité rapporte quelque chose à cet i
 | Soin | quand un allié de la zone est sous 75 % de ses points de vie |
 | Invocation, clone | dès qu'un ennemi approche |
 
+L'estimation compte la part des points de vie que les dégâts entament (davantage s'ils achèvent) et les tours touchées ; les ennemis arrêtés, surtout ceux qui combattent ; ce que chaque allié gagne d'un renfort (la hâte seule vaut peu) ; les créatures invoquées ; les points de vie réellement soignés.
+
 Un ennemi déjà paralysé ne compte pas pour une paralysie ; un ennemi déjà paralysé ou immobilisé ne compte pas pour une immobilisation. Ainsi la marque d'un sort qui paralyse (Hiver éternel) attend la fin de la paralysie du sort.
 
 Avant ces règles (29/11/2026), l'IA activait toute capacité dès qu'un ennemi était assez proche : les neuf héros les plus faibles faisaient tous mieux quand elle ne s'en servait jamais. Avec elles, sur 24 000 matchs entre héros, les héros hors de la zone 44–56 passent de 21 à 16 : la Pluie de flèches des Archers (43,4 → 48,8) et le Marais gluant (43,4 → 44,6) reviennent dans la zone, mais sept héros restent trop faibles. Leur capacité a ensuite été réglée (voir EQUILIBRAGE.md).
+
+### Rentabilité des capacités (01/12/2026)
+
+Ces règles ne suffisaient pas : l'IA payait environ 21 capacités par match. À decks identiques, un camp avec toutes ses cartes en héros contre le même deck en formes normales ne gagnait que **19,9 %** des matchs. Ce test extrême donne :
+
+| Réglage essayé | Activations par match | Victoires du camp tout en héros |
+|---|---|---|
+| Ancienne IA | 21,3 | 19,9 % ± 2,0 |
+| Capacités jamais utilisées | 0 | 50,0 % ± 1,8 |
+| Capacités gratuites, ancienne IA | 32,5 | 89,9 % ± 2,0 |
+| Payer seulement avec la jauge presque pleine (9,7) | 1,5 | 49,2 % ± 2,0 |
+| **IA actuelle (gain ≥ 2 fois le coût)** | 3,0 | **51,7 % ± 1,3** |
+
+Les capacités sont puissantes quand elles sont gratuites, mais à leur prix elles rapportent le plus souvent moins que les cartes que le même élixir permettrait de jouer. Les exaltations d'alliés pesaient le plus : seules, elles faisaient tomber le camp à 36,1 %.
+
+**La correction supprime le désavantage, sans donner aux héros un avantage net** (les évolutions, au même test : 66,0 %). Prix essayés au banc, **sans modifier les cartes**, avec la nouvelle IA : chaque capacité à 1 élixir de moins, jusqu'à 59,1 % ± 2,0 ; toutes à 1 élixir, jusqu'à 60,5 % ± 2,0 (exigence 2,5 dans les deux cas). Le prix reste à décider. L'équilibrage des héros entre eux, mesuré avec l'ancienne IA, est à revérifier ensuite.
+
+Limites : l'estimation du gain est faite à la main et n'a pas été apprise capacité par capacité ; elle ne dit rien de leur intérêt pour un joueur humain, qui choisit mieux son moment.
 
 ## L'apprentissage (`outils/apprentissage`)
 
@@ -161,7 +181,7 @@ python outils/decks/comparer.py modeles/modele_paires.json --scenario complet --
 - Avec les paires, la construction prend 2 à 3 secondes (mesuré avec 12 processus en parallèle), contre environ 0,1 seconde sans elles : à accélérer avant tout usage dans le jeu.
 - **Pas encore mesuré :** la comparaison avec des collections de joueurs (niveaux et formes variés) face à `LeagueSim.build_deck`, ni le niveau de ces decks contre un joueur humain.
 
-**Défaut trouvé : l'IA et les héros.** Les modèles donnaient à un héros une valeur négative. Vérification à decks identiques, un camp avec toutes ses cartes dans une forme et l'autre en formes normales (2 880 matchs par cas, ± 1,8) : tout en héros, il gagne **19,6 %** des matchs quand l'IA utilise les capacités et 50,0 % quand elle ne les utilise jamais ; tout en évolution, 66,0 %. La dépense des capacités fait donc perdre l'IA, sans que ce test dise si c'est son jugement ou le prix des capacités. L'équilibrage des héros (héros contre héros) ne pouvait pas le voir. Tant que ce n'est pas corrigé, la comparaison avec des collections serait faussée : le constructeur éviterait les héros.
+**Défaut trouvé à cette occasion : l'IA et les héros** (les modèles donnaient à un héros une valeur négative). Corrigé depuis : voir « Rentabilité des capacités ». Les matchs à formes tirées au hasard et les modèles sont à refaire avec la nouvelle IA avant de comparer sur des collections.
 
 ## Tests
 

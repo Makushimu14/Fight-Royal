@@ -65,6 +65,8 @@ const WEIGHTS := {
 	"tank_first": 0.3,  # ouvrir l'attaque avec la troupe résistante, retenir les fragiles
 	"stun_pause": 0.8,  # sort : valeur de 100 dégâts de tour évités en la paralysant
 	"release": 0.8,  # sort : libérer une troupe fragile pour que la tour reprenne une troupe résistante
+	# capacités de héros
+	"hero_need": 2.0,  # ce que la capacité doit rapporter, en fois son coût (0 : aucune exigence)
 }
 
 const MELEE_RANGE := 60.0

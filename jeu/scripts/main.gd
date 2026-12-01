@@ -771,17 +771,18 @@ func _try_hero_click(mp: Vector2) -> bool:
 
 # L'IA n'utilise une capacité que lorsqu'elle rapporte quelque chose (règles dans hero_brain.gd).
 func ai_heroes(team: int) -> void:
+	var profile: Dictionary = ai_profiles[team]
 	for u in units:
 		if u.team != team or u.hp <= 0.0 or u.hero_cd > 0.0 or not u.d.has("hero_ability"):
 			continue
 		var cost := float(u.d["hero_ability"]["cost"])
-		if elixir[team] >= cost and HeroBrain.should_use(self, u):
+		if elixir[team] >= cost and HeroBrain.should_use(self, u) and HeroBrain.pays_off(profile, HeroBrain.value(self, u, profile), cost):
 			elixir[team] -= cost
 			activate_hero(u)
 	for z in zones.duplicate():
 		if z.team != team or z.click.is_empty() or z.time_left <= 0.0 or elixir[team] < float(z.click["cost"]):
 			continue
-		if HeroBrain.should_trigger(self, z):
+		if HeroBrain.should_trigger(self, z) and HeroBrain.pays_off(profile, HeroBrain.mark_value(self, z, profile), float(z.click["cost"])):
 			elixir[team] -= float(z.click["cost"])
 			stat_hero += 1
 			_trigger_mark(z)
