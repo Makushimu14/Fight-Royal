@@ -113,7 +113,7 @@ Le jeu ne doit pas être modifié pendant l'apprentissage : chaque match est jou
 
 Limite : elle a appris contre une seule IA. Elle fait aussi mieux contre la normale et la facile, mais rien ne mesure encore son niveau contre un joueur humain.
 
-Le choix du deck n'est pas encore appris dans le jeu (voir « Composition des decks » ci-dessous) : il est tiré au hasard en entraînement, avec une préférence pour les cartes renforcées par l'équilibrage de saison ; en classé, l'adversaire prend dans sa collection surtout ses cartes les mieux montées.
+Le choix du deck utilise le constructeur de decks (voir « Le choix du deck dans le jeu » ci-dessous), sauf au niveau facile, où il reste tiré au hasard.
 
 ## Composition des decks (`outils/decks`)
 
@@ -154,7 +154,7 @@ Limites de cette mesure : formes normales et niveau 1 seulement, contre la même
 
 ### Construire un deck (`jeu/scripts/deck_builder.gd`)
 
-Deuxième étape. Le constructeur cherche dans une collection le deck de plus grande valeur d'après un modèle : force de chaque carte, niveau, évolution et héros débloqués, et selon le modèle composition et paires. Il part des meilleures cartes puis échange une carte à la fois tant que le deck y gagne ; il repart aussi des paires les plus prometteuses, qu'un échange à la fois ne réunirait pas. Pour varier d'un match à l'autre, chaque carte reçoit un bonus ou malus tiré au hasard (réglage « variété »). **Aucune partie du jeu ne l'utilise encore.**
+Deuxième étape. Le constructeur cherche dans une collection le deck de plus grande valeur d'après un modèle : force de chaque carte, niveau, évolution et héros débloqués, et selon le modèle composition et paires. Il part des meilleures cartes puis échange une carte à la fois tant que le deck y gagne ; il repart aussi des paires les plus prometteuses, qu'un échange à la fois ne réunirait pas. Pour varier d'un match à l'autre, chaque carte reçoit un bonus ou malus tiré au hasard (réglage « variété »). Il est utilisé dans le jeu : voir « Le choix du deck dans le jeu ».
 
 Pour apprendre ce que valent un niveau et les formes, des matchs tirent au hasard le niveau (1 à 6) et les formes de chaque carte :
 
@@ -189,7 +189,7 @@ python outils/decks/comparer.py modeles/modele_paires.json --scenario complet --
 
 - Les paires apportent bien plus en match que ce que leur faible gain de prévision laissait penser. L'écart entre composition et force seule reste dans la marge.
 - La variété se règle : plus elle est grande, plus les decks changent et plus ils sont faibles.
-- Avec les paires, la construction prend 2 à 3 secondes (mesuré avec 12 processus en parallèle), contre environ 0,1 seconde sans elles : à accélérer avant tout usage dans le jeu.
+- Avec les paires, la construction prenait 2 à 3 secondes (mesuré avec 12 processus en parallèle), contre environ 0,1 seconde sans elles. Elle a été accélérée depuis (voir « Le choix du deck dans le jeu »).
 - **Pas encore mesuré :** la comparaison avec des collections de joueurs (niveaux et formes variés) face à `LeagueSim.build_deck`, ni le niveau de ces decks contre un joueur humain.
 
 **Défaut trouvé à cette occasion : l'IA et les héros** (les modèles donnaient à un héros une valeur négative). Corrigé depuis (voir « Rentabilité des capacités », prix des capacités baissés d'un élixir, héros rééquilibrés). Les matchs à formes tirées au hasard et les modèles ont été refaits le 02/12/2026 : un héros vaut désormais un petit bonus (+0,037, contre +0,075 pour une évolution et +0,133 par niveau).
@@ -201,8 +201,28 @@ python outils/decks/comparer.py modeles/modele_paires.json --scenario complet --
 | Force des cartes | 62,5 % ± 1,9 | 3,0 sur 8 | 4,0 sur 8 |
 | Avec la composition et les paires | **64,8 % ± 1,9** | 2,7 sur 8 | 4,0 sur 8 |
 
-Le constructeur bat la méthode actuelle dans près de deux matchs sur trois, avec 81 à 84 cartes différentes jouées (pas de deck unique). L'avantage est plus faible que sur les 100 cartes au niveau 1 (87,2 %) : une collection réelle limite les choix, et les niveaux comptent davantage que la composition. La construction avec les paires prend environ 2,4 s (0,02 s sans), trop pour la faire à chaque match : à accélérer avant de l'intégrer au jeu (étape 3).
+Le constructeur bat la méthode actuelle dans près de deux matchs sur trois, avec 81 à 84 cartes différentes jouées (pas de deck unique). L'avantage est plus faible que sur les 100 cartes au niveau 1 (87,2 %) : une collection réelle limite les choix, et les niveaux comptent davantage que la composition. La construction avec les paires prenait environ 2,4 s : accélérée à l'étape 3, voir ci-dessous.
+
+## Le choix du deck dans le jeu (`jeu/scripts/ai_decks.gd`)
+
+Troisième étape : le constructeur est utilisé par l'IA. Le modèle du jeu est `jeu/data/deck_model.json` (le modèle « paires » écrit par `outils/decks/modele.py`, copié tel quel ; il est dans le filtre d'export de `export_presets.cfg`). Sans ce fichier, tout retombe sur les anciennes méthodes.
+
+| Situation | Deck de l'IA |
+|---|---|
+| Entraînement facile | tirage au hasard, comme avant |
+| Entraînement normal | constructeur, variété 0,3 : un deck cohérent, pas toujours le meilleur |
+| Entraînement difficile | constructeur, variété 0,1 : un des meilleurs decks, avec un peu de variété |
+| Compétitif, Elo de l'adversaire sous 500 | méthode simple de la ligue (cartes les plus montées) |
+| Compétitif, Elo de 500 à 5 000 | constructeur dans la collection de l'adversaire, variété de 0,5 à 0,1 selon son Elo ; les paires ne comptent qu'à partir d'une force d'adversaire de 0,5 (Elo 2 500) |
+
+Les adversaires classés ne piochent que dans leur propre collection, avec les niveaux et formes qu'ils ont débloqués. En entraînement, l'IA a toutes les cartes au niveau de son roi ; ses évolutions et héros sont tirés avec la même chance qu'avant, pour toute la collection, de sorte que le constructeur compte ceux qui existent. L'adaptation à l'équilibrage de saison est conservée : une carte dont les dégâts ont été augmentés reçoit un bonus de 2 × ln(multiplicateur), une carte réduite un malus.
+
+**Vitesse.** La construction avec paires prend environ 110 ms (815 ms avant optimisation, 2,4 s mesurés en parallèle) : seuls les changements de chaque échange sont recalculés, la table des paires est préparée une fois, et seules les 40 meilleures cartes servent aux échanges. Mesure de contrôle (scénario « ligue », variété 0,1, 3 000 matchs) : 64,3 % ± 1,9 contre la méthode actuelle, comme avant l'optimisation (64,8 %).
+
+**Refaire le modèle.** La force des cartes change à chaque rééquilibrage : après un changement de cartes, refaire les matchs et le modèle (commandes de « Construire un deck »), puis copier `modele_paires.json` dans `jeu/data/deck_model.json`. Un test vérifie que le modèle connaît chaque carte du jeu.
+
+**Limites.** Les décks sont mesurés contre la méthode précédente, entre IA, pas contre des joueurs humains. Les variétés par niveau (0,3 ; 0,1 ; 0,5 à 0,1) sont des choix, pas des valeurs apprises. Le deck du joueur n'est pas touché.
 
 ## Tests
 
-`jeu/tests/unit/test_ai_brain.gd` : défense, placement, sorts, patience, attaque, niveaux, et deux affrontements réels vérifiant que la difficile et la normale battent la facile. `test_ai_tactics.gd` : les tactiques contre les tours. `test_ai_levels.gd` : l'IA aux niveaux élevés. `test_hero_ai.gd` : les capacités de héros. `test_deck_builder.gd` : le constructeur de decks. `test_deck_bench.gd` : la comparaison de deux façons de choisir un deck. `outils/decks/test_*.py` : l'analyse, les modèles exportés et le résumé des comparaisons. `outils/apprentissage/test_apprentissage.py` : la recherche, et l'accord entre ses valeurs de départ et celles du jeu.
+`jeu/tests/unit/test_ai_brain.gd` : défense, placement, sorts, patience, attaque, niveaux, et deux affrontements réels vérifiant que la difficile et la normale battent la facile. `test_ai_tactics.gd` : les tactiques contre les tours. `test_ai_levels.gd` : l'IA aux niveaux élevés. `test_hero_ai.gd` : les capacités de héros. `test_deck_builder.gd` : le constructeur de decks. `test_ai_decks.gd` : le choix du deck de l'IA dans le jeu (modèle, niveaux, Elo, vitesse). `test_deck_bench.gd` : la comparaison de deux façons de choisir un deck. `outils/decks/test_*.py` : l'analyse, les modèles exportés et le résumé des comparaisons. `outils/apprentissage/test_apprentissage.py` : la recherche, et l'accord entre ses valeurs de départ et celles du jeu.
