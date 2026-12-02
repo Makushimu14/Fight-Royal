@@ -314,7 +314,9 @@ Après la baisse, 92 héros sur 100 restaient dans la zone « correcte ». Sept 
 
 **Vérification sur 24 000 matchs : 99 héros sur 100 sont dans la zone « correcte »** (matchs sans tour détruite : 88,6 % ; égalités : 1,8 % ; fiabilité : 0,86 ; rapport dans `RAPPORT_HEROS.md`).
 
-Reste en dehors le **Moine des Vents** (43,0). Sa Tornade a été essayée avec une poussée de plus en plus forte : il est resté entre 40 et 43. Il garde donc sa capacité actuelle (rayon 135, poussée 145). Une explication probable, non testée directement : le moine combat au corps à corps et la Tornade éloigne ses propres cibles. Le corriger demande de changer ce que fait la capacité.
+Restait en dehors le **Moine des Vents** (43,0). Sa Tornade a été essayée avec une poussée de plus en plus forte : il est resté entre 40 et 43. Explication probable, non testée directement : le moine combat au corps à corps et la Tornade éloigne ses propres cibles.
+
+**Correction : la Tornade blesse désormais les troupes qu'elle repousse** (champ facultatif `dmg` de la capacité « impulsion », les bâtiments ne sont pas touchés ; les autres impulsions n'en ont pas). Dégâts essayés : 110 → 42,8 ; **200 → 48,2** (12 000 matchs chacun). Vérification sur 24 000 matchs : le Moine des Vents est à **50,7** ; seuls deux héros non modifiés sont à peine hors de la zone (Géant de Glace 44,0 et Reine des Abeilles 43,7, écart inférieur à la précision de la mesure) ; matchs sans tour détruite : 89,3 % ; fiabilité 0,84. L'IA compte ces dégâts dans la valeur de la capacité.
 
 ## Limites
 

@@ -301,6 +301,17 @@ func test_control_is_worth_more_against_an_enemy_in_combat() -> void:
 	near(HeroBrain.value(a, h), 0.0, 0.001, "déjà paralysé")
 
 
+func test_a_tornado_that_hurts_is_worth_more() -> void:
+	var h := _hero("moine")
+	_put(0, "brute", h.position + Vector2(-60, 0))
+	_put(0, "brute", h.position + Vector2(-60, 50))
+	h.d["hero_ability"] = h.d["hero_ability"].duplicate()
+	h.d["hero_ability"].erase("dmg")
+	var pushed: float = HeroBrain.value(a, h)
+	h.d["hero_ability"]["dmg"] = 150.0
+	check(HeroBrain.value(a, h) > pushed, "repousser et blesser vaut plus que repousser")
+
+
 func test_a_lone_haste_is_worth_very_little() -> void:
 	var h := _hero("titan")
 	_put(0, "brute", h.position + Vector2(-150, 0))

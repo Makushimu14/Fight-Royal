@@ -443,6 +443,27 @@ func test_hero_impulse_pushes_troops_not_buildings() -> void:
 	eq(building.position, bp)
 
 
+func test_hero_impulse_damage_is_optional_and_spares_buildings() -> void:
+	hero("phare_sombre")
+	var h := put(0, "phare_sombre", Vector2(400, 300))
+	var foe := put(1, "brute", Vector2(500, 300))
+	var before: float = foe.hp
+	a.activate_hero(h)
+	near(foe.hp, before, 0.001, "sans dégâts dans la fiche, la tornade ne blesse pas")
+	h.d["hero_ability"] = h.d["hero_ability"].duplicate()
+	h.d["hero_ability"]["dmg"] = 100.0
+	var building := put(1, "phare_sombre", Vector2(480, 340))
+	var building_hp: float = building.hp
+	foe.position = Vector2(500, 300)
+	a.activate_hero(h)
+	near(foe.hp, before - 100.0, 0.5, "blessé et repoussé")
+	near(building.hp, building_hp, 0.001, "un bâtiment n'est pas touché")
+
+
+func test_the_wind_monk_tornado_hurts() -> void:
+	check(float(a.cards["moine"]["hero"].get("dmg", 0.0)) > 0.0, "la Tornade du moine fait des dégâts")
+
+
 func test_hero_clone() -> void:
 	hero("pantin_echo")
 	var h := put(0, "pantin_echo", Vector2(400, 300))
