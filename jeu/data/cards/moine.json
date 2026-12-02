@@ -30,6 +30,7 @@
 		"cost": 1,
 		"cooldown": 15,
 		"radius": 135,
-		"push": 145
+		"push": 145,
+		"dmg": 200
 	}
 }

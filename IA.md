@@ -86,7 +86,7 @@ Les capacités sont puissantes quand elles sont gratuites, mais à leur prix ell
 | 2,5 | 7,4 | 58,8 % |
 | 3,0 | 5,3 | 60,0 % |
 
-Les écarts sont inférieurs à la précision de la mesure : l'exigence reste à 2,0. Les héros ont ensuite été rééquilibrés entre eux (voir EQUILIBRAGE.md). Avec les valeurs finales, le camp tout en héros gagne **57,7 %** des matchs (± 1,6, 10,1 activations par match) : les héros apportent un avantage réel, plus modéré que celui des évolutions.
+Les écarts sont inférieurs à la précision de la mesure : l'exigence reste à 2,0. Les héros ont ensuite été rééquilibrés entre eux (voir EQUILIBRAGE.md). Avec les valeurs finales, le camp tout en héros gagne **57,7 %** des matchs (± 1,6, 10,1 activations par match ; 58,2 % avec la Tornade du moine qui blesse) : les héros apportent un avantage réel, plus modéré que celui des évolutions.
 
 Limites : l'estimation du gain est faite à la main et n'a pas été apprise capacité par capacité ; elle ne dit rien de leur intérêt pour un joueur humain, qui choisit mieux son moment.
 

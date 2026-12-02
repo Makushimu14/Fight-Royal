@@ -36,7 +36,8 @@ static func should_use(main, u) -> bool:
 		"roots":
 			return _worth_control(u.team, _enemies_in_area(main, u.team, u.position, r).filter(func(o): return o.root_t <= 0.0 and o.stun_t <= 0.0))
 		"impulse":
-			return _worth_control(u.team, _enemies_near(main, u.team, u.position, r).filter(func(o): return not o.is_building))
+			var swept: Array = _enemies_near(main, u.team, u.position, r).filter(func(o): return not o.is_building)
+			return _worth_control(u.team, swept) or (h.has("dmg") and _worth_damage(u.team, swept, float(h["dmg"])))
 		"inferno", "acid":
 			return _worth_control(u.team, _enemies_in_area(main, u.team, u.position, r))
 		"snipe":
@@ -150,7 +151,8 @@ static func value(main, u, profile: Dictionary = {}) -> float:
 		"roots":
 			return _control_value(_enemies_in_area(main, u.team, u.position, r).filter(func(o): return o.root_t <= 0.0 and o.stun_t <= 0.0), float(h["time"]), ROOT_SHARE)
 		"impulse":
-			return _control_value(_enemies_near(main, u.team, u.position, r).filter(func(o): return not o.is_building), 2.0)
+			var swept: Array = _enemies_near(main, u.team, u.position, r).filter(func(o): return not o.is_building)
+			return _control_value(swept, 2.0) + (_damage_value(swept, float(h["dmg"])) if h.has("dmg") else 0.0)
 		"inferno", "acid":
 			# une zone qui dure : les ennemis en sortent souvent avant la fin
 			return _damage_value(_enemies_in_area(main, u.team, u.position, r), float(h["dps"]) * float(h["time"]) * 0.55)

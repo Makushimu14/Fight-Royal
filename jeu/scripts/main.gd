@@ -700,6 +700,8 @@ func activate_hero(u) -> void:
 			for o in units:
 				if o.team != u.team and o.hp > 0.0 and not o.is_building and u.position.distance_to(o.position) <= r:
 					var dir: Vector2 = (o.position - u.position).normalized()
+					if h.has("dmg"):
+						o.take_damage(float(h["dmg"]))  # la tornade blesse aussi (facultatif)
 					o.position = (o.position + dir * float(h["push"])).clamp(ARENA.position + Vector2(10, 10), ARENA.end - Vector2(10, 10))
 			fx.ring(u.position, r, Color(0.7, 0.5, 1.0), 0.5)
 		"clone":
