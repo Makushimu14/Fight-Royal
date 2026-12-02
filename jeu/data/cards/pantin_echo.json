@@ -24,7 +24,7 @@
 	},
 	"hero": {
 		"ability": "clone",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 120,
 		"time": 8.0

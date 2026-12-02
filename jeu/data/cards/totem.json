@@ -32,7 +32,7 @@
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Bénédiction",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 18,
 		"radius": 160,
 		"trigger_radius": 200,

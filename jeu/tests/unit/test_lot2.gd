@@ -495,7 +495,7 @@ func test_fire_rain_hero_leaves_clickable_burst() -> void:
 	eq(marks, 1)
 	a.elixir[0] = 5.0
 	check(a._try_hero_click(Vector2(505, 300)), "clic sur la zone")
-	near(a.elixir[0], 3.0)
+	near(a.elixir[0], 5.0 - float(a.cards["pluie_braises"]["hero"]["cost"]))
 	near(foe.hp, 680.0, 0.001, "explosion de 220")
 
 
@@ -541,7 +541,13 @@ func test_hero_bloom_summons_four() -> void:
 
 # ---------- IA et héros du lot 2 ----------
 
+# Les tests des capacités jouent des situations minimales : l'IA n'y demande pas de rentabilité (voir test_hero_ai.gd).
+func _no_demand() -> void:
+	a.ai_profiles[1] = {"kind": "tactical", "weights": {"hero_need": 0.0}}
+
+
 func test_ai_uses_rampart_when_enemies_are_close() -> void:
+	_no_demand()
 	hero("soldat", 1)
 	var h := put(1, "soldat", Vector2(800, 300))
 	h.hero_cd = 0.0
@@ -555,6 +561,7 @@ func test_ai_uses_rampart_when_enemies_are_close() -> void:
 
 
 func test_ai_uses_titan_dash_with_enemies_in_trigger_range() -> void:
+	_no_demand()
 	hero("titan", 1)
 	var h := put(1, "titan", Vector2(800, 300))
 	h.hero_cd = 0.0

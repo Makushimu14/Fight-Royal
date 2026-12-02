@@ -28,7 +28,7 @@
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Danse des lames",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 100,
 		"trigger_radius": 200,

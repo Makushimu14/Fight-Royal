@@ -25,7 +25,7 @@
 	"hero": {
 		"ability": "terror",
 		"name": "Regard glacial",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 15,
 		"radius": 130,
 		"time": 1.8

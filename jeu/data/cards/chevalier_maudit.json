@@ -34,7 +34,7 @@
 	"hero": {
 		"ability": "clone",
 		"name": "Spectre du chevalier",
-		"cost": 3,
+		"cost": 2,
 		"cooldown": 18,
 		"radius": 100,
 		"time": 3.6

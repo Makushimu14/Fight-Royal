@@ -27,7 +27,7 @@
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Bulle protectrice",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 130,
 		"trigger_radius": 200,
@@ -35,7 +35,7 @@
 			[
 				"shield",
 				0,
-				250
+				150
 			]
 		]
 	}

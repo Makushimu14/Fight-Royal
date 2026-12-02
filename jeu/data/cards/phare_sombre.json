@@ -28,7 +28,7 @@
 	},
 	"hero": {
 		"ability": "impulse",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 15,
 		"radius": 150,
 		"push": 120

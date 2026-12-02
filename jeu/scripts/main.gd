@@ -13,6 +13,7 @@ const HeroBrain := preload("res://scripts/hero_brain.gd")
 const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
+const AiDecks := preload("res://scripts/ai_decks.gd")
 const Lib := preload("res://scripts/draw_lib.gd")
 const Art := preload("res://scripts/art.gd")
 
@@ -134,11 +135,20 @@ func _ready() -> void:
 				levels[0][id] = Profile.level_of(id)
 				evo_prog[0][id] = 0
 		else:
+			var built := {}  # deck et formes choisis par le constructeur, si l'IA en utilise un
 			var ids: Array = cards.keys()
 			if t == 1:
 				# L'IA normale et difficile joue plus souvent les cartes dont les dégâts ont été augmentés.
 				var adapt: bool = (int(opponent["elo"]) >= Opponents.ADAPT_MIN_ELO) if ranked else diff >= 1
-				deck = Opponents.pick_deck(ids, dmg_mult, adapt, Profile.rng)
+				# Facile : tirage au hasard. Sinon, le constructeur de decks (voir ai_decks.gd).
+				var kind := level_name
+				if ranked:
+					kind = "difficile" if int(opponent["elo"]) >= AiDecks.COMPETITIVE_MIN_ELO else "facile"
+				built = AiDecks.for_training(kind, cards, king_levels[1], ai_form_chance, dmg_mult, adapt, Profile.rng)
+				if built.is_empty():
+					deck = Opponents.pick_deck(ids, dmg_mult, adapt, Profile.rng)
+				else:
+					deck = built["deck"]
 			else:
 				ids.shuffle()
 				# Sans profil (tests automatiques), les cartes à évolution/héros sont dans le deck du joueur.
@@ -146,7 +156,10 @@ func _ready() -> void:
 				deck = ids.slice(0, 8)
 			deck.shuffle()
 			for id in deck:
-				forms[t][id] = {"evo": randf() < ai_form_chance, "hero": randf() < ai_form_chance}
+				if built.is_empty():
+					forms[t][id] = {"evo": randf() < ai_form_chance, "hero": randf() < ai_form_chance}
+				else:
+					forms[t][id] = built["forms"][id]
 				levels[t][id] = king_levels[t]
 				evo_prog[t][id] = 0
 		hands[t] = deck.slice(0, 4)
@@ -196,14 +209,18 @@ func _ready_sim() -> void:
 	ranked = false
 	dmg_mult = {}
 	_build_towers()
+	# Réglages carte par carte, un dictionnaire par camp : « card_levels » {id: niveau} et « card_forms » {id: {evo, hero}}.
+	var card_levels: Array = sim_config.get("card_levels", [{}, {}])
+	var card_forms: Array = sim_config.get("card_forms", [{}, {}])
 	for t in 2:
 		var deck: Array = (sim_config["decks"][t] as Array).duplicate()
 		deck.shuffle()
 		for id in deck:
 			# « forms » : false (formes normales), "evo", "hero", ou true (les deux à la fois)
 			var mode := str(sim_config.get("forms", false))
-			forms[t][id] = {"evo": mode in ["true", "evo"], "hero": mode in ["true", "hero"]}
-			levels[t][id] = level
+			var own: Dictionary = card_forms[t].get(id, {"evo": mode in ["true", "evo"], "hero": mode in ["true", "hero"]})
+			forms[t][id] = {"evo": bool(own.get("evo", false)), "hero": bool(own.get("hero", false))}
+			levels[t][id] = int(card_levels[t].get(id, level))
 			evo_prog[t][id] = 0
 		hands[t] = deck.slice(0, 4)
 		queues[t] = deck.slice(4, 8)
@@ -696,6 +713,8 @@ func activate_hero(u) -> void:
 			for o in units:
 				if o.team != u.team and o.hp > 0.0 and not o.is_building and u.position.distance_to(o.position) <= r:
 					var dir: Vector2 = (o.position - u.position).normalized()
+					if h.has("dmg"):
+						o.take_damage(float(h["dmg"]))  # la tornade blesse aussi (facultatif)
 					o.position = (o.position + dir * float(h["push"])).clamp(ARENA.position + Vector2(10, 10), ARENA.end - Vector2(10, 10))
 			fx.ring(u.position, r, Color(0.7, 0.5, 1.0), 0.5)
 		"clone":
@@ -767,17 +786,18 @@ func _try_hero_click(mp: Vector2) -> bool:
 
 # L'IA n'utilise une capacité que lorsqu'elle rapporte quelque chose (règles dans hero_brain.gd).
 func ai_heroes(team: int) -> void:
+	var profile: Dictionary = ai_profiles[team]
 	for u in units:
 		if u.team != team or u.hp <= 0.0 or u.hero_cd > 0.0 or not u.d.has("hero_ability"):
 			continue
 		var cost := float(u.d["hero_ability"]["cost"])
-		if elixir[team] >= cost and HeroBrain.should_use(self, u):
+		if elixir[team] >= cost and HeroBrain.should_use(self, u) and HeroBrain.pays_off(profile, HeroBrain.value(self, u, profile), cost):
 			elixir[team] -= cost
 			activate_hero(u)
 	for z in zones.duplicate():
 		if z.team != team or z.click.is_empty() or z.time_left <= 0.0 or elixir[team] < float(z.click["cost"]):
 			continue
-		if HeroBrain.should_trigger(self, z):
+		if HeroBrain.should_trigger(self, z) and HeroBrain.pays_off(profile, HeroBrain.mark_value(self, z, profile), float(z.click["cost"])):
 			elixir[team] -= float(z.click["cost"])
 			stat_hero += 1
 			_trigger_mark(z)

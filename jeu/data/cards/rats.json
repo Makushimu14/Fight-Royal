@@ -24,7 +24,7 @@
 	"hero": {
 		"ability": "summon",
 		"name": "Appel de l'égout",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 150,
 		"count": 4,

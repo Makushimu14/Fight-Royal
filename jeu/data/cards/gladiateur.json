@@ -27,7 +27,7 @@
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Clameur de l'arène",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 60,
 		"trigger_radius": 200,

@@ -29,7 +29,7 @@
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Ruée",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 5,
 		"trigger_radius": 250,

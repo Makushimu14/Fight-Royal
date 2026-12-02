@@ -31,20 +31,20 @@
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Ralliement",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 18,
 		"radius": 140,
 		"trigger_radius": 200,
 		"statuses": [
 			[
 				"rage",
-				4.0,
-				1.35
+				5.5,
+				1.48
 			],
 			[
 				"haste",
-				4.0,
-				1.35
+				5.5,
+				1.48
 			]
 		]
 	}

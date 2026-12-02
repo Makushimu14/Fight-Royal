@@ -217,3 +217,50 @@ func test_the_bench_reads_the_forms_option() -> void:
 	eq(Bench.forms_of(PackedStringArray(["--forms=hero"])), "hero")
 	eq(Bench.forms_of(PackedStringArray(["--forms"])), "true")
 
+
+# ---------- Niveaux et formes carte par carte (mesure de leur valeur, outils/decks) ----------
+
+func test_levels_and_forms_can_be_set_card_by_card() -> void:
+	var decks := _decks()
+	var arena = MainScene.instantiate()
+	arena.sim_config = {"decks": decks, "seed": 5, "level": 2, "card_levels": [{"titan": 6}, {}],
+		"card_forms": [{"titan": {"evo": true, "hero": false}}, {}]}
+	host.add_child(arena)
+	eq(int(arena.levels[0]["titan"]), 6)
+	eq(int(arena.levels[0]["brute"]), 2, "les autres gardent le niveau du match")
+	eq(int(arena.levels[1]["paladin"]), 2)
+	eq(arena.forms[0]["titan"], {"evo": true, "hero": false})
+	eq(arena.forms[0]["brute"], {"evo": false, "hero": false})
+	free_arena(arena)
+
+
+func test_the_mix_draws_every_level_and_form() -> void:
+	var ids: Array = Profile.cards.keys()
+	var levels := {}
+	var evos := 0
+	var heroes := 0
+	var mix := Bench.card_mix(ids, 7, 0)
+	for id in ids:
+		levels[mix[id]["level"]] = true
+		evos += int(mix[id]["evo"])
+		heroes += int(mix[id]["hero"])
+	eq(levels.size(), Bench.MIX_TOP_LEVEL)
+	check(evos > 20 and evos < 60, "évolutions : %d" % evos)
+	check(heroes > 20 and heroes < 60, "héros : %d" % heroes)
+	var reversed := ids.duplicate()
+	reversed.reverse()
+	eq(Bench.card_mix(reversed, 7, 0), mix, "l'ordre de la liste ne compte pas")
+	check(Bench.card_mix(ids, 7, 1) != mix)
+
+
+func test_a_mixed_card_keeps_its_level_when_sides_swap() -> void:
+	var ids: Array = Profile.cards.keys()
+	var matches := Bench.block_matches(ids, 7, 0)
+	var mix := Bench.card_mix(ids, 7, 0)
+	var first := {"decks": matches[0]["decks"]}
+	var second := {"decks": matches[1]["decks"]}
+	Bench.apply_mix(first, mix)
+	Bench.apply_mix(second, mix)
+	eq(first["card_levels"][0], second["card_levels"][1])
+	eq(first["card_forms"][1], second["card_forms"][0])
+	eq(first["level"], Bench.MIX_KING_LEVEL)

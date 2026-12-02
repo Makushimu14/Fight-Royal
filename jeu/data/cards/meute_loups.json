@@ -24,7 +24,7 @@
 	"hero": {
 		"ability": "summon",
 		"name": "Hurlement",
-		"cost": 4,
+		"cost": 3,
 		"cooldown": 16,
 		"radius": 150,
 		"count": 2,

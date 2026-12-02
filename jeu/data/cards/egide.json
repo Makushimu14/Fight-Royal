@@ -22,7 +22,7 @@
 		"name": "Bénédiction",
 		"radius": 130,
 		"heal": 350,
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 0,
 		"mark_time": 6
 	},

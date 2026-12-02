@@ -296,6 +296,28 @@ La force d'une carte se mesure par rapport aux autres : en ramenant les plus for
 
 **À vérifier en jouant.** L'IA est moins habile qu'un joueur. Plusieurs capacités ont beaucoup baissé (Dresseur de Bêtes, Meute de Loups, Légion d'os, Chevalier Maudit) et pourraient sembler trop chères. À l'inverse, les paralysies à 1 élixir pourraient être très rentables entre les mains d'un joueur qui choisit bien son moment.
 
+### Héros : un élixir de moins (01/12/2026)
+
+La nouvelle règle de rentabilité de l'IA (voir IA.md) montrait que les capacités, à leur ancien prix, n'apportaient aucun avantage net. **Chaque capacité coûte désormais 1 élixir de moins (au moins 1)** : 80 coûtent 1 élixir, 19 en coûtent 2, une seule en coûte 3. Les prix cités dans la section précédente sont donc ceux d'avant cette baisse.
+
+Après la baisse, 92 héros sur 100 restaient dans la zone « correcte ». Sept ont été réglés en changeant seulement la puissance de leur capacité (4 essais de 12 000 matchs, `corrections_2026-12-01_heros.json`) :
+
+| Carte | Force avant → après | Capacité désormais |
+|---|---|---|
+| Boule de Roc | 57,1 → 54,3 | 64 de dégâts, 0,3 s (au lieu de 150 et 0,6 s) |
+| Colosse de Braise | 56,4 → 54,6 | 110 de dégâts, 0,7 s (au lieu de 200 et 1,2 s) |
+| Baliste | 56,3 → 54,3 | 94 de dégâts (au lieu de 170) |
+| Soigneuse | 56,2 → 52,1 | bouclier 150 (au lieu de 250) |
+| Tisseuse | 56,2 → 52,3 | 310 de dégâts (au lieu de 550) |
+| Miliciens | 43,6 → 44,6 | x1,73 pendant 8,2 s (au lieu de x1,46 et 5,2 s) |
+| Bannière | 41,8 → 44,5 | x1,48 pendant 5,5 s (au lieu de x1,35 et 4 s) |
+
+**Vérification sur 24 000 matchs : 99 héros sur 100 sont dans la zone « correcte »** (matchs sans tour détruite : 88,6 % ; égalités : 1,8 % ; fiabilité : 0,86 ; rapport dans `RAPPORT_HEROS.md`).
+
+Restait en dehors le **Moine des Vents** (43,0). Sa Tornade a été essayée avec une poussée de plus en plus forte : il est resté entre 40 et 43. Explication probable, non testée directement : le moine combat au corps à corps et la Tornade éloigne ses propres cibles.
+
+**Correction : la Tornade blesse désormais les troupes qu'elle repousse** (champ facultatif `dmg` de la capacité « impulsion », les bâtiments ne sont pas touchés ; les autres impulsions n'en ont pas). Dégâts essayés : 110 → 42,8 ; **200 → 48,2** (12 000 matchs chacun). Vérification sur 24 000 matchs : le Moine des Vents est à **50,7** ; seuls deux héros non modifiés sont à peine hors de la zone (Géant de Glace 44,0 et Reine des Abeilles 43,7, écart inférieur à la précision de la mesure) ; matchs sans tour détruite : 89,3 % ; fiabilité 0,84. L'IA compte ces dégâts dans la valeur de la capacité.
+
 ## Limites
 
 La force est mesurée entre les mains d'une IA, moins habile qu'un joueur : voir « Comment lire ce rapport » dans le rapport.

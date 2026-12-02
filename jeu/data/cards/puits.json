@@ -32,7 +32,7 @@
 	"hero": {
 		"ability": "inferno",
 		"name": "Éruption maudite",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 18,
 		"radius": 120,
 		"time": 4.0,

@@ -25,7 +25,7 @@
 	"hero": {
 		"ability": "impulse",
 		"name": "Tourbillon",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 15,
 		"radius": 100,
 		"push": 100

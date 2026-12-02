@@ -36,4 +36,4 @@ Assertions : `check(condition, message)`, `eq(obtenu, attendu, message)`, `near(
 
 Tests lancés avant chaque commit ; toute nouvelle fonctionnalité ajoute ses tests unitaires.
 
-Les statistiques du banc d'équilibrage ont leurs propres tests, en Python : `python -m unittest discover -s outils/equilibrage` (voir EQUILIBRAGE.md).
+Les statistiques du banc d'équilibrage ont leurs propres tests, en Python : `python -m unittest discover -s outils/equilibrage` (voir EQUILIBRAGE.md). De même pour la recherche des réglages de l'IA (`python -m unittest discover -s outils/apprentissage`) et l'analyse des decks (`python -m unittest discover -s outils/decks`), voir IA.md.

@@ -4,5 +4,5 @@
 	"count": 1, "radius": 18, "targets": "all", "color": [0.35, 0.6, 0.3],
 	"regen": 30,
 	"evolution": {"cycles": 1, "regen": 44, "regen_share": 110},
-	"hero": {"ability": "roots", "cost": 2, "cooldown": 14, "radius": 130, "time": 2.5}
+	"hero": {"ability": "roots", "cost": 1, "cooldown": 14, "radius": 130, "time": 2.5}
 }

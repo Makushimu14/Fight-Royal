@@ -31,7 +31,7 @@
 	"hero": {
 		"ability": "acid",
 		"name": "Essaim furieux",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 100,
 		"time": 4.0,

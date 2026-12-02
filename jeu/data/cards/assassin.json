@@ -31,7 +31,7 @@
 	"hero": {
 		"ability": "snipe",
 		"name": "Coup fatal",
-		"cost": 2,
+		"cost": 1,
 		"cooldown": 16,
 		"radius": 200,
 		"dmg": 335

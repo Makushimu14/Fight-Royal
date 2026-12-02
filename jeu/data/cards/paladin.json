@@ -30,7 +30,7 @@
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Lumière sacrée",
-		"cost": 3,
+		"cost": 2,
 		"cooldown": 20,
 		"radius": 140,
 		"trigger_radius": 200,

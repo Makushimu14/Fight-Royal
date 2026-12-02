@@ -4,6 +4,7 @@ extends Node
 # Usage : godot --headless --path jeu res://tools/bench.tscn -- --first=0 --blocks=10 --seed=1 --out=resultats.jsonl
 #         [--step=0.0667] [--adjust=reglages.json] [--forms[=evo|hero]] [--level=1] [--ai=difficile] [--duel=difficile,facile]
 #         [--profiles=profils.json]  (profils nommés, utilisables dans --ai et --duel)
+#         [--mix]  (niveau et formes tirés au hasard pour chaque carte, pour mesurer ce qu'ils valent : outils/decks)
 #
 # Tirage équitable : à chaque « bloc », les cartes sont mélangées puis distribuées en decks de 8 qui s'affrontent deux à deux.
 # Chaque affiche est jouée deux fois en échangeant les camps, pour annuler un éventuel avantage d'un côté.
@@ -14,6 +15,10 @@ const CardDB := preload("res://scripts/card_db.gd")
 
 const DECK := 8
 const DEFAULT_STEP := 1.0 / 15.0
+# Tirage « --mix » : niveaux 1 à MIX_TOP_LEVEL, les tours au niveau du milieu ; évolution et héros chacun une fois sur MIX_FORM_ODDS.
+const MIX_TOP_LEVEL := 6
+const MIX_KING_LEVEL := 3
+const MIX_FORM_ODDS := 0.4
 
 
 # Les matchs d'un bloc. Ne dépend que de la liste des cartes, de la graine et du numéro du bloc.
@@ -36,6 +41,35 @@ static func block_matches(ids: Array, seed_value: int, block: int) -> Array:
 		out.append({"decks": [a, b], "seed": match_seed, "swapped": false})
 		out.append({"decks": [b, a], "seed": match_seed + 1, "swapped": true})
 	return out
+
+
+# Niveau et formes de chaque carte pour un bloc : {id: {"level", "evo", "hero"}}. Une carte les garde quand les camps
+# s'échangent (elle ne paraît qu'une fois par bloc).
+static func card_mix(ids: Array, seed_value: int, block: int) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash("mix/%d/%d" % [seed_value, block])
+	var sorted_ids: Array = ids.duplicate()
+	sorted_ids.sort()
+	var out := {}
+	for id in sorted_ids:
+		var level := rng.randi_range(1, MIX_TOP_LEVEL)
+		var evo := rng.randf() < MIX_FORM_ODDS
+		var hero := rng.randf() < MIX_FORM_ODDS
+		out[id] = {"level": level, "evo": evo, "hero": hero}
+	return out
+
+
+# Ajoute à la configuration d'un match les niveaux et les formes tirés pour les cartes de chaque deck.
+static func apply_mix(config: Dictionary, mix: Dictionary) -> void:
+	var card_levels: Array = [{}, {}]
+	var card_forms: Array = [{}, {}]
+	for t in 2:
+		for id in config["decks"][t]:
+			card_levels[t][id] = mix[id]["level"]
+			card_forms[t][id] = {"evo": mix[id]["evo"], "hero": mix[id]["hero"]}
+	config["card_levels"] = card_levels
+	config["card_forms"] = card_forms
+	config["level"] = MIX_KING_LEVEL
 
 
 # Rend une carte plus forte (facteur > 1) ou plus faible, pour essayer une correction avant de modifier les fiches.
@@ -132,8 +166,10 @@ func _ready() -> void:
 			get_tree().quit(1)
 			return
 		profiles = parsed
+	var mixed := args.has("--mix")
 	var played := 0
 	for b in range(first, first + blocks):
+		var mix := card_mix(cards.keys(), seed_value, b) if mixed else {}
 		for m in block_matches(cards.keys(), seed_value, b):
 			var line_ups: Array = [[ai, ai]]
 			if duel != "":
@@ -141,7 +177,13 @@ func _ready() -> void:
 				var rivals := duel.split(",")
 				line_ups = [[rivals[0], rivals[1]], [rivals[1], rivals[0]]]
 			for i in line_ups.size():
-				var result := play(self, cards, {"decks": m["decks"], "seed": m["seed"], "level": level, "forms": forms_mode, "ai": line_ups[i].map(func(n): return profiles.get(n, n))}, step)
+				var config := {"decks": m["decks"], "seed": m["seed"], "level": level, "forms": forms_mode, "ai": line_ups[i].map(func(n): return profiles.get(n, n))}
+				if mixed:
+					apply_mix(config, mix)
+				var result := play(self, cards, config, step)
+				if mixed:
+					result["levels"] = config["card_levels"]
+					result["forms"] = config["card_forms"]
 				result["decks"] = m["decks"]
 				result["block"] = b
 				if duel != "":

@@ -31,7 +31,7 @@
 	"hero": {
 		"ability": "buff_allies",
 		"name": "Bouclier du roi",
-		"cost": 3,
+		"cost": 2,
 		"cooldown": 18,
 		"radius": 130,
 		"trigger_radius": 200,

@@ -443,6 +443,27 @@ func test_hero_impulse_pushes_troops_not_buildings() -> void:
 	eq(building.position, bp)
 
 
+func test_hero_impulse_damage_is_optional_and_spares_buildings() -> void:
+	hero("phare_sombre")
+	var h := put(0, "phare_sombre", Vector2(400, 300))
+	var foe := put(1, "brute", Vector2(500, 300))
+	var before: float = foe.hp
+	a.activate_hero(h)
+	near(foe.hp, before, 0.001, "sans dégâts dans la fiche, la tornade ne blesse pas")
+	h.d["hero_ability"] = h.d["hero_ability"].duplicate()
+	h.d["hero_ability"]["dmg"] = 100.0
+	var building := put(1, "phare_sombre", Vector2(480, 340))
+	var building_hp: float = building.hp
+	foe.position = Vector2(500, 300)
+	a.activate_hero(h)
+	near(foe.hp, before - 100.0, 0.5, "blessé et repoussé")
+	near(building.hp, building_hp, 0.001, "un bâtiment n'est pas touché")
+
+
+func test_the_wind_monk_tornado_hurts() -> void:
+	check(float(a.cards["moine"]["hero"].get("dmg", 0.0)) > 0.0, "la Tornade du moine fait des dégâts")
+
+
 func test_hero_clone() -> void:
 	hero("pantin_echo")
 	var h := put(0, "pantin_echo", Vector2(400, 300))
@@ -465,10 +486,10 @@ func test_hero_click_spends_elixir_once_per_cooldown() -> void:
 	var foe := put(1, "brute", Vector2(560, 300))
 	a.elixir[0] = 5.0
 	check(a._try_hero_click(Vector2(502, 302)), "clic sur le héros")
-	near(a.elixir[0], 3.0)
+	near(a.elixir[0], 5.0 - float(a.cards["roi_fantome"]["hero"]["cost"]))
 	near(foe.stun_t, 2.0)
 	check(a._try_hero_click(Vector2(502, 302)), "clic pendant la recharge capté")
-	near(a.elixir[0], 3.0, 0.001, "rien dépensé pendant la recharge")
+	near(a.elixir[0], 5.0 - float(a.cards["roi_fantome"]["hero"]["cost"]), 0.001, "rien dépensé pendant la recharge")
 	check(not a._try_hero_click(Vector2(900, 100)), "clic dans le vide")
 
 
@@ -476,13 +497,20 @@ func test_hero_click_needs_elixir() -> void:
 	hero("roi_fantome")
 	var h := put(0, "roi_fantome", Vector2(500, 300))
 	h.hero_cd = 0.0
-	a.elixir[0] = 1.0
+	var short := float(a.cards["roi_fantome"]["hero"]["cost"]) - 0.5  # juste pas assez
+	a.elixir[0] = short
 	a._try_hero_click(Vector2(500, 300))
-	near(a.elixir[0], 1.0)
+	near(a.elixir[0], short)
 	near(h.hero_cd, 0.0, 0.001, "capacité non utilisée")
 
 
+# Les tests des capacités jouent des situations minimales : l'IA n'y demande pas de rentabilité (voir test_hero_ai.gd).
+func _no_demand() -> void:
+	a.ai_profiles[1] = {"kind": "tactical", "weights": {"hero_need": 0.0}}
+
+
 func test_ai_uses_hero_abilities() -> void:
+	_no_demand()
 	a.forms[1]["roi_fantome"] = {"evo": false, "hero": true}
 	var h := put(1, "roi_fantome", Vector2(700, 300))
 	h.hero_cd = 0.0
@@ -492,7 +520,7 @@ func test_ai_uses_hero_abilities() -> void:
 	a.elixir[1] = 10.0
 	a.ai_heroes(1)
 	near(foe.stun_t, 2.0)
-	near(a.elixir[1], 8.0)
+	near(a.elixir[1], 10.0 - float(a.cards["roi_fantome"]["hero"]["cost"]))
 
 
 # ---------- Sorts ----------
@@ -591,7 +619,7 @@ func test_spell_hero_mark_burst() -> void:
 	var hp: float = foe.hp
 	a.elixir[0] = 5.0
 	check(a._try_hero_click(Vector2(505, 300)), "clic sur la zone")
-	near(a.elixir[0], 3.0)
+	near(a.elixir[0], 5.0 - float(a.cards["eclair_chaine"]["hero"]["cost"]))
 	near(hp - foe.hp, 200.0, 0.01, "frappe de zone de 200")
 	near(foe.stun_t, 0.8)
 	for z in a.zones:
