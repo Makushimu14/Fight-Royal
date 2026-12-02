@@ -192,7 +192,16 @@ python outils/decks/comparer.py modeles/modele_paires.json --scenario complet --
 - Avec les paires, la construction prend 2 à 3 secondes (mesuré avec 12 processus en parallèle), contre environ 0,1 seconde sans elles : à accélérer avant tout usage dans le jeu.
 - **Pas encore mesuré :** la comparaison avec des collections de joueurs (niveaux et formes variés) face à `LeagueSim.build_deck`, ni le niveau de ces decks contre un joueur humain.
 
-**Défaut trouvé à cette occasion : l'IA et les héros** (les modèles donnaient à un héros une valeur négative). Corrigé depuis : voir « Rentabilité des capacités ». Les matchs à formes tirées au hasard et les modèles sont à refaire avec la nouvelle IA avant de comparer sur des collections.
+**Défaut trouvé à cette occasion : l'IA et les héros** (les modèles donnaient à un héros une valeur négative). Corrigé depuis (voir « Rentabilité des capacités », prix des capacités baissés d'un élixir, héros rééquilibrés). Les matchs à formes tirées au hasard et les modèles ont été refaits le 02/12/2026 : un héros vaut désormais un petit bonus (+0,037, contre +0,075 pour une évolution et +0,133 par niveau).
+
+**Collections de joueurs (02/12/2026).** Scénario « ligue » : la collection d'un joueur fictif après un nombre de victoires tiré au hasard ; la méthode actuelle (`LeagueSim.build_deck`) et le constructeur piochent dans la même collection, niveaux et formes compris, et leurs decks s'affrontent deux fois en échangeant les camps (IA difficile des deux côtés, variété 0,1, 3 000 matchs par ligne) :
+
+| Modèle | Le deck construit gagne | Cartes communes avec l'actuelle | Cartes communes entre deux decks de la même collection |
+|---|---|---|---|
+| Force des cartes | 62,5 % ± 1,9 | 3,0 sur 8 | 4,0 sur 8 |
+| Avec la composition et les paires | **64,8 % ± 1,9** | 2,7 sur 8 | 4,0 sur 8 |
+
+Le constructeur bat la méthode actuelle dans près de deux matchs sur trois, avec 81 à 84 cartes différentes jouées (pas de deck unique). L'avantage est plus faible que sur les 100 cartes au niveau 1 (87,2 %) : une collection réelle limite les choix, et les niveaux comptent davantage que la composition. La construction avec les paires prend environ 2,4 s (0,02 s sans), trop pour la faire à chaque match : à accélérer avant de l'intégrer au jeu (étape 3).
 
 ## Tests
 
