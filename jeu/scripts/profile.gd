@@ -7,6 +7,7 @@ const League := preload("res://scripts/league.gd")
 const ChestRules := preload("res://scripts/chest_rules.gd")
 const LeagueSim := preload("res://scripts/league_sim.gd")
 const Opponents := preload("res://scripts/opponents.gd")
+const AiDecks := preload("res://scripts/ai_decks.gd")
 const SAVE_PATH := "user://profile.json"
 const MAX_LEVEL := 2147483647
 const DECK_SIZE := 8
@@ -259,7 +260,7 @@ func _attach_progression(o: Dictionary) -> void:
 	var now := LeagueSim.state_after(start, int(league_targets[index]), games, index, cards)
 	var adapt := int(o["elo"]) >= Opponents.ADAPT_MIN_ELO
 	var deck_rng := LeagueSim.make_rng(index, season + 1000 + ranked_games)
-	var deck_ids := LeagueSim.build_deck(now, dmg_mult, adapt, deck_rng)
+	var deck_ids := AiDecks.for_league(now, cards, dmg_mult, adapt, int(o["elo"]), deck_rng)
 	o["king_level"] = int(now["king"])
 	o["level"] = int(now["king"])
 	o["levels"] = LeagueSim.levels_of(now)

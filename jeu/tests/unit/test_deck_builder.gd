@@ -132,3 +132,20 @@ func test_every_real_card_can_be_valued_without_a_model_entry() -> void:
 	var model := {"cards": {}}
 	for id in Profile.cards:
 		near(Builder.card_value(model, id, {"level": 1}, Profile.cards[id]), 0.0)
+
+
+func test_a_bonus_pulls_a_weak_card_into_the_deck() -> void:
+	var cards := _cards()
+	var deck: Array = Builder.build(_model(), _owned(), cards, _rng(1), 0.0, 8, {"j": 5.0})
+	check(deck.has("j"), str(deck))
+	var plain: Array = Builder.build(_model(), _owned(), cards, _rng(1), 0.0, 8, {})
+	check(not plain.has("j"), "sans bonus, la carte reste dehors")
+
+
+func test_the_pair_table_is_symmetric() -> void:
+	var model := _model()
+	model["pairs"] = {"a+b": 0.5, "c+d": -0.25}
+	var table: Dictionary = Builder.pair_table(model)
+	near(float(table["a"]["b"]), 0.5)
+	near(float(table["b"]["a"]), 0.5)
+	near(Builder.pairs_value(model, ["b", "a", "d", "c"]), 0.25)

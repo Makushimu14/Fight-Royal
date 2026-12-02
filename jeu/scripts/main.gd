@@ -13,6 +13,7 @@ const HeroBrain := preload("res://scripts/hero_brain.gd")
 const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
+const AiDecks := preload("res://scripts/ai_decks.gd")
 const Lib := preload("res://scripts/draw_lib.gd")
 const Art := preload("res://scripts/art.gd")
 
@@ -134,11 +135,20 @@ func _ready() -> void:
 				levels[0][id] = Profile.level_of(id)
 				evo_prog[0][id] = 0
 		else:
+			var built := {}  # deck et formes choisis par le constructeur, si l'IA en utilise un
 			var ids: Array = cards.keys()
 			if t == 1:
 				# L'IA normale et difficile joue plus souvent les cartes dont les dégâts ont été augmentés.
 				var adapt: bool = (int(opponent["elo"]) >= Opponents.ADAPT_MIN_ELO) if ranked else diff >= 1
-				deck = Opponents.pick_deck(ids, dmg_mult, adapt, Profile.rng)
+				# Facile : tirage au hasard. Sinon, le constructeur de decks (voir ai_decks.gd).
+				var kind := level_name
+				if ranked:
+					kind = "difficile" if int(opponent["elo"]) >= AiDecks.COMPETITIVE_MIN_ELO else "facile"
+				built = AiDecks.for_training(kind, cards, king_levels[1], ai_form_chance, dmg_mult, adapt, Profile.rng)
+				if built.is_empty():
+					deck = Opponents.pick_deck(ids, dmg_mult, adapt, Profile.rng)
+				else:
+					deck = built["deck"]
 			else:
 				ids.shuffle()
 				# Sans profil (tests automatiques), les cartes à évolution/héros sont dans le deck du joueur.
@@ -146,7 +156,10 @@ func _ready() -> void:
 				deck = ids.slice(0, 8)
 			deck.shuffle()
 			for id in deck:
-				forms[t][id] = {"evo": randf() < ai_form_chance, "hero": randf() < ai_form_chance}
+				if built.is_empty():
+					forms[t][id] = {"evo": randf() < ai_form_chance, "hero": randf() < ai_form_chance}
+				else:
+					forms[t][id] = built["forms"][id]
 				levels[t][id] = king_levels[t]
 				evo_prog[t][id] = 0
 		hands[t] = deck.slice(0, 4)
