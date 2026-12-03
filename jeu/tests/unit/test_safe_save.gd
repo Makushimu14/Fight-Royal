@@ -83,7 +83,16 @@ func test_several_broken_files_are_all_kept() -> void:
 		SafeFile.read(PATH, "n")
 	eq(FileAccess.get_file_as_string(PATH + SafeFile.BROKEN), "a")
 	eq(FileAccess.get_file_as_string(PATH + SafeFile.BROKEN + "2"), "b")
-	DirAccess.remove_absolute(PATH + SafeFile.BROKEN + "2")
+
+
+func test_removing_deletes_every_copy() -> void:
+	for text in ["a", "b", "c"]:
+		_raw(PATH, text)
+		SafeFile.read(PATH, "n")
+	_raw(PATH + SafeFile.BACKUP, "x")
+	SafeFile.remove(PATH)
+	for suffix in ["", SafeFile.BACKUP, SafeFile.BROKEN, SafeFile.BROKEN + "2", SafeFile.BROKEN + "3"]:
+		check(not FileAccess.file_exists(PATH + suffix), "reste " + suffix)
 
 
 func test_a_truncated_profile_gets_its_progress_back() -> void:
