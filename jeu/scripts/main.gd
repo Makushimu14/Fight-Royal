@@ -15,6 +15,7 @@ const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
 const AiDecks := preload("res://scripts/ai_decks.gd")
 const TutorialScript := preload("res://scripts/tutorial.gd")
+const MatchLog := preload("res://scripts/match_log.gd")
 const Lib := preload("res://scripts/draw_lib.gd")
 const Art := preload("res://scripts/art.gd")
 
@@ -71,7 +72,8 @@ var spell_animations: Array = []
 # Les deux camps sont joués par la même IA, sans affichage, sons ni effets ; on avance le match avec run_sim().
 var sim_config: Dictionary = {}
 var sim := false
-var sim_plays: Array = [{}, {}]  # simulation : nombre de fois où chaque camp a joué chaque carte
+var sim_plays: Array = [{}, {}]  # nombre de fois où chaque camp a joué chaque carte (simulation et journal)
+var training_difficulty := 1  # difficulté du match en cours (0 à 2)
 var winner := -2  # -2 : match en cours ; 0 ou 1 : camp vainqueur ; -1 : égalité
 var ai_push: Array = [{}, {}]  # IA : vague d'attaque en cours {"lane", "until"}
 var ai_waiting: Array = [{}, {}]  # IA : instant du match depuis lequel chaque carte attend dans la main
@@ -101,6 +103,7 @@ func _ready() -> void:
 	Sfx.play_music("battle")
 	var guided: bool = (Profile.match_mode == "tutorial" or "--tutorial" in args) and not autotest  # --tutorial : aide de test
 	var diff: int = 1 if autotest else (0 if guided else Profile.match_difficulty)
+	training_difficulty = diff
 	king_levels[0] = 1 if autotest or guided else Profile.king_level
 	king_levels[1] = 1 if guided else maxi(1, int(king_levels[0]) + [-2, 0, 2][diff])
 	var gaps := [[4.0, 8.0], [2.0, 5.0], [1.3, 3.0]]
@@ -823,8 +826,7 @@ func ai_heroes(team: int) -> void:
 func play_slot(team: int, slot: int, pos: Vector2) -> void:
 	var id: String = hands[team][slot]
 	elixir[team] -= cards[id]["cost"]
-	if sim:
-		sim_plays[team][id] = int(sim_plays[team].get(id, 0)) + 1
+	sim_plays[team][id] = int(sim_plays[team].get(id, 0)) + 1
 	spawn(team, id, pos)
 	if ranked:
 		Profile.record_card_use(id)
@@ -1086,6 +1088,9 @@ func _end_game(winning_team: int, reason: String) -> void:
 		tutorial.hide_panel()
 	result_sub = "%s  (%d - %d)" % [reason, crowns(0), crowns(1)]
 	reward_text = ""
+	if not autotest and tutorial == null:
+		# noté avant les récompenses : l'Elo retenu est celui d'avant le match
+		MatchLog.append(MatchLog.path_for(Profile.save_path), MatchLog.record(self, reason, Profile.elo))
 	if ranked and not autotest:
 		# Seul le mode compétitif change l'Elo et donne des récompenses.
 		var alive := 0

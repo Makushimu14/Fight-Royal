@@ -22,6 +22,16 @@ Prérequis : Godot 4.7.1 et ses modèles d'export (Éditeur → Gérer les modè
 - **Lancé depuis l'éditeur Godot**, le jeu est par défaut intégré à la fenêtre de l'éditeur et ne peut alors changer ni de taille ni de mode (journal : `Embedded window only supports Windowed mode`). Pour tester l'affichage : onglet « Jeu » de l'éditeur, menu ⋮, décocher « Embed Game on Next Play », puis relancer. Le jeu l'indique dans Réglages et quand on appuie sur F11. L'exécutable exporté n'est pas concerné.
 - Le jeu est conçu sur une base de 1280×720 mise à l'échelle (`canvas_items`) : textes et formes sont redessinés à la vraie résolution. Le fond du menu (1920×1080), l'arène (1620×780) et les tours (288 px) sont rendus assez grands pour la 1080p.
 
+## Journal des parties
+
+Chaque match terminé (entraînement et compétitif, pas le tutoriel) ajoute une ligne à `profile_parties.jsonl`, à côté du profil (`match_log.gd`) : date, mode, résultat, durée, couronnes, les deux decks (niveaux, formes, multiplicateur de dégâts) et le nombre de poses de chaque carte. Le fichier reste sur le PC, rien n'est envoyé. Un match interrompu en fermant le jeu n'est pas noté ; un abandon l'est.
+
+Bilan (adversaires, Elo, résultats selon les cartes, avec les marges) :
+
+```powershell
+python outils/parties/bilan.py
+```
+
 ## Icône
 
 `jeu/art/ui/icon.png` et `icon.ico` sont générés par :
