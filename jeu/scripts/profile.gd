@@ -8,6 +8,7 @@ const ChestRules := preload("res://scripts/chest_rules.gd")
 const LeagueSim := preload("res://scripts/league_sim.gd")
 const Opponents := preload("res://scripts/opponents.gd")
 const AiDecks := preload("res://scripts/ai_decks.gd")
+const SafeFile := preload("res://scripts/safe_file.gd")
 const SAVE_PATH := "user://profile.json"
 const MAX_LEVEL := 2147483647
 const DECK_SIZE := 8
@@ -50,6 +51,7 @@ var league_dirty := false  # les états de la ligue ont changé et doivent être
 var pending_summary := {}  # résumé de la dernière fin de saison, affiché une fois dans le menu
 var rng := RandomNumberGenerator.new()
 var save_path := SAVE_PATH  # modifiable par les tests pour ne pas toucher au vrai profil
+var load_notice := ""  # problème rencontré au chargement, affiché une fois dans le menu
 
 # Paramètres de la prochaine partie (0 facile, 1 normal, 2 difficile)
 var match_difficulty := 1
@@ -546,12 +548,9 @@ func save_profile() -> void:
 		"league_prev_targets": league_prev_targets,
 		"pending_summary": pending_summary,
 	}
-	var f := FileAccess.open(save_path, FileAccess.WRITE)
-	if f == null:
+	if not SafeFile.write(save_path, JSON.stringify(data)):
 		push_error("Impossible d'écrire " + save_path)
 		return
-	f.store_string(JSON.stringify(data))
-	f.close()
 	if league_dirty:
 		save_league()
 
@@ -562,24 +561,20 @@ func league_path() -> String:
 
 
 func save_league() -> void:
-	var f := FileAccess.open(league_path(), FileAccess.WRITE)
-	if f == null:
+	if not SafeFile.write(league_path(), JSON.stringify({"version": 1, "states": league_states})):
 		push_error("Impossible d'écrire " + league_path())
 		return
-	f.store_string(JSON.stringify({"version": 1, "states": league_states}))
-	f.close()
 	league_dirty = false
 
 
 func _load_league() -> void:
 	league_states = {}
 	league_dirty = false
-	if not FileAccess.file_exists(league_path()):
+	var found := SafeFile.read(league_path(), "states")
+	if found["data"] == null:
 		return
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(league_path()))
-	if typeof(parsed) != TYPE_DICTIONARY:
-		return
-	var raw: Dictionary = parsed.get("states", {})
+	league_dirty = found["recovered"]  # la copie reprise est réécrite à sa place
+	var raw: Dictionary = found["data"]["states"]
 	for key in raw:
 		var st: Dictionary = raw[key]
 		var owned_in: Dictionary = st.get("owned", {})
@@ -593,16 +588,16 @@ func _load_league() -> void:
 
 
 func load_profile() -> void:
-	if not FileAccess.file_exists(save_path):
+	load_notice = ""
+	var found := SafeFile.read(save_path, "owned")
+	if found["data"] == null:
+		if found["broken"]:
+			load_notice = "Sauvegarde illisible : nouveau profil créé.\nL'ancien fichier est conservé."
+			push_warning(load_notice)
 		_default_profile()
 		save_profile()
 		return
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(save_path))
-	if typeof(parsed) != TYPE_DICTIONARY:
-		push_error("Profil illisible, un nouveau profil est créé.")
-		_default_profile()
-		save_profile()
-		return
+	var parsed: Dictionary = found["data"]
 	coins = int(parsed.get("coins", 0))
 	king_level = maxi(1, int(parsed.get("king_level", 1)))
 	elo = maxi(0, int(parsed.get("elo", 0)))
@@ -649,6 +644,10 @@ func load_profile() -> void:
 	for s in parsed.get("chests", []):
 		chests.append(clampi(int(s), 1, 5))
 	_load_decks(parsed)
+	if found["recovered"]:
+		load_notice = "Sauvegarde absente ou illisible :\nla copie de secours a été reprise."
+		push_warning(load_notice)
+		save_profile()
 
 
 # Lit les decks d'une sauvegarde ; une ancienne sauvegarde (un seul deck) devient le deck 1.

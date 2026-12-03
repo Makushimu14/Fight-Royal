@@ -1,12 +1,13 @@
 extends "res://tests/test_case.gd"
 # Profil : formules, améliorations, niveau du roi, deck, formes, sauvegarde et chargement.
 
+const SafeFile := preload("res://scripts/safe_file.gd")
+
 
 func before_each() -> void:
 	Profile._default_profile(false)
 	Profile.rng.seed = 12345
-	if FileAccess.file_exists(Profile.save_path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(Profile.save_path))
+	SafeFile.remove(Profile.save_path)
 
 
 # ---------- Formules ----------

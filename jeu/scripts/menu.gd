@@ -55,6 +55,9 @@ func _ready() -> void:
 		Profile.end_season()
 		Profile.ranked_games = 250
 		Profile.elo = 900
+	if Profile.load_notice != "":
+		message = Profile.load_notice
+		Profile.load_notice = ""
 	show_main()
 	if not Profile.pending_summary.is_empty():
 		show_season_summary()

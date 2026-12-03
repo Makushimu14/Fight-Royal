@@ -142,4 +142,4 @@ Nouveautés techniques du lot : ricochet (`chain`), charge (`charge`), aura de v
 
 Nouveautés techniques du lot : épines (`thorns`), achèvement (`execute`), étourdissement périodique (`stun_every`), dégâts croissants (`ramp`), attraction (`pull`), chasseur de géants (`giant_slayer`), frappe à l'arrivée (`deploy_blast`), furtivité (`stealth`), auras de dégâts et de ralentissement portées par des troupes, aura de soin (`heal_aura`), tourelles à dégâts de zone, ralentissement ou ricochet, sorts `pull_zone`, `summon_zone` et `shield_zone`.
 
-Les effets annexes (explosions, traînées, flaques, auras, épines) et les créatures invoquées montent désormais avec le niveau de la carte, comme les points de vie et les dégâts. Les dégâts des capacités de héros ne montent pas encore avec le niveau.
+Les effets annexes (explosions, traînées, flaques, auras, épines) et les créatures invoquées montent désormais avec le niveau de la carte, comme les points de vie et les dégâts. Les capacités de héros suivent aussi le niveau : dégâts, soins, boucliers donnés et troupes appelées ; les durées, rayons, bonus en proportion et coûts ne changent pas.

@@ -4,6 +4,9 @@ extends "res://tests/test_case.gd"
 const LeagueSim := preload("res://scripts/league_sim.gd")
 
 
+const SafeFile := preload("res://scripts/safe_file.gd")
+
+
 func before_each() -> void:
 	Profile._default_profile(false)
 	Profile.king_level = 1
@@ -11,8 +14,7 @@ func before_each() -> void:
 	Profile.opponent = {}
 	Profile.rng.seed = 424242
 	for path in [Profile.save_path, Profile.league_path()]:
-		if FileAccess.file_exists(path):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		SafeFile.remove(path)
 
 
 func after_each() -> void:
@@ -203,8 +205,7 @@ func test_profile_file_stays_small() -> void:
 
 func test_missing_or_corrupted_league_file_is_ignored() -> void:
 	Profile.save_profile()
-	if FileAccess.file_exists(Profile.league_path()):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(Profile.league_path()))
+	SafeFile.remove(Profile.league_path())
 	Profile.load_profile()
 	check(Profile.league_states.is_empty(), "fichier absent")
 	var f := FileAccess.open(Profile.league_path(), FileAccess.WRITE)
