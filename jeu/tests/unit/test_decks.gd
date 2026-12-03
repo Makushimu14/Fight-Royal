@@ -1,11 +1,12 @@
 extends "res://tests/test_case.gd"
 # Decks multiples : 5 decks préparés, deck actif, formes par deck, sauvegarde et migration.
 
+const SafeFile := preload("res://scripts/safe_file.gd")
+
 
 func before_each() -> void:
 	Profile._default_profile(false)
-	if FileAccess.file_exists(Profile.save_path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(Profile.save_path))
+	SafeFile.remove(Profile.save_path)
 
 
 func write_save(data: Dictionary) -> void:

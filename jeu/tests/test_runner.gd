@@ -4,6 +4,7 @@ extends Node
 # Cherche tests/unit/test_*.gd, lance chaque méthode test_* et quitte avec le code 1 en cas d'échec.
 # Le profil de test est écrit dans user://test_profile.json : le vrai profil n'est jamais modifié.
 
+const SafeFile := preload("res://scripts/safe_file.gd")
 const TEST_DIR := "res://tests/unit"
 const TEST_SAVE := "user://test_profile.json"
 
@@ -53,6 +54,5 @@ func _ready() -> void:
 			print("    - ", msg)
 	print("TESTS : %d tests, %d vérifications, %d échec(s)" % [tests, assertions, failed.size()])
 	for path in [TEST_SAVE, TEST_SAVE.get_basename() + "_league.json"]:
-		if FileAccess.file_exists(path):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+		SafeFile.remove(path)
 	get_tree().quit(1 if not failed.is_empty() else 0)

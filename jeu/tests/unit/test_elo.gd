@@ -1,13 +1,14 @@
 extends "res://tests/test_case.gd"
 # Elo : formule validée, enregistrement des parties classées, bornes et calibrage de la progression.
 
+const SafeFile := preload("res://scripts/safe_file.gd")
+
 
 func before_each() -> void:
 	Profile._default_profile(false)
 	Profile.king_level = 1
 	Profile.rng.seed = 99
-	if FileAccess.file_exists(Profile.save_path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(Profile.save_path))
+	SafeFile.remove(Profile.save_path)
 
 
 # ---------- Formule ----------
