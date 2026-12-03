@@ -55,4 +55,5 @@ func _ready() -> void:
 	print("TESTS : %d tests, %d vérifications, %d échec(s)" % [tests, assertions, failed.size()])
 	for path in [TEST_SAVE, TEST_SAVE.get_basename() + "_league.json"]:
 		SafeFile.remove(path)
+	SafeFile.remove(TEST_SAVE.get_basename() + "_parties.jsonl")
 	get_tree().quit(1 if not failed.is_empty() else 0)
