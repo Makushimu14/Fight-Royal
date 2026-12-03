@@ -31,9 +31,10 @@ func _draw() -> void:
 		var lr := int(main.opponent.get("last_rank", 0))
 		if lr >= 1 and lr <= 1000:
 			_text(Vector2(790, 48), "Saison %d : n° %d" % [int(main.opponent["last_season"]), lr], 15, Color(1, 0.85, 0.3), 390, HORIZONTAL_ALIGNMENT_RIGHT)
-	_text(Vector2(830, 600), "Clic sur une carte puis sur ta moitié", 14, Color(1, 1, 1, 0.6))
-	_text(Vector2(830, 620), "de l'arène, ou glisser-déposer.", 14, Color(1, 1, 1, 0.6))
-	_text(Vector2(830, 640), "Clic droit : annuler. Échap : pause.", 14, Color(1, 1, 1, 0.6))
+	if main.tutorial == null:  # le tutoriel occupe cette place
+		_text(Vector2(830, 600), "Clic sur une carte puis sur ta moitié", 14, Color(1, 1, 1, 0.6))
+		_text(Vector2(830, 620), "de l'arène, ou glisser-déposer.", 14, Color(1, 1, 1, 0.6))
+		_text(Vector2(830, 640), "Clic droit : annuler. Échap : pause.", 14, Color(1, 1, 1, 0.6))
 
 	# Zone de déploiement
 	if main.selected >= 0 and main.state == "playing":
@@ -75,6 +76,8 @@ func _draw() -> void:
 	# Main
 	for i in 4:
 		_draw_card(main.hands[0][i], main.card_rect(i), i == main.selected, el >= main.cards[main.hands[0][i]]["cost"])
+		if main.tutorial != null and main.hands[0][i] == main.tutorial.highlight_card():
+			draw_rect(main.card_rect(i).grow(6.0), Color(1.0, 0.9, 0.2), false, 4.0)  # la carte demandée
 
 	if main.state == "over":
 		draw_rect(Rect2(0, 0, 1280, 720), Color(0, 0, 0, 0.55))

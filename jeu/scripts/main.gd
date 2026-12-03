@@ -14,6 +14,7 @@ const ZoneScript := preload("res://scripts/zone.gd")
 const FxScript := preload("res://scripts/fx.gd")
 const Opponents := preload("res://scripts/opponents.gd")
 const AiDecks := preload("res://scripts/ai_decks.gd")
+const TutorialScript := preload("res://scripts/tutorial.gd")
 const Lib := preload("res://scripts/draw_lib.gd")
 const Art := preload("res://scripts/art.gd")
 
@@ -63,6 +64,7 @@ var _cards_at_level := {}  # cartes mises à leur niveau (voir card_for)
 var king_levels := [1, 1]
 var hud
 var pause_menu
+var tutorial  # match guidé (voir tutorial.gd), null en dehors du tutoriel
 var spell_animations: Array = []
 # Mode simulation (banc d'équilibrage) : à renseigner AVANT d'ajouter la scène à l'arbre.
 # {"decks": [[8 ids], [8 ids]], "level": 1, "forms": false, "seed": n, "gap": [min, max]}
@@ -97,9 +99,10 @@ func _ready() -> void:
 		Engine.time_scale = 8.0
 	cards = CardDB.load_all()
 	Sfx.play_music("battle")
-	var diff: int = 1 if autotest else Profile.match_difficulty
-	king_levels[0] = 1 if autotest else Profile.king_level
-	king_levels[1] = maxi(1, int(king_levels[0]) + [-2, 0, 2][diff])
+	var guided: bool = (Profile.match_mode == "tutorial" or "--tutorial" in args) and not autotest  # --tutorial : aide de test
+	var diff: int = 1 if autotest else (0 if guided else Profile.match_difficulty)
+	king_levels[0] = 1 if autotest or guided else Profile.king_level
+	king_levels[1] = 1 if guided else maxi(1, int(king_levels[0]) + [-2, 0, 2][diff])
 	var gaps := [[4.0, 8.0], [2.0, 5.0], [1.3, 3.0]]
 	ai_gap = gaps[diff]
 	var level_name: String = ["facile", "normale", "difficile"][diff]
@@ -114,11 +117,18 @@ func _ready() -> void:
 		ai_gap = opponent["gap"]
 		ai_profiles[1] = AiBrain.for_strength(Opponents.strength(int(opponent["elo"])))
 		ai_form_chance = float(opponent["form_chance"])
-	dmg_mult = Profile.dmg_mult
+	dmg_mult = {} if guided else Profile.dmg_mult
 	_build_towers()
 	for t in 2:
 		var deck: Array
-		if t == 1 and ranked and opponent.has("deck") and opponent.has("levels"):
+		if guided:
+			# Tutoriel : les mêmes cartes de départ des deux côtés, au niveau 1, dans un ordre fixe.
+			deck = TutorialScript.DECK.duplicate()
+			for id in deck:
+				forms[t][id] = {"evo": false, "hero": t == 0 and id == TutorialScript.HERO_CARD}
+				levels[t][id] = 1
+				evo_prog[t][id] = 0
+		elif t == 1 and ranked and opponent.has("deck") and opponent.has("levels"):
 			# Adversaire de la ligue : son deck, les niveaux de ses cartes et ses formes viennent de sa propre collection.
 			deck = (opponent["deck"] as Array).duplicate()
 			deck.shuffle()
@@ -184,6 +194,13 @@ func _ready() -> void:
 	hud.main = self
 	hud.z_index = 100
 	add_child(hud)
+	if guided:
+		tutorial = TutorialScript.new()
+		tutorial.main = self
+		add_child(tutorial)
+		for a in args:  # aide de test : --tutostep=n ouvre cette étape (captures d'écran)
+			if a.begins_with("--tutostep="):
+				tutorial.go_to.call_deferred(int(a.substr(11)))
 	if not autotest:
 		pause_menu = PauseScript.new()
 		pause_menu.main = self
@@ -813,6 +830,8 @@ func play_slot(team: int, slot: int, pos: Vector2) -> void:
 		Profile.record_card_use(id)
 	hands[team][slot] = queues[team].pop_front()
 	queues[team].append(id)
+	if team == 0 and tutorial != null:
+		tutorial.on_play(id)
 
 
 func try_deploy(mp: Vector2) -> void:
@@ -874,7 +893,7 @@ func ai_tick(team: int, dt: float) -> void:
 
 # Aide de test : capture d'écran (--shot=chemin --shotat=secondes de match), aussi pendant la pause.
 func _process(delta: float) -> void:
-	if state == "paused":
+	if state == "paused" or (shot_path != "" and tutorial != null and tutorial.frozen):
 		elapsed += delta
 	if shot_path != "" and not shot_done and elapsed >= shot_time:
 		shot_done = true
@@ -883,10 +902,12 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
-	if state != "playing":
+	if state != "playing" or (tutorial != null and tutorial.frozen):
 		return
+	var opposed: bool = tutorial == null or tutorial.opponent_active
 	elapsed += delta
-	time_left -= delta
+	if opposed:
+		time_left -= delta
 	if time_left <= 0.0:
 		_end_by_time()
 		if state != "playing":
@@ -898,8 +919,9 @@ func _physics_process(delta: float) -> void:
 		rate *= 2.0
 	for t in 2:
 		elixir[t] = minf(10.0, elixir[t] + rate * delta)
-	ai_tick(1, delta)
-	ai_heroes(1)
+	if opposed:
+		ai_tick(1, delta)
+		ai_heroes(1)
 	if autotest or sim:
 		ai_tick(0, delta)
 		ai_heroes(0)
@@ -915,6 +937,8 @@ func _physics_process(delta: float) -> void:
 	_separate()
 	_cleanup()
 	_check_towers()
+	if tutorial != null and state == "playing":
+		tutorial.update()
 	if hud != null:
 		hud.queue_redraw()
 
@@ -1058,6 +1082,8 @@ func _end_game(winning_team: int, reason: String) -> void:
 		return
 	if pause_menu != null:
 		pause_menu.button.visible = false
+	if tutorial != null:
+		tutorial.hide_panel()
 	result_sub = "%s  (%d - %d)" % [reason, crowns(0), crowns(1)]
 	reward_text = ""
 	if ranked and not autotest:
@@ -1133,6 +1159,8 @@ func _input(event: InputEvent) -> void:
 			if event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 				get_tree().change_scene_to_file("res://scenes/menu.tscn")
 			return
+		if tutorial != null and tutorial.frozen:
+			return  # un message à lire : seuls ses boutons répondent
 		if event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 			selected = -1
 			dragging = false

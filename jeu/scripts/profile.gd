@@ -60,7 +60,7 @@ var match_difficulty := 1
 const CARD_SORTS := ["cost", "name", "level"]
 var collection_sort := "cost"
 var collection_sort_desc := false
-var match_mode := "training"  # "training" (sans Elo ni récompense) ou "ranked"
+var match_mode := "training"  # "training" ou "tutorial" (sans Elo ni récompense), ou "ranked"
 var opponent := {}  # adversaire de la prochaine partie classée (voir opponents.gd)
 
 
