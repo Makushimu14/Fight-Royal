@@ -1,0 +1,35 @@
+FIGHT ROYAL - version @VERSION@
+Jeu pour Windows, en solo contre l'ordinateur.
+
+LANCER LE JEU
+  Double-cliquer sur FightRoyal.exe. Rien à installer.
+  F11 : plein écran ou fenêtre. Échap : pause pendant un match.
+
+SI WINDOWS OU L'ANTIVIRUS BLOQUE LE JEU
+  FightRoyal.exe n'a pas de signature numérique (un certificat payant).
+  Windows ou un antivirus peut donc s'en méfier, sans que cela indique
+  à lui seul un problème dans le fichier.
+
+  N'autorisez le jeu que si vous avez reçu le fichier directement d'une
+  personne de confiance. Dans le doute, ne le lancez pas.
+  Ne désactivez pas votre antivirus.
+
+  Message « Windows a protégé votre ordinateur » :
+    1. Cliquer sur « Informations complémentaires ».
+    2. Cliquer sur « Exécuter quand même ».
+
+  Le jeu se fige puis se ferme, ou Windows affiche « ne parvient pas à
+  accéder au périphérique, au chemin d'accès ou au fichier spécifié » :
+  un antivirus l'a probablement arrêté. Ajoutez deux exceptions dans ses
+  réglages (avec Avast : Menu > Paramètres > Général > Exceptions) :
+    1. le dossier qui contient FightRoyal.exe (un dossier réservé au jeu,
+       pas tout le dossier Téléchargements ou le Bureau) ;
+    2. le dossier des sauvegardes : %APPDATA%\Godot\app_userdata\Fight Royal
+
+VOS SAUVEGARDES
+  Elles sont dans : %APPDATA%\Godot\app_userdata\Fight Royal
+  (coller ce chemin dans la barre d'adresse de l'Explorateur).
+  Le jeu garde une copie de secours (.bak) et la reprend si le fichier
+  principal est abîmé. Pour sauvegarder votre progression ailleurs,
+  copiez tout ce dossier, jeu fermé.
+  Remplacer FightRoyal.exe par une version plus récente ne les efface pas.

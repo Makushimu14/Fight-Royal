@@ -29,4 +29,9 @@ if (Test-Path $Rcedit) {
 } else {
     Write-Warning "rcedit introuvable ($Rcedit) : l'exécutable garde l'icône par défaut de Godot."
 }
+# Notice jointe au jeu (lancement, antivirus, sauvegardes) : à distribuer avec l'exécutable
+$notice = Get-Content -Raw -Encoding UTF8 (Join-Path $PSScriptRoot "LISEZMOI.txt")
+$notice = $notice.Replace("@VERSION@", $version) -replace "`r?`n", "`r`n"
+[System.IO.File]::WriteAllText((Join-Path (Split-Path $sortie) "LISEZMOI.txt"), $notice, (New-Object System.Text.UTF8Encoding($true)))
+
 Write-Host "Exécutable prêt (version $version) : $sortie"
