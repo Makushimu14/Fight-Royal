@@ -95,16 +95,27 @@ Limites : l'estimation du gain est faite à la main et n'a pas été apprise cap
 Les décisions de l'IA reposent sur des réglages chiffrés (`WEIGHTS` dans `ai_brain.gd`, plus l'élixir gardé et l'exigence des sorts). L'apprentissage en cherche de meilleurs par la méthode de l'entropie croisée : à chaque génération, il essaie des variantes autour des réglages actuels, chacune joue contre l'IA de départ, et il repart de la moyenne des meilleures.
 
 ```powershell
-python outils/apprentissage/apprendre.py apprendre --journal apprentissage.json --generations 8
+python outils/apprentissage/apprendre.py apprendre --journal apprentissage.json --generations 8 --depart-jeu --formes tout
 ```
 
 ```powershell
 python outils/apprentissage/apprendre.py verifier apprentissage.json --matchs 6000
 ```
 
+`--depart-jeu` repart de la difficile écrite dans le jeu (sans lui : des réglages choisis à la main). `--formes tout` fait jouer les évolutions et les héros aux deux camps (`evo`, `hero` ou `aucune`, la valeur par défaut). Relancer la commande avec le même journal ajoute des générations.
+
 Le jeu ne doit pas être modifié pendant l'apprentissage : chaque match est joué avec les fichiers présents dans `jeu/`.
 
-**Résultat du 27/11/2026** (8 générations de 24 variantes, 576 matchs par variante, puis vérification sur des matchs jamais vus) : l'IA apprise bat la difficile aux réglages choisis à la main dans **64,3 %** des cas (± 1,2, 6 000 matchs). Ses réglages sont ceux de la difficile (`PRESETS["difficile"]`) ; la normale garde les réglages choisis à la main (`WEIGHTS`). Ce qui change le plus :
+**Résultat du 03/12/2026** (`journal_2026-12-03.json` : 8 générations reparties de la difficile du 27/11, avec évolutions et héros) : sur des matchs jamais vus, la nouvelle difficile bat la précédente dans **54,0 %** des cas (± 1,3, 6 000 matchs), la normale dans 81,7 % (± 2,4, 1 008 matchs) et la facile dans 96,0 % (± 1,2, 1 008 matchs). Le gain est modeste. Ce sont les réglages actuels de `PRESETS["difficile"]`. Ce qui change le plus :
+- elle lance ses grosses poussées avec une réserve bien plus petite, mais patiente plus longtemps ;
+- ses sorts passent moins avant le reste, et elle attaque avec un peu moins d'empressement ;
+- elle pose ses bâtiments plus en retrait et ses tireurs un peu moins ;
+- elle tolère moins les défenses trop chères face à la menace ;
+- elle attend un peu plus avant d'utiliser une capacité de héros.
+
+Ces différences sont lues sur les réglages : l'effet de chacune n'a pas été mesuré séparément. L'équilibrage des cartes et le modèle des decks ont été mesurés avec la difficile précédente et n'ont pas été refaits.
+
+**Résultat du 27/11/2026** (8 générations de 24 variantes, 576 matchs par variante, puis vérification sur des matchs jamais vus) : l'IA apprise bat la difficile aux réglages choisis à la main dans **64,3 %** des cas (± 1,2, 6 000 matchs). La normale garde les réglages choisis à la main (`WEIGHTS`). Ce qui changeait le plus :
 - elle garde presque tout son élixir (9,7) avant d'attaquer quand rien ne la menace ;
 - elle ne se défend que contre une menace plus sérieuse, et ses défenses passent moins avant le reste ;
 - elle attend de meilleures occasions pour ses sorts et compte moins sur leurs petits dégâts aux tours ;

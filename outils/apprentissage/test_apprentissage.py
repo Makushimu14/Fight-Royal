@@ -37,6 +37,28 @@ class SpaceTest(unittest.TestCase):
         self.assertEqual(apprendre.from_unit("save", -1.0), 4.0)
 
 
+class GameProfileTest(unittest.TestCase):
+    def test_the_game_difficile_profile_is_read_completely(self):
+        values = apprendre.game_difficile()
+        self.assertEqual(set(values), set(apprendre.SPACE))
+        self.assertAlmostEqual(values["save"], 9.65)
+        self.assertAlmostEqual(values["alert"], 2.83)
+        self.assertAlmostEqual(values["hero_need"], 2.3)
+        for name, (_, low, high) in apprendre.SPACE.items():
+            self.assertTrue(low <= values[name] <= high, name)
+
+    def test_restarting_from_the_game_profile_keeps_its_values(self):
+        values = apprendre.game_difficile()
+        profile = apprendre.profile(apprendre.units_of(values))
+        self.assertAlmostEqual(profile["save"], values["save"], places=2)
+        self.assertAlmostEqual(profile["weights"]["melee_ahead"], values["melee_ahead"], places=2)
+
+    def test_forms_options_match_the_bench(self):
+        self.assertIs(apprendre.FORMS["aucune"], False)
+        self.assertIs(apprendre.FORMS["tout"], True)
+        self.assertEqual(apprendre.FORMS["hero"], "hero")
+
+
 class SearchTest(unittest.TestCase):
     def test_sample_keeps_the_mean_and_stays_in_range(self):
         mean = apprendre.start_mean()
