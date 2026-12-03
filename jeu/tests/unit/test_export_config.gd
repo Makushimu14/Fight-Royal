@@ -67,6 +67,14 @@ func test_export_script_reads_the_version_from_the_preset() -> void:
 	check(re.search(script) == null, "aucun numéro de version écrit en dur dans le script")
 
 
+func test_a_notice_is_shipped_next_to_the_game() -> void:
+	var notice := FileAccess.get_file_as_string("res://../outils/LISEZMOI.txt")
+	for expected in ["@VERSION@", "Exécuter quand même", "Exceptions", "app_userdata\\Fight Royal", ".bak"]:
+		check(notice.contains(expected), "la notice mentionne : " + expected)
+	var script := FileAccess.get_file_as_string("res://../outils/exporter_windows.ps1")
+	check(script.contains("LISEZMOI.txt") and script.contains("@VERSION@"), "le script la joint avec le numéro de version")
+
+
 func test_card_files_are_found_where_the_export_expects_them() -> void:
 	var dir := DirAccess.open("res://data/cards")
 	check(dir != null, "dossier des cartes")

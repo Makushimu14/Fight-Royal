@@ -12,6 +12,12 @@ Le script : réimporte les ressources, exporte avec le préréglage « Windows D
 
 Prérequis : Godot 4.7.1 et ses modèles d'export (Éditeur → Gérer les modèles d'export), installés dans `%APPDATA%\Godot\export_templates\4.7.1.stable`.
 
+## Notice jointe au jeu
+
+Le script écrit aussi `build/LISEZMOI.txt` à partir de `outils/LISEZMOI.txt` (le numéro de version y est ajouté) : lancement, blocage possible par Windows ou un antivirus, sauvegardes. **Pour partager le jeu, envoyer les deux fichiers**, de préférence dans une archive zip.
+
+L'exécutable n'est pas signé (choix : pas de certificat payant). La notice explique comment l'autoriser, mais ne peut pas empêcher un blocage.
+
 ## Contenu du préréglage
 
 - Fiches de cartes (`data/cards/*.json`) incluses explicitement (ce ne sont pas des ressources Godot).
