@@ -47,6 +47,10 @@ static func remove(path: String) -> void:
 	for suffix in ["", TMP, BACKUP, BROKEN]:
 		if FileAccess.file_exists(path + suffix):
 			DirAccess.remove_absolute(path + suffix)
+	var n := 2
+	while FileAccess.file_exists("%s%s%d" % [path, BROKEN, n]):
+		DirAccess.remove_absolute("%s%s%d" % [path, BROKEN, n])
+		n += 1
 
 
 static func _store(path: String, text: String) -> bool:
