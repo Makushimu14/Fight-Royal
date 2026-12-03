@@ -6,6 +6,7 @@ Toutes les variantes d'une génération jouent les mêmes affiches, ce qui rédu
 
 Usage (depuis la racine du projet) :
     python outils/apprentissage/apprendre.py apprendre --journal apprentissage.json --generations 8
+    python outils/apprentissage/apprendre.py apprendre --journal suite.json --depart-jeu --formes tout   (repart de l'IA difficile du jeu)
     python outils/apprentissage/apprendre.py verifier apprentissage.json --matchs 6000
 Voir IA.md.
 """
@@ -14,6 +15,7 @@ import json
 import math
 import os
 import random
+import re
 import sys
 import tempfile
 import time
@@ -69,6 +71,24 @@ def profile(units):
     return out
 
 
+def game_difficile():
+    """Profil de l'IA difficile écrit dans le jeu (ai_brain.gd, PRESETS) : réglages de départ d'un nouvel apprentissage.
+    Les réglages que ce profil ne cite pas gardent leur valeur par défaut."""
+    with open(os.path.join(ROOT, "jeu", "scripts", "ai_brain.gd"), encoding="utf-8") as f:
+        text = f.read()
+    block = text[text.index('"difficile": {'):]
+    block = block[:block.index("\n}")]
+    values = {n: SPACE[n][0] for n in SPACE}
+    for name, value in re.findall(r'"(\w+)": (-?[\d.]+)', block):
+        if name in values:
+            values[name] = float(value)
+    return values
+
+
+def units_of(values):
+    return {n: to_unit(n, values[n]) for n in SPACE}
+
+
 def sample(mean, spread, count, rng):
     """La moyenne elle-même, puis des variantes tirées autour d'elle."""
     out = [dict(mean)]
@@ -91,8 +111,12 @@ def update(mean, spread, candidates, scores, elite, floor):
     return new_mean, new_spread
 
 
-def duel(first, second, matches, workers, seed, godot):
-    """Taux de victoire (en %) du profil `first` contre `second`, et sa marge. Chacun est un profil ou un nom."""
+FORMS = {"aucune": False, "evo": "evo", "hero": "hero", "tout": True}
+
+
+def duel(first, second, matches, workers, seed, godot, forms=False):
+    """Taux de victoire (en %) du profil `first` contre `second`, et sa marge. Chacun est un profil ou un nom.
+    `forms` : formes jouées par les deux camps (False, "evo", "hero" ou True pour les deux)."""
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, "profils.json")
         named = {}
@@ -105,7 +129,7 @@ def duel(first, second, matches, workers, seed, godot):
                 names.append(value)
         with open(path, "w", encoding="utf-8") as f:
             json.dump(named, f)
-        results = banc.run(matches, workers, seed, godot, quiet=True, duel=",".join(names), profiles=path)
+        results = banc.run(matches, workers, seed, godot, quiet=True, duel=",".join(names), profiles=path, forms=forms)
     return stats.duel_rate(results)
 
 
@@ -114,8 +138,9 @@ def learn(args):
         with open(args.journal, encoding="utf-8") as f:
             log = json.load(f)
     else:
-        log = {"baseline": profile(start_mean()), "generations": [], "mean": start_mean(),
-               "spread": {n: args.ecart for n in SPACE}}
+        start = units_of(game_difficile()) if args.depart_jeu else start_mean()
+        log = {"baseline": profile(start), "generations": [], "mean": start,
+               "spread": {n: args.ecart for n in SPACE}, "forms": args.formes}
     rng = random.Random(args.graine + len(log["generations"]))
     for _ in range(args.generations):
         number = len(log["generations"]) + 1
@@ -123,7 +148,7 @@ def learn(args):
         candidates = sample(log["mean"], log["spread"], args.variantes, rng)
         seed = args.graine + 97 * number
         with ThreadPoolExecutor(max_workers=args.processus) as pool:
-            rates = list(pool.map(lambda c: duel(profile(c), log["baseline"], args.matchs, 1, seed, args.godot)[0], candidates))
+            rates = list(pool.map(lambda c: duel(profile(c), log["baseline"], args.matchs, 1, seed, args.godot, FORMS[log.get("forms", "aucune")])[0], candidates))
         log["mean"], log["spread"] = update(log["mean"], log["spread"], candidates, rates, args.elite, args.plancher)
         ordered = sorted(rates, reverse=True)
         log["generations"].append({"mean_rate": rates[0], "best": ordered[0], "elite": sum(ordered[:args.elite]) / args.elite,
@@ -141,9 +166,10 @@ def check(args):
     learned = profile(log["mean"])
     for label, other in (("l'IA difficile d'avant", log["baseline"]), ("l'IA normale", "normale"), ("l'IA facile", "facile")):
         count = args.matchs if other is log["baseline"] else min(args.matchs, 1008)
-        rate, margin = duel(learned, other, count, args.processus, args.graine, args.godot)
+        rate, margin = duel(learned, other, count, args.processus, args.graine, args.godot, FORMS[log.get("forms", "aucune")])
         print("IA apprise contre %s : %.1f %% (± %.1f, %d matchs)" % (label, rate, margin, count), flush=True)
-    changed = {n: (SPACE[n][0], from_unit(n, log["mean"][n])) for n in SPACE}
+    base = log["baseline"]
+    changed = {n: (float(base.get(n, base["weights"].get(n, SPACE[n][0]))), from_unit(n, log["mean"][n])) for n in SPACE}
     print("réglages (avant -> après), les plus déplacés d'abord :")
     for name, (before, after) in sorted(changed.items(), key=lambda kv: -abs(to_unit(kv[0], kv[1][1]) - to_unit(kv[0], kv[1][0]))):
         print("  %-17s %7.2f -> %7.2f" % (name, before, after))
@@ -163,6 +189,8 @@ def main():
             p.add_argument("--matchs", type=int, default=576, help="matchs joués par chaque variante")
             p.add_argument("--ecart", type=float, default=0.18, help="écart de départ des variantes (0 à 1)")
             p.add_argument("--plancher", type=float, default=0.05)
+            p.add_argument("--depart-jeu", action="store_true", help="repart de l'IA difficile écrite dans le jeu (sinon : réglages à la main)")
+            p.add_argument("--formes", choices=sorted(FORMS), default="aucune", help="formes jouées par les deux camps pendant l'apprentissage")
         else:
             p.add_argument("journal")
             p.add_argument("--matchs", type=int, default=6000)
