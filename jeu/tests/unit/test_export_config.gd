@@ -69,7 +69,7 @@ func test_export_script_reads_the_version_from_the_preset() -> void:
 
 func test_a_notice_is_shipped_next_to_the_game() -> void:
 	var notice := FileAccess.get_file_as_string("res://../outils/LISEZMOI.txt")
-	for expected in ["@VERSION@", "Exécuter quand même", "Exceptions", "app_userdata\\Fight Royal", ".bak"]:
+	for expected in ["@VERSION@", "Exécuter quand même", "Exceptions", "app_userdata\\Fight Royal", ".bak", "profile_parties.jsonl"]:
 		check(notice.contains(expected), "la notice mentionne : " + expected)
 	var script := FileAccess.get_file_as_string("res://../outils/exporter_windows.ps1")
 	check(script.contains("LISEZMOI.txt") and script.contains("@VERSION@"), "le script la joint avec le numéro de version")
