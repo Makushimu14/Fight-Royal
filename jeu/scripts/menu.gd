@@ -209,7 +209,12 @@ func show_main() -> void:
 	vb.add_child(_button("Collection et deck", show_collection))
 	vb.add_child(_button("Coffres (%d)" % Profile.chests.size(), show_chests))
 	vb.add_child(_button("Classement et saisons", show_leaderboard))
-	vb.add_child(_button("Réglages", show_settings))
+	var last := HBoxContainer.new()  # sur une ligne : l'écran ne peut pas recevoir un bouton de plus en hauteur
+	last.add_theme_constant_override("separation", 8)
+	for b in [_button("Tutoriel", _start_tutorial, 176.0), _button("Réglages", show_settings, 176.0)]:
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		last.add_child(b)
+	vb.add_child(last)
 	vb.add_child(_button("Quitter", func(): get_tree().quit()))
 	var dev := _button("Outils de test : +5 coffres, +2000 pièces", func():
 		Profile.grant_dev_pack()
@@ -227,6 +232,13 @@ func _start_training() -> void:
 		return
 	message = ""
 	Profile.match_mode = "training"
+	get_tree().change_scene_to_file("res://scenes/main.tscn")
+
+
+# Match guidé : ses propres cartes, aucun deck à préparer, rien à gagner ni à perdre.
+func _start_tutorial() -> void:
+	message = ""
+	Profile.match_mode = "tutorial"
 	get_tree().change_scene_to_file("res://scenes/main.tscn")
 
 

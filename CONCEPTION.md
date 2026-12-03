@@ -101,6 +101,7 @@ Lors de la réinitialisation de saison :
 - **Début de partie** : si l'adversaire a fini une saison précédente dans le **top 1000**, on affiche la place qu'il a obtenue. Sinon rien n'est affiché.
 
 ## 8. Modes de jeu
+- **Tutoriel** (bouton du menu) : un match guidé par de courts messages (but, élixir, pose, capacité de héros, ponts, défense, sort, formes), avec les cartes de départ au niveau 1 des deux côtés. L'adversaire facile et le chronomètre ne démarrent qu'à la dernière étape. Rien à gagner ni à perdre ; on peut le quitter et le relancer à tout moment (`tutorial.gd`).
 - **Compétitif** : adversaire IA de **même niveau d'Elo** (pas de triche de matchmaking). Son deck, ses niveaux de cartes et sa force dépendent de cet Elo. Compte pour l'Elo, donne coffre et pièces.
 - **Entraînement** : le joueur choisit la difficulté (**facile, normal, difficile**). Ne modifie pas l'Elo.
 
