@@ -272,6 +272,18 @@ La première passe a fait sortir un peu de la zone des cartes qui y étaient (la
 
 À noter : plusieurs évolutions n'apportent plus qu'un petit avantage (Légion d'os, Alchimiste, Gel Soudain, Cri des Anciens). Renforcer la montée en dégâts du Duelliste n'avait presque aucun effet, d'où le bonus de PV et de dégâts.
 
+### Évolutions avec la nouvelle IA (09/12/2026)
+
+Mesure « évolutions seules » sur 24 000 matchs après les corrections des formes normales : 99 évolutions sur 100 dans la zone « correcte » (fiabilité : 0,89). Seule celle de l'Hiver Éternel était trop faible (44,9 → 40,3).
+
+| Carte | Avant → après | Changement |
+|---|---|---|
+| Hiver Éternel (évolution) | 40,3 → 45,3 | dégâts propres à l'évolution : 180 (elle héritait des 90 de la forme normale) ; rayon 175 et étourdissement 3,2 s inchangés |
+
+Deux essais communs de 12 000 matchs (150 de dégâts : 47,1 ; 170 : 45,3 ; ces écarts sont dans la marge de la mesure), puis 180 retenu et vérifié sur 24 000 matchs (`corrections_2026-12-09_evolutions.json`). Seul le bloc évolution a changé : la forme normale reste dans sa zone.
+
+Dans cette dernière mesure, 97 évolutions sont dans la zone (entre 43,4 et 56,8). Les trois hors zone ne sont pas corrigées : Golem d'Orage (56,8), Meute frénétique (56,0) et Totem Gardien (43,4) étaient dans la zone à la première mesure (55,7, 55,3 et 45,3), c'est donc le hasard. Le Totem Gardien (durée 42 s) et le Pantin Écho (copie 100 %), modifiés sur toutes leurs formes, tiennent : 45,3 et 46,6 à la première mesure. La référence (`reference_evolutions.json`, `RAPPORT_EVOLUTIONS.md`) est la dernière mesure.
+
 ### Héros (30/11/2026)
 
 Mesure « héros seuls » (`banc.py --formes hero`) : les deux camps jouent toutes leurs cartes en héros. Elle a d'abord révélé deux défauts, corrigés à part :
