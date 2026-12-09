@@ -17,10 +17,10 @@
 		0.45,
 		0.25
 	],
-	"lifetime": 30,
+	"lifetime": 42,
 	"guard_aura": {
 		"radius": 140,
-		"mult": 0.8
+		"mult": 0.75
 	},
 	"evolution": {
 		"cycles": 1,

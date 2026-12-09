@@ -4,8 +4,8 @@
 	"rarity": "épique",
 	"type": "troop",
 	"cost": 6,
-	"hp": 1870,
-	"dmg": 77,
+	"hp": 1670,
+	"dmg": 69,
 	"range": 10,
 	"speed": 24,
 	"atk_speed": 1.8,
@@ -20,13 +20,13 @@
 	"splash": 70,
 	"aura_dps": {
 		"radius": 80,
-		"dps": 15
+		"dps": 13
 	},
 	"evolution": {
 		"cycles": 1,
 		"aura_dps": {
 			"radius": 110,
-			"dps": 24
+			"dps": 21
 		}
 	},
 	"hero": {

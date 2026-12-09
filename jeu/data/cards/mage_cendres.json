@@ -4,8 +4,8 @@
 	"rarity": "épique",
 	"type": "troop",
 	"cost": 5,
-	"hp": 375,
-	"dmg": 110,
+	"hp": 335,
+	"dmg": 99,
 	"range": 130,
 	"speed": 30,
 	"atk_speed": 1.8,
@@ -21,14 +21,14 @@
 	"puddle": {
 		"radius": 55,
 		"time": 3.0,
-		"dps": 31
+		"dps": 28
 	},
 	"evolution": {
 		"cycles": 1,
 		"puddle": {
 			"radius": 60,
 			"time": 3.3,
-			"dps": 36
+			"dps": 32
 		}
 	},
 	"hero": {
