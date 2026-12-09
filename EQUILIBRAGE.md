@@ -217,6 +217,26 @@ Les mesures précédentes portaient déjà sur les seules formes normales. Elles
 
 **Les 100 cartes sont dans la zone « correcte »**, entre 44,4 et 55,9 (matchs sans tour détruite : 90,6 % ; égalités : 2,2 % ; fiabilité : 0,85). Près des bords, la précision de la mesure (environ ±1,6 point en victoires brutes) ne permet pas de les départager plus finement.
 
+### Formes normales avec la nouvelle IA (09/12/2026)
+
+Après le réapprentissage de l'IA (voir IA.md), une mesure sur 24 000 matchs a montré 12 cartes hors de la zone « correcte » (les 100 y étaient avant) : les grosses troupes lentes étaient devenues plus fortes, certains bâtiments plus faibles. Seules les 8 cartes les plus nettes ont été corrigées, par 5 essais communs de 12 000 matchs, puis vérifiées sur 24 000 matchs (`corrections_2026-12-09.json`). Le Colosse de Rouille, monté à 58,6 après les nerfs des autres colosses, a été corrigé dans un second temps.
+
+| Carte | Avant → après | Changement |
+|---|---|---|
+| Colosse de Braise | 62,7 → 46,9 | tout × 0,80 |
+| Mage des Cendres | 57,3 → 51,2 | tout × 0,90 |
+| Rempart Ambulant | 56,5 → 48,4 | tout × 0,86 |
+| Titan de Lave | 56,4 → 46,7 | tout × 0,89 |
+| Colosse de Rouille | 58,6 → 47,9 | tout × 0,85 |
+| Pantin Écho | 43,1 → 47,9 | tout × 1,115 ; copie de l'évolution portée à 100 % pour rester supérieure à celle de la forme normale (95 %) |
+| Caserne | 42,1 → 49,0 | tout × 1,30 |
+| Autel des Âmes | 41,0 → 45,0 | tout × 1,35 |
+| Totem Gardien | 43,7 → 44,4 | aura 0,8 → 0,75, durée de vie 30 → 42 s (les points de vie n'avaient aucun effet mesurable) |
+
+Résultat : 94 cartes dans la zone, entre 43,0 et 57,3 (fiabilité : 0,86). Restent légèrement hors zone, sans être corrigées car à moins de 1,5 point du bord, dans la marge de la mesure : Colosse Ancien, Dresseur de Bêtes, Lame Fantôme, Garde royale, Meute frénétique (trop fortes) et Nécromancienne (trop faible). Des cartes non modifiées ont bougé de 2 points d'une mesure à l'autre : les corriger une à une reviendrait à courir après le hasard. La référence (`reference.json`, `RAPPORT.md`) est cette mesure.
+
+Les évolutions et les héros seront remesurés ensuite, après accord. Le Totem Gardien et le Pantin Écho, dont la durée ou la copie ont changé pour toutes les formes, sont à surveiller à ces étapes.
+
 ### Évolutions (29/11/2026)
 
 Mesure « évolutions seules » (`banc.py --formes evo`) : les deux camps jouent toutes leurs cartes avec leur évolution. Au passage, l'IA a été corrigée pour lire les valeurs évoluées quand sa prochaine pose est évoluée.

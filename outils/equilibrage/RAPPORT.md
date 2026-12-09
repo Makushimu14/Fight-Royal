@@ -1,6 +1,6 @@
 # Rapport d'équilibrage
 
-24000 matchs IA contre IA (IA difficile, graine 2026, niveau 1, formes non).
+24000 matchs IA contre IA (IA difficile, graine 16001, niveau 1, formes non).
 
 ## Comment lire ce rapport
 
@@ -12,190 +12,190 @@ Les verdicts les plus sûrs sont ceux qui restent les mêmes quand on change d'I
 
 ## Qualité de la mesure
 
-- Avantage du camp bleu : 50.0 % (50 % = aucun)
-- Égalités : 2.2 % ; durée moyenne : 237 s ; matchs sans aucune tour détruite : 90.6 %
-- Fiabilité (accord entre deux moitiés indépendantes des matchs) : 0.85 sur 1
+- Avantage du camp bleu : 50.3 % (50 % = aucun)
+- Égalités : 2.1 % ; durée moyenne : 236 s ; matchs sans aucune tour détruite : 89.6 %
+- Fiabilité (accord entre deux moitiés indépendantes des matchs) : 0.86 sur 1
 
 **Force** : taux de victoire attendu d'un deck contenant la carte, toutes les autres étant moyennes (50 = dans la moyenne).
 
 ## Bilan
 
 - Beaucoup trop forte : 0 cartes
-- Trop forte : 0 cartes
-- Correcte : 100 cartes
-- Trop faible : 0 cartes
+- Trop forte : 5 cartes
+- Correcte : 94 cartes
+- Trop faible : 1 cartes
 - Beaucoup trop faible : 0 cartes
 
 ## Par type
 
 | Groupe | Cartes | Force moyenne |
 |---|---|---|
-| bâtiment | 11 | 47.9 |
-| sort | 17 | 50.3 |
-| troupe | 72 | 50.3 |
+| bâtiment | 11 | 47.4 |
+| sort | 17 | 49.3 |
+| troupe | 72 | 50.6 |
 
 ## Par rareté
 
 | Groupe | Cartes | Force moyenne |
 |---|---|---|
-| commune | 34 | 50.3 |
-| légendaire | 10 | 50.2 |
+| commune | 34 | 50.5 |
+| légendaire | 10 | 49.4 |
 | rare | 36 | 49.7 |
-| épique | 20 | 50.0 |
+| épique | 20 | 49.8 |
 
 ## Par coût en élixir
 
 | Groupe | Cartes | Force moyenne |
 |---|---|---|
-| 1 | 1 | 55.2 |
-| 2 | 11 | 50.6 |
-| 3 | 33 | 49.3 |
-| 4 | 29 | 50.9 |
-| 5 | 15 | 48.8 |
-| 6 | 9 | 50.3 |
-| 7 | 2 | 50.9 |
+| 1 | 1 | 54.2 |
+| 2 | 11 | 50.9 |
+| 3 | 33 | 49.7 |
+| 4 | 29 | 50.5 |
+| 5 | 15 | 48.6 |
+| 6 | 9 | 50.1 |
+| 7 | 2 | 51.6 |
 
 ## Les 15 plus fortes
 
 | Rang | Carte | Type | Coût | Force | Victoires brutes | Verdict |
 |---|---|---|---|---|---|---|
-| 1 | Harponneuse | troupe | 4 | 55.9 | 55.2 ± 1.6 % (3828) | correcte |
-| 2 | Boule de Roc | sort | 2 | 55.3 | 55.2 ± 1.6 % (3836) | correcte |
-| 3 | Légion d'os | troupe | 1 | 55.2 | 54.2 ± 1.6 % (3808) | correcte |
-| 4 | Baliste | bâtiment | 3 | 55.1 | 54.6 ± 1.6 % (3820) | correcte |
-| 5 | Lame Fantôme | troupe | 4 | 55.0 | 54.8 ± 1.6 % (3844) | correcte |
-| 6 | Meute frénétique | troupe | 2 | 55.0 | 55.0 ± 1.6 % (3882) | correcte |
-| 7 | Dresseur de Bêtes | troupe | 4 | 54.8 | 54.4 ± 1.6 % (3840) | correcte |
-| 8 | Cri des Anciens | sort | 2 | 54.8 | 54.3 ± 1.6 % (3844) | correcte |
-| 9 | Mage des Cendres | troupe | 5 | 54.7 | 54.4 ± 1.6 % (3842) | correcte |
-| 10 | Colosse de Braise | troupe | 7 | 54.7 | 54.6 ± 1.6 % (3850) | correcte |
-| 11 | Cavalier Loup | troupe | 4 | 53.9 | 53.5 ± 1.6 % (3836) | correcte |
-| 12 | Maraudeur | troupe | 3 | 53.8 | 53.5 ± 1.6 % (3842) | correcte |
-| 13 | Artilleur Nain | troupe | 5 | 53.6 | 53.3 ± 1.6 % (3866) | correcte |
-| 14 | Chevalier-Dragon | troupe | 6 | 53.6 | 53.7 ± 1.6 % (3830) | correcte |
-| 15 | Sapeurs | troupe | 3 | 53.6 | 53.5 ± 1.6 % (3816) | correcte |
+| 1 | Meute frénétique | troupe | 2 | 57.4 | 57.1 ± 1.6 % (3822) | trop forte |
+| 2 | Garde royale | troupe | 4 | 56.8 | 56.8 ± 1.6 % (3824) | trop forte |
+| 3 | Lame Fantôme | troupe | 4 | 56.6 | 56.2 ± 1.6 % (3820) | trop forte |
+| 4 | Dresseur de Bêtes | troupe | 4 | 56.4 | 56.1 ± 1.6 % (3834) | trop forte |
+| 5 | Colosse Ancien | troupe | 7 | 56.3 | 55.9 ± 1.6 % (3848) | trop forte |
+| 6 | Titan de pierre | troupe | 5 | 55.5 | 54.9 ± 1.6 % (3828) | correcte |
+| 7 | Harponneuse | troupe | 4 | 55.2 | 54.3 ± 1.6 % (3852) | correcte |
+| 8 | Scarabée Cuirassé | troupe | 3 | 54.9 | 54.2 ± 1.6 % (3806) | correcte |
+| 9 | Chevaucheur de Foudre | troupe | 4 | 54.6 | 53.6 ± 1.6 % (3844) | correcte |
+| 10 | Cri des Anciens | sort | 2 | 54.5 | 53.9 ± 1.6 % (3878) | correcte |
+| 11 | Baliste | bâtiment | 3 | 54.3 | 54.4 ± 1.6 % (3876) | correcte |
+| 12 | Légion d'os | troupe | 1 | 54.2 | 53.8 ± 1.6 % (3854) | correcte |
+| 13 | Assassin de l'Ombre | troupe | 3 | 54.0 | 53.9 ± 1.6 % (3850) | correcte |
+| 14 | Tour de Givre | bâtiment | 4 | 53.8 | 53.4 ± 1.6 % (3876) | correcte |
+| 15 | Golem d'Orage | troupe | 6 | 53.8 | 53.7 ± 1.6 % (3832) | correcte |
 
 ## Les 15 plus faibles
 
 | Rang | Carte | Type | Coût | Force | Victoires brutes | Verdict |
 |---|---|---|---|---|---|---|
-| 100 | Porte-Bannière | troupe | 3 | 44.4 | 44.8 ± 1.6 % (3878) | correcte |
-| 99 | Tambour de Guerre | troupe | 2 | 44.5 | 44.9 ± 1.6 % (3832) | correcte |
-| 98 | Géant de Glace | troupe | 6 | 44.7 | 45.0 ± 1.6 % (3820) | correcte |
-| 97 | Nid de ronces | bâtiment | 3 | 45.0 | 44.7 ± 1.6 % (3830) | correcte |
-| 96 | Nécromancienne | troupe | 5 | 45.2 | 44.9 ± 1.6 % (3858) | correcte |
-| 95 | Pantin Écho | troupe | 3 | 45.2 | 45.4 ± 1.6 % (3828) | correcte |
-| 94 | Totem Gardien | bâtiment | 4 | 45.3 | 45.7 ± 1.6 % (3852) | correcte |
-| 93 | Caserne | bâtiment | 5 | 45.4 | 45.4 ± 1.6 % (3834) | correcte |
-| 92 | Torcheur | troupe | 2 | 45.6 | 45.6 ± 1.6 % (3834) | correcte |
-| 91 | Apicultrice | troupe | 3 | 45.7 | 45.8 ± 1.6 % (3840) | correcte |
-| 90 | Reine des Abeilles | troupe | 5 | 45.8 | 46.0 ± 1.6 % (3882) | correcte |
-| 89 | Bobine d'Orage | bâtiment | 4 | 46.1 | 46.2 ± 1.6 % (3828) | correcte |
-| 88 | Moine des Vents | troupe | 3 | 46.1 | 46.2 ± 1.6 % (3854) | correcte |
-| 87 | Autel des Âmes | bâtiment | 5 | 46.2 | 46.5 ± 1.6 % (3822) | correcte |
-| 86 | Duelliste | troupe | 3 | 46.3 | 46.6 ± 1.6 % (3846) | correcte |
+| 100 | Nécromancienne | troupe | 5 | 43.0 | 43.8 ± 1.6 % (3822) | trop faible |
+| 99 | Arbre-Monde | bâtiment | 6 | 44.1 | 44.0 ± 1.6 % (3830) | correcte |
+| 98 | Nid de ronces | bâtiment | 3 | 44.2 | 44.4 ± 1.6 % (3838) | correcte |
+| 97 | Totem Gardien | bâtiment | 4 | 44.4 | 44.2 ± 1.6 % (3842) | correcte |
+| 96 | Autel des Âmes | bâtiment | 5 | 45.0 | 45.5 ± 1.6 % (3846) | correcte |
+| 95 | Apicultrice | troupe | 3 | 45.1 | 45.4 ± 1.6 % (3838) | correcte |
+| 94 | Hiver Éternel | sort | 5 | 45.2 | 45.3 ± 1.6 % (3840) | correcte |
+| 93 | Reine des Abeilles | troupe | 5 | 45.5 | 45.9 ± 1.6 % (3858) | correcte |
+| 92 | Puits Maudit | bâtiment | 4 | 45.5 | 45.8 ± 1.6 % (3824) | correcte |
+| 91 | Miliciens | troupe | 3 | 45.7 | 45.6 ± 1.6 % (3814) | correcte |
+| 90 | Vague Temporelle | sort | 4 | 46.0 | 46.3 ± 1.6 % (3870) | correcte |
+| 89 | Gardien du Temps | troupe | 4 | 46.0 | 46.6 ± 1.6 % (3864) | correcte |
+| 88 | Porte-Bannière | troupe | 3 | 46.1 | 46.1 ± 1.6 % (3814) | correcte |
+| 87 | Bobine d'Orage | bâtiment | 4 | 46.1 | 46.1 ± 1.6 % (3822) | correcte |
+| 86 | Braisillon | troupe | 2 | 46.3 | 46.5 ± 1.6 % (3840) | correcte |
 
 ## Toutes les cartes
 
 | Rang | Carte | Type | Coût | Force | Victoires brutes | Verdict |
 |---|---|---|---|---|---|---|
-| 1 | Harponneuse | troupe | 4 | 55.9 | 55.2 ± 1.6 % (3828) | correcte |
-| 2 | Boule de Roc | sort | 2 | 55.3 | 55.2 ± 1.6 % (3836) | correcte |
-| 3 | Légion d'os | troupe | 1 | 55.2 | 54.2 ± 1.6 % (3808) | correcte |
-| 4 | Baliste | bâtiment | 3 | 55.1 | 54.6 ± 1.6 % (3820) | correcte |
-| 5 | Lame Fantôme | troupe | 4 | 55.0 | 54.8 ± 1.6 % (3844) | correcte |
-| 6 | Meute frénétique | troupe | 2 | 55.0 | 55.0 ± 1.6 % (3882) | correcte |
-| 7 | Dresseur de Bêtes | troupe | 4 | 54.8 | 54.4 ± 1.6 % (3840) | correcte |
-| 8 | Cri des Anciens | sort | 2 | 54.8 | 54.3 ± 1.6 % (3844) | correcte |
-| 9 | Mage des Cendres | troupe | 5 | 54.7 | 54.4 ± 1.6 % (3842) | correcte |
-| 10 | Colosse de Braise | troupe | 7 | 54.7 | 54.6 ± 1.6 % (3850) | correcte |
-| 11 | Cavalier Loup | troupe | 4 | 53.9 | 53.5 ± 1.6 % (3836) | correcte |
-| 12 | Maraudeur | troupe | 3 | 53.8 | 53.5 ± 1.6 % (3842) | correcte |
-| 13 | Artilleur Nain | troupe | 5 | 53.6 | 53.3 ± 1.6 % (3866) | correcte |
-| 14 | Chevalier-Dragon | troupe | 6 | 53.6 | 53.7 ± 1.6 % (3830) | correcte |
-| 15 | Sapeurs | troupe | 3 | 53.6 | 53.5 ± 1.6 % (3816) | correcte |
-| 16 | Tour de Givre | bâtiment | 4 | 53.6 | 53.2 ± 1.6 % (3844) | correcte |
-| 17 | Garde royale | troupe | 4 | 53.4 | 53.8 ± 1.6 % (3818) | correcte |
-| 18 | Lancier de Choc | troupe | 4 | 53.3 | 52.8 ± 1.6 % (3822) | correcte |
-| 19 | Chevaucheur de Foudre | troupe | 4 | 53.3 | 53.3 ± 1.6 % (3834) | correcte |
-| 20 | Brute | troupe | 4 | 53.1 | 52.8 ± 1.6 % (3824) | correcte |
-| 21 | Météore | sort | 5 | 53.1 | 52.6 ± 1.6 % (3846) | correcte |
-| 22 | Alchimiste | troupe | 4 | 53.0 | 52.8 ± 1.6 % (3844) | correcte |
-| 23 | Assassin de l'Ombre | troupe | 3 | 52.9 | 52.6 ± 1.6 % (3844) | correcte |
-| 24 | Gel Soudain | sort | 2 | 52.7 | 52.7 ± 1.6 % (3838) | correcte |
-| 25 | Vampire des Brumes | troupe | 4 | 52.6 | 52.5 ± 1.6 % (3826) | correcte |
-| 26 | Titan de Lave | troupe | 6 | 52.4 | 52.2 ± 1.6 % (3834) | correcte |
-| 27 | Égide | sort | 3 | 52.3 | 52.0 ± 1.6 % (3864) | correcte |
-| 28 | Chevalier Maudit | troupe | 6 | 52.2 | 52.0 ± 1.6 % (3848) | correcte |
-| 29 | Archer Fantôme | troupe | 4 | 52.1 | 51.9 ± 1.6 % (3820) | correcte |
-| 30 | Paladin de l'Aube | troupe | 6 | 52.0 | 52.1 ± 1.6 % (3834) | correcte |
-| 31 | Frondeur | troupe | 2 | 51.9 | 51.8 ± 1.6 % (3848) | correcte |
-| 32 | Samouraï | troupe | 4 | 51.8 | 51.5 ± 1.6 % (3834) | correcte |
-| 33 | Lanceur de Haches | troupe | 3 | 51.7 | 52.1 ± 1.6 % (3854) | correcte |
-| 34 | Impératrice des Glaces | troupe | 6 | 51.6 | 51.8 ± 1.6 % (3828) | correcte |
-| 35 | Éclair en Chaîne | sort | 3 | 51.5 | 51.4 ± 1.6 % (3848) | correcte |
-| 36 | Forgeron Vagabond | troupe | 3 | 51.4 | 51.6 ± 1.6 % (3834) | correcte |
-| 37 | Tisseuse d'Éclairs | troupe | 4 | 51.3 | 51.6 ± 1.6 % (3844) | correcte |
-| 38 | Nuage Toxique | sort | 3 | 51.1 | 50.8 ± 1.6 % (3874) | correcte |
-| 39 | Arbalétrier | troupe | 4 | 51.1 | 51.3 ± 1.6 % (3820) | correcte |
-| 40 | Scarabée Cuirassé | troupe | 3 | 51.1 | 51.0 ± 1.6 % (3876) | correcte |
-| 41 | Marais Gluant | sort | 2 | 51.0 | 50.5 ± 1.6 % (3836) | correcte |
-| 42 | Volée de Flèches | sort | 3 | 50.8 | 50.9 ± 1.6 % (3838) | correcte |
-| 43 | Sentinelle | troupe | 3 | 50.7 | 50.5 ± 1.6 % (3812) | correcte |
-| 44 | Pluie de braises | sort | 4 | 50.7 | 50.9 ± 1.6 % (3864) | correcte |
-| 45 | Gladiateur au Trident | troupe | 4 | 50.6 | 50.4 ± 1.6 % (3872) | correcte |
-| 46 | Colosse de Rouille | troupe | 6 | 50.3 | 50.0 ± 1.6 % (3804) | correcte |
-| 47 | Arcaniste | troupe | 5 | 50.3 | 50.6 ± 1.6 % (3864) | correcte |
-| 48 | Épouvantail | troupe | 3 | 50.2 | 50.5 ± 1.6 % (3848) | correcte |
-| 49 | Berserker Nordique | troupe | 3 | 50.1 | 49.9 ± 1.6 % (3850) | correcte |
-| 50 | Tireurs jumeaux | troupe | 3 | 50.0 | 50.1 ± 1.6 % (3828) | correcte |
-| 51 | Gardien de Mousse | troupe | 3 | 49.9 | 50.2 ± 1.6 % (3828) | correcte |
-| 52 | Faucheuse des Marais | troupe | 4 | 49.9 | 50.0 ± 1.6 % (3800) | correcte |
-| 53 | Meute de Loups | troupe | 4 | 49.8 | 50.1 ± 1.6 % (3818) | correcte |
-| 54 | Lutins Voltigeurs | troupe | 3 | 49.7 | 50.0 ± 1.6 % (3788) | correcte |
-| 55 | Roi Fantôme | troupe | 5 | 49.7 | 50.0 ± 1.6 % (3812) | correcte |
-| 56 | Piquier | troupe | 2 | 49.7 | 50.0 ± 1.6 % (3806) | correcte |
-| 57 | Nuée de Rats | troupe | 2 | 49.6 | 49.4 ± 1.6 % (3838) | correcte |
-| 58 | Golem d'Orage | troupe | 6 | 49.5 | 49.2 ± 1.6 % (3828) | correcte |
-| 59 | Rempart Ambulant | troupe | 5 | 49.5 | 49.3 ± 1.6 % (3846) | correcte |
-| 60 | Soigneuse de Clairière | troupe | 3 | 49.3 | 49.0 ± 1.6 % (3820) | correcte |
-| 61 | Crapaud Géant | troupe | 3 | 49.2 | 49.4 ± 1.6 % (3864) | correcte |
-| 62 | Chamane d'Orage | troupe | 4 | 49.2 | 49.6 ± 1.6 % (3838) | correcte |
-| 63 | Phare Sombre | bâtiment | 3 | 48.9 | 49.0 ± 1.6 % (3866) | correcte |
-| 64 | Bûcheron | troupe | 3 | 48.8 | 49.2 ± 1.6 % (3818) | correcte |
-| 65 | Cryomancien | troupe | 4 | 48.6 | 48.6 ± 1.6 % (3842) | correcte |
-| 66 | Vague Temporelle | sort | 4 | 48.5 | 48.8 ± 1.6 % (3858) | correcte |
-| 67 | Porte-Brasier | troupe | 4 | 48.5 | 48.9 ± 1.6 % (3838) | correcte |
-| 68 | Tour à Flèches | bâtiment | 4 | 48.3 | 48.1 ± 1.6 % (3848) | correcte |
-| 69 | Le Faucheur | troupe | 5 | 48.1 | 48.1 ± 1.6 % (3842) | correcte |
-| 70 | Gardien du Temps | troupe | 4 | 47.8 | 48.2 ± 1.6 % (3830) | correcte |
-| 71 | Hiver Éternel | sort | 5 | 47.8 | 47.6 ± 1.6 % (3852) | correcte |
-| 72 | Tueur de Colosses | troupe | 5 | 47.7 | 48.3 ± 1.6 % (3862) | correcte |
-| 73 | Coup de Tonnerre | sort | 4 | 47.5 | 47.4 ± 1.6 % (3852) | correcte |
-| 74 | Titan de pierre | troupe | 5 | 47.5 | 47.6 ± 1.6 % (3838) | correcte |
-| 75 | Tornade | sort | 3 | 47.3 | 47.6 ± 1.6 % (3862) | correcte |
-| 76 | Colosse Ancien | troupe | 7 | 47.2 | 47.5 ± 1.6 % (3834) | correcte |
-| 77 | Archère du Givre | troupe | 3 | 47.0 | 47.5 ± 1.6 % (3880) | correcte |
-| 78 | Source de Vie | sort | 3 | 46.9 | 46.7 ± 1.6 % (3844) | correcte |
-| 79 | Braisillon | troupe | 2 | 46.9 | 47.3 ± 1.6 % (3874) | correcte |
-| 80 | Arbre-Monde | bâtiment | 6 | 46.9 | 46.9 ± 1.6 % (3842) | correcte |
-| 81 | Invasion de Rats | sort | 3 | 46.8 | 47.2 ± 1.6 % (3824) | correcte |
-| 82 | Miliciens | troupe | 3 | 46.8 | 46.9 ± 1.6 % (3856) | correcte |
-| 83 | Tempête d'Éclairs | sort | 5 | 46.7 | 47.0 ± 1.6 % (3852) | correcte |
-| 84 | Puits Maudit | bâtiment | 4 | 46.4 | 47.0 ± 1.6 % (3822) | correcte |
-| 85 | Danseuse des Lames | troupe | 3 | 46.3 | 46.3 ± 1.6 % (3840) | correcte |
-| 86 | Duelliste | troupe | 3 | 46.3 | 46.6 ± 1.6 % (3846) | correcte |
-| 87 | Autel des Âmes | bâtiment | 5 | 46.2 | 46.5 ± 1.6 % (3822) | correcte |
-| 88 | Moine des Vents | troupe | 3 | 46.1 | 46.2 ± 1.6 % (3854) | correcte |
-| 89 | Bobine d'Orage | bâtiment | 4 | 46.1 | 46.2 ± 1.6 % (3828) | correcte |
-| 90 | Reine des Abeilles | troupe | 5 | 45.8 | 46.0 ± 1.6 % (3882) | correcte |
-| 91 | Apicultrice | troupe | 3 | 45.7 | 45.8 ± 1.6 % (3840) | correcte |
-| 92 | Torcheur | troupe | 2 | 45.6 | 45.6 ± 1.6 % (3834) | correcte |
-| 93 | Caserne | bâtiment | 5 | 45.4 | 45.4 ± 1.6 % (3834) | correcte |
-| 94 | Totem Gardien | bâtiment | 4 | 45.3 | 45.7 ± 1.6 % (3852) | correcte |
-| 95 | Pantin Écho | troupe | 3 | 45.2 | 45.4 ± 1.6 % (3828) | correcte |
-| 96 | Nécromancienne | troupe | 5 | 45.2 | 44.9 ± 1.6 % (3858) | correcte |
-| 97 | Nid de ronces | bâtiment | 3 | 45.0 | 44.7 ± 1.6 % (3830) | correcte |
-| 98 | Géant de Glace | troupe | 6 | 44.7 | 45.0 ± 1.6 % (3820) | correcte |
-| 99 | Tambour de Guerre | troupe | 2 | 44.5 | 44.9 ± 1.6 % (3832) | correcte |
-| 100 | Porte-Bannière | troupe | 3 | 44.4 | 44.8 ± 1.6 % (3878) | correcte |
+| 1 | Meute frénétique | troupe | 2 | 57.4 | 57.1 ± 1.6 % (3822) | trop forte |
+| 2 | Garde royale | troupe | 4 | 56.8 | 56.8 ± 1.6 % (3824) | trop forte |
+| 3 | Lame Fantôme | troupe | 4 | 56.6 | 56.2 ± 1.6 % (3820) | trop forte |
+| 4 | Dresseur de Bêtes | troupe | 4 | 56.4 | 56.1 ± 1.6 % (3834) | trop forte |
+| 5 | Colosse Ancien | troupe | 7 | 56.3 | 55.9 ± 1.6 % (3848) | trop forte |
+| 6 | Titan de pierre | troupe | 5 | 55.5 | 54.9 ± 1.6 % (3828) | correcte |
+| 7 | Harponneuse | troupe | 4 | 55.2 | 54.3 ± 1.6 % (3852) | correcte |
+| 8 | Scarabée Cuirassé | troupe | 3 | 54.9 | 54.2 ± 1.6 % (3806) | correcte |
+| 9 | Chevaucheur de Foudre | troupe | 4 | 54.6 | 53.6 ± 1.6 % (3844) | correcte |
+| 10 | Cri des Anciens | sort | 2 | 54.5 | 53.9 ± 1.6 % (3878) | correcte |
+| 11 | Baliste | bâtiment | 3 | 54.3 | 54.4 ± 1.6 % (3876) | correcte |
+| 12 | Légion d'os | troupe | 1 | 54.2 | 53.8 ± 1.6 % (3854) | correcte |
+| 13 | Assassin de l'Ombre | troupe | 3 | 54.0 | 53.9 ± 1.6 % (3850) | correcte |
+| 14 | Tour de Givre | bâtiment | 4 | 53.8 | 53.4 ± 1.6 % (3876) | correcte |
+| 15 | Golem d'Orage | troupe | 6 | 53.8 | 53.7 ± 1.6 % (3832) | correcte |
+| 16 | Boule de Roc | sort | 2 | 53.8 | 53.3 ± 1.6 % (3852) | correcte |
+| 17 | Gladiateur au Trident | troupe | 4 | 53.5 | 53.5 ± 1.6 % (3828) | correcte |
+| 18 | Sapeurs | troupe | 3 | 53.5 | 53.8 ± 1.6 % (3874) | correcte |
+| 19 | Égide | sort | 3 | 53.0 | 53.1 ± 1.6 % (3830) | correcte |
+| 20 | Artilleur Nain | troupe | 5 | 53.0 | 52.8 ± 1.6 % (3854) | correcte |
+| 21 | Meute de Loups | troupe | 4 | 52.9 | 52.1 ± 1.6 % (3840) | correcte |
+| 22 | Nuage Toxique | sort | 3 | 52.8 | 52.9 ± 1.6 % (3842) | correcte |
+| 23 | Cavalier Loup | troupe | 4 | 52.7 | 52.6 ± 1.6 % (3870) | correcte |
+| 24 | Brute | troupe | 4 | 52.6 | 52.2 ± 1.6 % (3846) | correcte |
+| 25 | Tisseuse d'Éclairs | troupe | 4 | 52.6 | 52.8 ± 1.6 % (3826) | correcte |
+| 26 | Sentinelle | troupe | 3 | 52.5 | 52.4 ± 1.6 % (3838) | correcte |
+| 27 | Géant de Glace | troupe | 6 | 52.2 | 52.5 ± 1.6 % (3840) | correcte |
+| 28 | Alchimiste | troupe | 4 | 52.1 | 52.2 ± 1.6 % (3816) | correcte |
+| 29 | Berserker Nordique | troupe | 3 | 52.1 | 52.6 ± 1.6 % (3846) | correcte |
+| 30 | Samouraï | troupe | 4 | 52.1 | 51.7 ± 1.6 % (3822) | correcte |
+| 31 | Forgeron Vagabond | troupe | 3 | 52.0 | 51.7 ± 1.6 % (3822) | correcte |
+| 32 | Nuée de Rats | troupe | 2 | 52.0 | 51.9 ± 1.6 % (3878) | correcte |
+| 33 | Paladin de l'Aube | troupe | 6 | 51.9 | 51.8 ± 1.6 % (3848) | correcte |
+| 34 | Lancier de Choc | troupe | 4 | 51.8 | 52.0 ± 1.6 % (3816) | correcte |
+| 35 | Chevalier-Dragon | troupe | 6 | 51.8 | 51.9 ± 1.6 % (3836) | correcte |
+| 36 | Maraudeur | troupe | 3 | 51.8 | 51.8 ± 1.6 % (3844) | correcte |
+| 37 | Chevalier Maudit | troupe | 6 | 51.7 | 52.3 ± 1.6 % (3852) | correcte |
+| 38 | Météore | sort | 5 | 51.3 | 51.2 ± 1.6 % (3820) | correcte |
+| 39 | Gardien de Mousse | troupe | 3 | 51.3 | 50.5 ± 1.6 % (3860) | correcte |
+| 40 | Mage des Cendres | troupe | 5 | 51.2 | 51.0 ± 1.6 % (3836) | correcte |
+| 41 | Lutins Voltigeurs | troupe | 3 | 51.2 | 51.6 ± 1.6 % (3840) | correcte |
+| 42 | Lanceur de Haches | troupe | 3 | 51.1 | 51.1 ± 1.6 % (3808) | correcte |
+| 43 | Piquier | troupe | 2 | 51.0 | 50.3 ± 1.6 % (3840) | correcte |
+| 44 | Vampire des Brumes | troupe | 4 | 50.9 | 50.6 ± 1.6 % (3838) | correcte |
+| 45 | Marais Gluant | sort | 2 | 50.8 | 50.7 ± 1.6 % (3836) | correcte |
+| 46 | Frondeur | troupe | 2 | 50.7 | 50.1 ± 1.6 % (3854) | correcte |
+| 47 | Impératrice des Glaces | troupe | 6 | 50.7 | 51.4 ± 1.6 % (3872) | correcte |
+| 48 | Arcaniste | troupe | 5 | 50.5 | 50.4 ± 1.6 % (3868) | correcte |
+| 49 | Crapaud Géant | troupe | 3 | 50.2 | 50.0 ± 1.6 % (3866) | correcte |
+| 50 | Épouvantail | troupe | 3 | 50.2 | 50.0 ± 1.6 % (3820) | correcte |
+| 51 | Soigneuse de Clairière | troupe | 3 | 50.0 | 49.9 ± 1.6 % (3836) | correcte |
+| 52 | Bûcheron | troupe | 3 | 49.9 | 50.2 ± 1.6 % (3850) | correcte |
+| 53 | Gel Soudain | sort | 2 | 49.9 | 49.9 ± 1.6 % (3828) | correcte |
+| 54 | Volée de Flèches | sort | 3 | 49.8 | 49.8 ± 1.6 % (3830) | correcte |
+| 55 | Éclair en Chaîne | sort | 3 | 49.6 | 49.3 ± 1.6 % (3834) | correcte |
+| 56 | Archer Fantôme | troupe | 4 | 49.3 | 49.7 ± 1.6 % (3842) | correcte |
+| 57 | Tireurs jumeaux | troupe | 3 | 49.0 | 49.2 ± 1.6 % (3814) | correcte |
+| 58 | Caserne | bâtiment | 5 | 49.0 | 49.4 ± 1.6 % (3842) | correcte |
+| 59 | Roi Fantôme | troupe | 5 | 48.7 | 49.0 ± 1.6 % (3846) | correcte |
+| 60 | Faucheuse des Marais | troupe | 4 | 48.6 | 48.7 ± 1.6 % (3846) | correcte |
+| 61 | Rempart Ambulant | troupe | 5 | 48.4 | 48.6 ± 1.6 % (3846) | correcte |
+| 62 | Pluie de braises | sort | 4 | 48.1 | 48.3 ± 1.6 % (3814) | correcte |
+| 63 | Danseuse des Lames | troupe | 3 | 48.1 | 48.4 ± 1.6 % (3846) | correcte |
+| 64 | Chamane d'Orage | troupe | 4 | 48.1 | 48.5 ± 1.6 % (3832) | correcte |
+| 65 | Tueur de Colosses | troupe | 5 | 48.0 | 48.2 ± 1.6 % (3850) | correcte |
+| 66 | Duelliste | troupe | 3 | 48.0 | 48.1 ± 1.6 % (3852) | correcte |
+| 67 | Pantin Écho | troupe | 3 | 47.9 | 47.9 ± 1.6 % (3812) | correcte |
+| 68 | Colosse de Rouille | troupe | 6 | 47.9 | 47.8 ± 1.6 % (3826) | correcte |
+| 69 | Cryomancien | troupe | 4 | 47.7 | 47.5 ± 1.6 % (3846) | correcte |
+| 70 | Tour à Flèches | bâtiment | 4 | 47.7 | 48.2 ± 1.6 % (3842) | correcte |
+| 71 | Moine des Vents | troupe | 3 | 47.7 | 47.6 ± 1.6 % (3824) | correcte |
+| 72 | Le Faucheur | troupe | 5 | 47.4 | 47.4 ± 1.6 % (3836) | correcte |
+| 73 | Arbalétrier | troupe | 4 | 47.3 | 47.4 ± 1.6 % (3808) | correcte |
+| 74 | Porte-Brasier | troupe | 4 | 47.3 | 47.5 ± 1.6 % (3852) | correcte |
+| 75 | Tambour de Guerre | troupe | 2 | 47.1 | 47.8 ± 1.6 % (3812) | correcte |
+| 76 | Tornade | sort | 3 | 47.0 | 47.0 ± 1.6 % (3870) | correcte |
+| 77 | Phare Sombre | bâtiment | 3 | 47.0 | 47.3 ± 1.6 % (3848) | correcte |
+| 78 | Tempête d'Éclairs | sort | 5 | 46.9 | 47.1 ± 1.6 % (3868) | correcte |
+| 79 | Archère du Givre | troupe | 3 | 46.9 | 46.5 ± 1.6 % (3828) | correcte |
+| 80 | Colosse de Braise | troupe | 7 | 46.9 | 47.8 ± 1.6 % (3870) | correcte |
+| 81 | Coup de Tonnerre | sort | 4 | 46.8 | 47.0 ± 1.6 % (3838) | correcte |
+| 82 | Titan de Lave | troupe | 6 | 46.7 | 46.6 ± 1.6 % (3828) | correcte |
+| 83 | Torcheur | troupe | 2 | 46.5 | 46.5 ± 1.6 % (3844) | correcte |
+| 84 | Invasion de Rats | sort | 3 | 46.5 | 47.1 ± 1.6 % (3856) | correcte |
+| 85 | Source de Vie | sort | 3 | 46.5 | 46.5 ± 1.6 % (3800) | correcte |
+| 86 | Braisillon | troupe | 2 | 46.3 | 46.5 ± 1.6 % (3840) | correcte |
+| 87 | Bobine d'Orage | bâtiment | 4 | 46.1 | 46.1 ± 1.6 % (3822) | correcte |
+| 88 | Porte-Bannière | troupe | 3 | 46.1 | 46.1 ± 1.6 % (3814) | correcte |
+| 89 | Gardien du Temps | troupe | 4 | 46.0 | 46.6 ± 1.6 % (3864) | correcte |
+| 90 | Vague Temporelle | sort | 4 | 46.0 | 46.3 ± 1.6 % (3870) | correcte |
+| 91 | Miliciens | troupe | 3 | 45.7 | 45.6 ± 1.6 % (3814) | correcte |
+| 92 | Puits Maudit | bâtiment | 4 | 45.5 | 45.8 ± 1.6 % (3824) | correcte |
+| 93 | Reine des Abeilles | troupe | 5 | 45.5 | 45.9 ± 1.6 % (3858) | correcte |
+| 94 | Hiver Éternel | sort | 5 | 45.2 | 45.3 ± 1.6 % (3840) | correcte |
+| 95 | Apicultrice | troupe | 3 | 45.1 | 45.4 ± 1.6 % (3838) | correcte |
+| 96 | Autel des Âmes | bâtiment | 5 | 45.0 | 45.5 ± 1.6 % (3846) | correcte |
+| 97 | Totem Gardien | bâtiment | 4 | 44.4 | 44.2 ± 1.6 % (3842) | correcte |
+| 98 | Nid de ronces | bâtiment | 3 | 44.2 | 44.4 ± 1.6 % (3838) | correcte |
+| 99 | Arbre-Monde | bâtiment | 6 | 44.1 | 44.0 ± 1.6 % (3830) | correcte |
+| 100 | Nécromancienne | troupe | 5 | 43.0 | 43.8 ± 1.6 % (3822) | trop faible |
