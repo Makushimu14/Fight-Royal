@@ -350,6 +350,21 @@ Restait en dehors le **Moine des Vents** (43,0). Sa Tornade a été essayée ave
 
 **Correction : la Tornade blesse désormais les troupes qu'elle repousse** (champ facultatif `dmg` de la capacité « impulsion », les bâtiments ne sont pas touchés ; les autres impulsions n'en ont pas). Dégâts essayés : 110 → 42,8 ; **200 → 48,2** (12 000 matchs chacun). Vérification sur 24 000 matchs : le Moine des Vents est à **50,7** ; seuls deux héros non modifiés sont à peine hors de la zone (Géant de Glace 44,0 et Reine des Abeilles 43,7, écart inférieur à la précision de la mesure) ; matchs sans tour détruite : 89,3 % ; fiabilité 0,84. L'IA compte ces dégâts dans la valeur de la capacité.
 
+### Héros avec la nouvelle IA (15/12/2026)
+
+Mesure « héros seuls » sur 24 000 matchs après les corrections précédentes : 96 héros sur 100 dans la zone « correcte » (fiabilité : 0,88). Quatre en sortaient : Golem d'Orage (56,9) et Colosse Ancien (56,5), trop forts ; Nécromancienne (42,1) et Archère du Givre (42,7), trop faibles. Quatre essais communs de 12 000 matchs, puis une vérification sur 24 000 matchs (`corrections_2026-12-15_heros.json`). **Seul le bloc « héros » des fiches a changé.**
+
+| Carte | Avant → après | Capacité désormais |
+|---|---|---|
+| Golem d'Orage | 56,9 → 54,6 | séisme à 125 de dégâts (au lieu de 190) |
+| Colosse Ancien | 56,5 → 53,5 | séisme à 120 de dégâts, recharge 30 s, 3 élixirs (au lieu de 240, 20 s et 2 élixirs) |
+| Nécromancienne | 42,1 → 43,6 | 7 squelettes à 100 PV et 50 de dégâts, 1 élixir (au lieu de 5 à 70 et 40, 2 élixirs) |
+| Archère du Givre | 42,7 → 45,7 | blizzard de rayon 220 et de 3,5 s (au lieu de 140 et 1,5 s) |
+
+Les leviers des héros réagissent peu : le nombre de squelettes ou la durée du blizzard seuls bougeaient la force de moins d'un point. Il a fallu des changements importants (coût, recharge, force des squelettes) pour obtenir un effet net.
+
+Résultat : 95 héros dans la zone, aucun trop fort. Cinq sont entre 43,0 et 43,8, à moins d'un point du bord, dans la marge de la mesure : Reine des Abeilles, Nid de ronces, Nécromancienne, Hiver Éternel, Tambour de Guerre. Ils ne sont pas corrigés ; la Nécromancienne, la seule retouchée, pèse aussi sa forme normale (43,0 à la dernière mesure). La référence (`reference_heros.json`, `RAPPORT_HEROS.md`) est cette mesure.
+
 ## Limites
 
 La force est mesurée entre les mains d'une IA, moins habile qu'un joueur : voir « Comment lire ce rapport » dans le rapport.
