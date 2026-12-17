@@ -1,0 +1,37 @@
+# Langues du jeu
+
+Le jeu existe en **français** (langue d'origine) et en **anglais**. Le choix se fait dans Réglages, ligne « Langue » ; il est sauvegardé dans `user://language.json`. Au premier lancement, la langue de Windows décide : français si Windows est en français, anglais pour toute autre langue.
+
+## Comment ça marche
+
+- Tous les textes du code sont écrits **en français** et passent par `tr("...")`. Le français est donc le texte de référence et s'affiche tel quel.
+- L'anglais est cherché dans `jeu/i18n/en.json`, un fichier « texte français → texte anglais ». Un texte sans traduction reste en français : rien ne casse.
+- `jeu/scripts/lang.gd` (autoload `Lang`) lit le fichier, l'ajoute au système de traduction de Godot, applique la langue et la sauvegarde. La langue de repli de Godot est le français (`project.godot`), sinon un texte français sans traduction s'afficherait en anglais.
+- Dans une classe qui n'est pas un nœud (pas de `tr()`), on écrit `TranslationServer.translate("...")`.
+- Les noms des langues (« Français », « English ») sont écrits dans leur langue et ne sont jamais traduits.
+- Les pseudos des joueurs fictifs ne sont pas traduits.
+- Les documents de conception (`CONCEPTION.md`, `IA.md`, …) restent en français.
+
+## Ajouter ou modifier un texte
+
+1. Écrire le texte en français dans le code : `label.text = tr("Mon texte")`. Un texte avec des valeurs se traduit **avant** le formatage : `tr("Coffres (%d)") % nombre`.
+2. Ajouter la ligne `"Mon texte": "My text"` dans `jeu/i18n/en.json`. Les marques de format (`%d`, `%s`, …) doivent être les mêmes des deux côtés.
+3. Lancer les tests : `test_lang.gd` échoue si un `tr("...")` du code manque dans le fichier anglais, si une traduction n'est plus utilisée par le code, ou si les marques de format diffèrent.
+
+Un texte gardé dans une constante (tableau de libellés, par exemple) est traduit au moment de l'affichage (`tr(Display.LABELS[i])`) ; `test_lang.gd` (`_constant_texts`) liste ces constantes pour vérifier leur traduction.
+
+## Captures dans une langue
+
+```powershell
+"D:/Godot/Godot_v4.7.1-stable_win64.exe" --path jeu res://scenes/menu.tscn -- --settings --lang=en --shot=reglages_en.png
+```
+
+`--lang=fr` ou `--lang=en` ne sert qu'aux captures ; les tests et les captures restent en français sans lui, et ne lisent jamais la langue sauvegardée.
+
+## Avancement
+
+- [x] Fondations : choix de la langue, fichier de traduction, test de complétude, écran Réglages.
+- [ ] Menus et écrans de jeu.
+- [ ] Cartes : noms, héros, créatures, statistiques, descriptions.
+- [ ] Tutoriel, avertissements et messages.
+- [ ] Finition : `LISEZMOI.txt` de l'exécutable en anglais, captures de chaque écran, `EXPORT.md`.

@@ -1,0 +1,13 @@
+{
+	"Réglages": "Settings",
+	"Musique": "Music",
+	"Effets sonores": "Sound effects",
+	"Affichage": "Display",
+	"Langue": "Language",
+	"Touche F11 : plein écran ou fenêtre": "F11 key: full screen or window",
+	"Retour": "Back",
+	"Plein écran": "Full screen",
+	"Grande fenêtre (jusqu'à 1920×1080)": "Large window (up to 1920×1080)",
+	"Petite fenêtre (1280×720)": "Small window (1280×720)",
+	"Le jeu est affiché à l'intérieur de l'éditeur Godot : il ne peut pas changer de taille. Dans l'onglet « Jeu » de l'éditeur, ouvre le menu ⋮ et décoche l'intégration du jeu au prochain lancement (« Embed Game on Next Play »), puis relance. L'exécutable n'est pas concerné.": "The game is displayed inside the Godot editor: it cannot change size. In the editor's “Game” tab, open the ⋮ menu and untick the option that embeds the game on next launch (“Embed Game on Next Play”), then relaunch. The executable is not affected."
+}
