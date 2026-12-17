@@ -232,6 +232,8 @@ Les adversaires classés ne piochent que dans leur propre collection, avec les n
 
 **Refaire le modèle.** La force des cartes change à chaque rééquilibrage : après un changement de cartes, refaire les matchs et le modèle (commandes de « Construire un deck »), puis copier `modele_paires.json` dans `jeu/data/deck_model.json`. Un test vérifie que le modèle connaît chaque carte du jeu.
 
+**Modèle refait le 17/12/2026**, après le rééquilibrage des trois formes avec la nouvelle IA (voir EQUILIBRAGE.md) : 80 000 + 24 000 matchs à decks aléatoires (graines 5001 et 7001) et 16 000 + 4 000 matchs avec niveaux et formes tirés au hasard (graines 9001 et 9101). Sur les matchs jamais vus, le modèle « paires » prédit le vainqueur dans 61,6 % des cas (decks aléatoires ; 59,3 % pour la force des cartes seule) et 65,6 % (niveaux et formes tirés ; 64,5 %). Un niveau de plus vaut environ +0,13, une évolution +0,08 et un héros +0,05 sur l'échelle du modèle. Les 100 cartes au niveau 1, variété 0,1, 1 500 essais deux fois chacun : le deck construit gagne **89,8 % ± 1,2** contre la méthode actuelle (87,2 % le 01/12/2026), 0,6 carte commune sur 8 avec elle, 84 cartes différentes jouées.
+
 **Limites.** Les décks sont mesurés contre la méthode précédente, entre IA, pas contre des joueurs humains. Les variétés par niveau (0,3 ; 0,1 ; 0,5 à 0,1) sont des choix, pas des valeurs apprises. Le deck du joueur n'est pas touché.
 
 ## Tests
