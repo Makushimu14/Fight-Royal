@@ -79,6 +79,8 @@ func _ready() -> void:
 		show_ranked()
 	if "--leaderboard" in args:
 		show_leaderboard()
+	if "--settings" in args:
+		show_settings()
 	if "--chests" in args:
 		for i in 5:
 			Profile.chests.append(Profile.roll_chest_stars())
@@ -272,30 +274,47 @@ func _start_ranked() -> void:
 func show_settings() -> void:
 	_clear()
 	var vb := _center_panel(16)
-	vb.add_child(_label("Réglages", 40, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
-	vb.add_child(_volume_row("Musique", Sfx.music_volume, func(v: float): Sfx.set_music_volume(v), false))
-	vb.add_child(_volume_row("Effets sonores", Sfx.sfx_volume, func(v: float): Sfx.set_sfx_volume(v), true))
+	vb.add_child(_label(tr("Réglages"), 40, UiTheme.GOLD, HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_volume_row(tr("Musique"), Sfx.music_volume, func(v: float): Sfx.set_music_volume(v), false))
+	vb.add_child(_volume_row(tr("Effets sonores"), Sfx.sfx_volume, func(v: float): Sfx.set_sfx_volume(v), true))
 	var screen_row := HBoxContainer.new()
 	screen_row.add_theme_constant_override("separation", 14)
-	var screen_label := _label("Affichage", 22)
+	var screen_label := _label(tr("Affichage"), 22)
 	screen_label.custom_minimum_size = Vector2(190, 0)
 	screen_row.add_child(screen_label)
 	var screen_choice := OptionButton.new()
 	screen_choice.name = "DisplayChoice"
 	for text in Display.LABELS:
-		screen_choice.add_item(text)
+		screen_choice.add_item(tr(text))
 	screen_choice.select(Display.MODES.find(Display.mode))
 	screen_choice.custom_minimum_size = Vector2(354, 40)
 	screen_choice.add_theme_font_size_override("font_size", 17)
 	screen_choice.item_selected.connect(func(i: int): Display.set_mode(Display.MODES[i]))
 	screen_row.add_child(screen_choice)
 	vb.add_child(screen_row)
-	vb.add_child(_label("Touche F11 : plein écran ou fenêtre", 15, Color(0.7, 0.8, 0.95), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label(tr("Touche F11 : plein écran ou fenêtre"), 15, Color(0.7, 0.8, 0.95), HORIZONTAL_ALIGNMENT_CENTER))
+	var language_row := HBoxContainer.new()
+	language_row.add_theme_constant_override("separation", 14)
+	var language_label := _label(tr("Langue"), 22)
+	language_label.custom_minimum_size = Vector2(190, 0)
+	language_row.add_child(language_label)
+	var language_choice := OptionButton.new()
+	language_choice.name = "LanguageChoice"
+	for language_name in Lang.NAMES:
+		language_choice.add_item(language_name)
+	language_choice.select(Lang.CODES.find(Lang.language))
+	language_choice.custom_minimum_size = Vector2(354, 40)
+	language_choice.add_theme_font_size_override("font_size", 17)
+	language_choice.item_selected.connect(func(i: int):
+		Lang.set_language(Lang.CODES[i])
+		show_settings())  # l'écran est redessiné dans la nouvelle langue
+	language_row.add_child(language_choice)
+	vb.add_child(language_row)
 	if Display.embedded:
-		var warning := _wrapped(Display.EMBEDDED_NOTE, 17, Color(1.0, 0.7, 0.45), 560.0)
+		var warning := _wrapped(tr(Display.EMBEDDED_NOTE), 17, Color(1.0, 0.7, 0.45), 560.0)
 		warning.name = "EmbeddedNote"
 		vb.add_child(warning)
-	vb.add_child(_button("Retour", func():
+	vb.add_child(_button(tr("Retour"), func():
 		Sfx.save_settings()
 		show_main()))
 

@@ -18,6 +18,7 @@ config/windows_native_icon="res://art/ui/icon.ico"
 
 [autoload]
 
+Lang="*res://scripts/lang.gd"
 Profile="*res://scripts/profile.gd"
 Sfx="*res://scripts/sfx.gd"
 Display="*res://scripts/display.gd"
@@ -27,6 +28,10 @@ Display="*res://scripts/display.gd"
 window/size/viewport_width=1280
 window/size/viewport_height=720
 window/stretch/mode="canvas_items"
+
+[internationalization]
+
+locale/fallback="fr"
 
 [rendering]
 

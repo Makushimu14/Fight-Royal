@@ -90,7 +90,7 @@ func show_embedded_note(seconds: float = 9.0) -> void:
 	var panel := PanelContainer.new()
 	panel.position = Vector2(190, 90)
 	var label := Label.new()
-	label.text = EMBEDDED_NOTE
+	label.text = tr(EMBEDDED_NOTE)
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.custom_minimum_size = Vector2(900, 0)
 	label.add_theme_font_size_override("font_size", 20)
