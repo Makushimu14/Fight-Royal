@@ -54,9 +54,9 @@ func _ready() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_END
 	row.add_theme_constant_override("separation", 8)
 	vb.add_child(row)
-	quit_button = _button("Quitter le tutoriel", quit, false)
+	quit_button = _button(tr("Quitter le tutoriel"), quit, false)
 	row.add_child(quit_button)
-	next_button = _button("Suivant", next, true)
+	next_button = _button(tr("Suivant"), next, true)
 	row.add_child(next_button)
 	_enter()
 
@@ -149,7 +149,7 @@ func _enter() -> void:
 	_foes = []
 	frozen = bool(s.get("read", false))
 	opponent_active = step_id() == "libre"
-	text_label.text = "%d/%d  %s" % [step + 1, STEPS.size(), _named(String(s["text"]))]
+	text_label.text = "%d/%d  %s" % [step + 1, STEPS.size(), _named(tr(String(s["text"])))]
 	next_button.visible = frozen
 	if main == null:
 		return

@@ -5,6 +5,7 @@ const LangScript := preload("res://scripts/lang.gd")
 const SafeFile := preload("res://scripts/safe_file.gd")
 const MenuScript := preload("res://scripts/menu.gd")
 const CardStats := preload("res://scripts/card_stats.gd")
+const TutorialScript := preload("res://scripts/tutorial.gd")
 const SCRIPTS_DIR := "res://scripts"
 const CARDS_DIR := "res://data/cards"
 
@@ -210,6 +211,8 @@ func _constant_texts() -> Array:
 		out.append(tab[1])
 	out.append_array(MenuScript.HERO_NAMES.values())
 	out.append_array(_card_texts())
+	for step in TutorialScript.STEPS:
+		out.append(step["text"])
 	return out
 
 

@@ -429,5 +429,15 @@
 	"Alliés, vitesse d'attaque": "Allies, attack speed",
 	"Alliés, vitesse de marche": "Allies, walking speed",
 	"Soins par seconde": "Healing per second",
-	"Invoque : %d x %s": "Summons: %d x %s"
+	"Invoque : %d x %s": "Summons: %d x %s",
+	"Quitter le tutoriel": "Quit the tutorial",
+	"Bienvenue ! Détruis les tours ennemies, à droite, et protège les tiennes. La tour du roi détruite donne la victoire.": "Welcome! Destroy the enemy towers on the right and protect your own. Destroying the king tower wins the match.",
+	"La barre violette est ton élixir : elle se remplit toute seule. Chaque carte coûte le nombre écrit dans son rond violet.": "The purple bar is your elixir: it fills up by itself. Each card costs the number written in its purple circle.",
+	"Clique sur la carte {archers}, puis sur ta moitié de l'arène (à gauche), ou fais-la glisser.": "Click the {archers} card, then your half of the arena (on the left), or drag it there.",
+	"Tes {archers} sont des héros : quand leur anneau doré est complet, clique sur l'un d'eux (capacité, 1 élixir). S'ils tombent, repose-les.": "Your {archers} are heroes: when their golden ring is complete, click one of them (ability, 1 elixir). If they fall, play them again.",
+	"Les troupes à pied traversent la rivière par les deux ponts et attaquent d'elles-mêmes ce qu'elles croisent.": "Ground troops cross the river by the two bridges and attack whatever they meet on their own.",
+	"Une {soldat} ennemie arrive ! Pose une troupe près d'elle pour l'arrêter. Tes tours tirent aussi.": "An enemy {soldat} is coming! Play a troop near it to stop it. Your towers shoot too.",
+	"Les sorts se lancent partout, même chez l'ennemi. Lance le sort {eclair_chaine} sur la {gobelins}.": "Spells can be cast anywhere, even on the enemy side. Cast {eclair_chaine} on the {gobelins}.",
+	"Dans les coffres, tu peux débloquer des évolutions (violet), plus fortes après quelques poses, et des héros (jaune).": "In chests you can unlock evolutions (purple), stronger after a few plays, and heroes (yellow).",
+	"À toi de jouer ! L'adversaire se réveille et le chronomètre démarre. Bonne chance.": "Your turn! The opponent wakes up and the timer starts. Good luck."
 }
