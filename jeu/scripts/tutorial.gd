@@ -172,7 +172,7 @@ func _named(text: String) -> String:
 		return text
 	var names := {}
 	for id in DECK:
-		names[id] = main.cards[id]["name"]
+		names[id] = tr(main.cards[id]["name"])
 	return text.format(names)
 
 

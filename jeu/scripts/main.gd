@@ -551,7 +551,7 @@ func _echo_data(team: int, data: Dictionary, lvl_mult: float = 1.0, balance: flo
 	var src: Dictionary = scale_card(cards[last], lvl_mult, balance)  # copiée au niveau du Pantin
 	src["hp"] = float(src["hp"]) * frac
 	src["dmg"] = float(src["dmg"]) * frac
-	src["name"] = "Écho"
+	src["name"] = Lang.mark("Écho")
 	src["art_id"] = last
 	if data.has("hero_ability"):
 		src["hero_ability"] = data["hero_ability"]
@@ -742,7 +742,7 @@ func activate_hero(u) -> void:
 			cd.erase("hero_ability")
 			cd["expire"] = float(h["time"])
 			cd["hp"] = u.max_hp * 0.5
-			cd["name"] = "Clone"
+			cd["name"] = Lang.mark("Clone")
 			spawn_token(u.team, cd, u.position + Vector2(0, 26))
 		"buff_allies":
 			# Applique une liste de statuts [type, durée, valeur] aux alliés proches (y compris le héros).

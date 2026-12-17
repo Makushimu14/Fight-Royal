@@ -89,6 +89,11 @@ func mark(text: String) -> String:
 	return text
 
 
+# Écrit un nombre décimal comme la langue le veut : virgule en français, point en anglais.
+func decimal(text: String) -> String:
+	return text.replace(".", ",") if language == "fr" else text
+
+
 func apply() -> void:
 	TranslationServer.set_locale(language)
 
