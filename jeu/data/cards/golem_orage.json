@@ -40,6 +40,6 @@
 		"cooldown": 16,
 		"radius": 130,
 		"time": 1.2,
-		"dmg": 190
+		"dmg": 125
 	}
 }

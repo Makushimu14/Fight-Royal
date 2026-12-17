@@ -4,7 +4,7 @@
 	"rarity": "légendaire",
 	"type": "building",
 	"cost": 5,
-	"hp": 950,
+	"hp": 1280,
 	"dmg": 0,
 	"range": 0,
 	"speed": 0,
@@ -21,8 +21,8 @@
 	"spawn_token": {
 		"icon": "dagger",
 		"name": "Âme errante",
-		"hp": 90,
-		"dmg": 35,
+		"hp": 120,
+		"dmg": 47,
 		"range": 8,
 		"speed": 62,
 		"atk_speed": 0.9,
@@ -39,7 +39,7 @@
 	"spawn_interval": 3.6,
 	"aura_dps": {
 		"radius": 90,
-		"dps": 25
+		"dps": 34
 	},
 	"evolution": {
 		"cycles": 1,

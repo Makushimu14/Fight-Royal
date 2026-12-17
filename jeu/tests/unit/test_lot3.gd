@@ -140,7 +140,7 @@ func test_totem_gives_guard_to_nearby_allies_only() -> void:
 	a.spawn(0, "soldat", Vector2(600, 300))
 	a.units[0].tick(0.1)
 	check(a.units[1].guard_t > 0.0, "allié proche protégé")
-	near(a.units[1].guard_mult, 0.8, 0.001)
+	near(a.units[1].guard_mult, float(a.cards["totem"]["guard_aura"]["mult"]), 0.001)
 	eq(a.units[2].guard_t, 0.0, "ennemi non protégé")
 	eq(a.units[3].guard_t, 0.0, "allié éloigné non protégé")
 

@@ -1,0 +1,11 @@
+{
+ "colosse_braise": {"facteur": 0.8},
+ "mage_cendres": {"facteur": 0.899},
+ "rempart_ambulant": {"facteur": 0.861},
+ "titan_lave": {"facteur": 0.893},
+ "pantin_echo": {"facteur": 1.115, "retouches": {"evolution": {"echo_frac": 1.0}}},
+ "caserne": {"facteur": 1.3},
+ "autel_ames": {"facteur": 1.35},
+ "colosse_rouille": {"facteur": 0.852},
+ "totem": {"retouches": {"lifetime": 42, "guard_aura": {"mult": 0.75}}}
+}
