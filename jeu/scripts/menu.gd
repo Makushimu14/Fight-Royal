@@ -389,10 +389,10 @@ func show_season_summary() -> void:
 	vb.add_child(_label(tr("Elo final %d  -  place %d sur %d") % [int(s["elo"]), int(s["rank"]), int(s["players"])], 26, Color(0.6, 0.85, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
 	var names_n: Array = []
 	for id in s["nerfed"]:
-		names_n.append(Profile.cards[id]["name"])
+		names_n.append(tr(Profile.cards[id]["name"]))
 	var names_b: Array = []
 	for id in s["buffed"]:
-		names_b.append(Profile.cards[id]["name"])
+		names_b.append(tr(Profile.cards[id]["name"]))
 	vb.add_child(_label(tr("Équilibrage de la nouvelle saison"), 22, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER))
 	vb.add_child(_label(tr("Les plus jouées (dégâts -10 %%) : %s") % ", ".join(names_n), 18, Color(1, 0.55, 0.5), HORIZONTAL_ALIGNMENT_CENTER))
 	vb.add_child(_label(tr("Les moins jouées (dégâts +10 %%) : %s") % ", ".join(names_b), 18, Color(0.5, 1, 0.6), HORIZONTAL_ALIGNMENT_CENTER))
@@ -469,7 +469,7 @@ func show_chest_result(res: Dictionary) -> void:
 	unlock_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for u in res["unlocks"]:
 		var form_name := tr("Évolution") if u["form"] == "evo" else tr("Héros")
-		unlock_list.add_child(_label(tr("%s débloqué : %s") % [form_name, Profile.cards[u["id"]]["name"]], 24, Color(0.4, 1.0, 0.6) if u["form"] == "evo" else Color(1.0, 0.85, 0.3), HORIZONTAL_ALIGNMENT_CENTER))
+		unlock_list.add_child(_label(tr("%s débloqué : %s") % [form_name, tr(Profile.cards[u["id"]]["name"])], 24, Color(0.4, 1.0, 0.6) if u["form"] == "evo" else Color(1.0, 0.85, 0.3), HORIZONTAL_ALIGNMENT_CENTER))
 	if res["unlocks"].is_empty():
 		unlock_list.free()
 	else:
@@ -747,7 +747,7 @@ func _stats_tabs(data: Dictionary, level: int, id: String) -> VBoxContainer:
 		note = tr("1 pose sur %d  -  violet : ce qui change") % (cycles + 1)
 	elif form == "hero":
 		var h: Dictionary = data["hero"]
-		note = "%s  -  %s" % [h.get("name", HERO_NAMES.get(h["ability"], h["ability"])),
+		note = "%s  -  %s" % [tr(String(h.get("name", HERO_NAMES.get(h["ability"], h["ability"])))),
 			tr("clic sur la zone") if h.has("mark_time") else tr("clic sur la troupe")]
 	if form != "normal" and not bool(Profile.owned[id].get(form, false)):
 		note += tr("  (à débloquer)")
@@ -826,7 +826,7 @@ func _fill_detail(dv: VBoxContainer) -> void:
 	var id := selected_id
 	var data: Dictionary = Profile.cards[id]
 	var lvl := Profile.level_of(id)
-	dv.add_child(_label(data["name"], 24, Color(1, 1, 1)))
+	dv.add_child(_label(tr(data["name"]), 24, Color(1, 1, 1)))
 	var type_names := {"troop": tr("Troupe"), "building": tr("Bâtiment"), "spell": tr("Sort")}
 	var rarity_names := {"commune": tr("Commune"), "rare": tr("Rare"), "épique": tr("Épique"), "légendaire": tr("Légendaire")}
 	var rarity := String(data.get("rarity", ""))

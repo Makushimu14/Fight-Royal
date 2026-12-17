@@ -119,8 +119,9 @@ func _draw_card(id: String, r: Rect2, sel: bool, affordable: bool) -> void:
 	Lib.draw_card_art(self, data, art_r, ready, hero, t)
 	draw_set_transform(Vector2.ZERO)
 	if r.size.x > 80:
-		var nsize := 15 if String(data["name"]).length() <= 10 else 12
-		_text(Vector2(r.position.x, r.end.y - 8), data["name"], nsize, Color(1, 1, 1), r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
+		var shown := tr(String(data["name"]))
+		var nsize := 15 if shown.length() <= 10 else 12
+		_text(Vector2(r.position.x, r.end.y - 8), shown, nsize, Color(1, 1, 1), r.size.x, HORIZONTAL_ALIGNMENT_CENTER)
 		draw_circle(r.position + Vector2(14, 14), 14, Color(0.8, 0.25, 0.9))
 		_text(Vector2(r.position.x + 4, r.position.y + 21), str(data["cost"]), 18, Color(1, 1, 1), 20, HORIZONTAL_ALIGNMENT_CENTER)
 		_text(Vector2(r.position.x + 6, r.end.y - 26), tr("Niv %s") % Profile.fmt(int(main.levels[0].get(id, 1))), 11, Color(1, 0.9, 0.5))

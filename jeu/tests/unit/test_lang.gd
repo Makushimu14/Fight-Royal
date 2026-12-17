@@ -4,7 +4,9 @@ extends "res://tests/test_case.gd"
 const LangScript := preload("res://scripts/lang.gd")
 const SafeFile := preload("res://scripts/safe_file.gd")
 const MenuScript := preload("res://scripts/menu.gd")
+const CardStats := preload("res://scripts/card_stats.gd")
 const SCRIPTS_DIR := "res://scripts"
+const CARDS_DIR := "res://data/cards"
 
 var _saved_path: String
 var _saved_language: String
@@ -105,6 +107,24 @@ func test_english_is_shown_after_the_switch() -> void:
 	eq(TranslationServer.translate("Retour"), "Retour", "retour au français")
 
 
+func test_decimal_numbers_follow_the_language() -> void:
+	eq(Lang.decimal("3.5"), "3,5")
+	Lang.set_language("en")
+	eq(Lang.decimal("3.5"), "3.5")
+
+
+func test_card_statistics_are_shown_in_english() -> void:
+	var card: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://data/cards/tour_fleches.json"))
+	Lang.set_language("en")
+	var labels: Array = []
+	for row in CardStats.rows(card, 1.0):
+		labels.append(row.get("label", row.get("title", "")))
+	check(labels.has("Hit points"), "points de vie en anglais")
+	check(not labels.has("Points de vie"), "plus de français")
+	eq(TranslationServer.translate("Tour à Flèches"), "Arrow Tower")
+	eq(TranslationServer.translate("Œil du cyclone"), "Eye of the Cyclone")
+
+
 func test_a_text_without_translation_stays_french() -> void:
 	Lang.set_language("en")
 	eq(TranslationServer.translate("Un texte que personne n'a traduit"), "Un texte que personne n'a traduit")
@@ -167,7 +187,7 @@ func test_the_english_file_is_in_the_export() -> void:
 
 # Textes écrits entre guillemets dans les appels tr("..."), TranslationServer.translate("...") et Lang.mark("...") du code.
 func _texts_in_code() -> Array:
-	var regex := RegEx.create_from_string("(?:\\btr|\\btranslate|\\bLang\\.mark)\\(\"((?:[^\"\\\\\\n]|\\\\.)*)\"")
+	var regex := RegEx.create_from_string("(?:\\btr|\\b_t|\\btranslate|\\bLang\\.mark)\\(\"((?:[^\"\\\\\\n]|\\\\.)*)\"")
 	var out: Array = []
 	for text in _sources():
 		for line in text.split("\n"):
@@ -188,7 +208,29 @@ func _constant_texts() -> Array:
 	out.append_array(MenuScript.SORT_LABELS)
 	for tab in MenuScript.STAT_TABS:
 		out.append(tab[1])
+	out.append_array(MenuScript.HERO_NAMES.values())
+	out.append_array(_card_texts())
 	return out
+
+
+# Noms écrits dans les fiches des cartes : cartes, capacités de héros, créatures invoquées.
+func _card_texts() -> Array:
+	var out: Array = []
+	for file in DirAccess.get_files_at(CARDS_DIR):
+		if file.ends_with(".json"):
+			_collect_names(JSON.parse_string(FileAccess.get_file_as_string(CARDS_DIR + "/" + file)), out)
+	return out
+
+
+func _collect_names(node: Variant, out: Array) -> void:
+	if node is Dictionary:
+		for key in node:
+			if key == "name" and node[key] is String and not out.has(node[key]):
+				out.append(node[key])
+			_collect_names(node[key], out)
+	elif node is Array:
+		for item in node:
+			_collect_names(item, out)
 
 
 func _sources() -> Array:
@@ -200,7 +242,11 @@ func _sources() -> Array:
 
 
 func _all_source() -> String:
-	return "\n".join(PackedStringArray(_sources()))
+	var parts := PackedStringArray(_sources())
+	for file in DirAccess.get_files_at(CARDS_DIR):
+		if file.ends_with(".json"):
+			parts.append(FileAccess.get_file_as_string(CARDS_DIR + "/" + file))
+	return "\n".join(parts)
 
 
 func _find(root: Node, node_name: String) -> Node:

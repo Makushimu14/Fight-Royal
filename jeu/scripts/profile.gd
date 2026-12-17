@@ -465,7 +465,7 @@ func sorted_cards(ids: Array) -> Array:
 	var keys := {}
 	for id in ids:
 		var cost := int(cards[id]["cost"])
-		var label := sort_name(String(cards[id]["name"]))
+		var label := sort_name(tr(String(cards[id]["name"])))
 		var main_key: Variant = cost
 		if collection_sort == "name":
 			main_key = label

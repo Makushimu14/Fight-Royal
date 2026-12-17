@@ -35,6 +35,6 @@ Un texte gardé dans une constante (tableau de libellés, par exemple) est tradu
 
 - [x] Fondations : choix de la langue, fichier de traduction, test de complétude, écran Réglages.
 - [x] Menus et écrans de jeu : menu principal, compétitif, classement, coffres, collection et deck (hors fiches de cartes), pause, affichage en match, fin de match. Restent en français jusqu'à l'étape 3 : noms des cartes, des héros et des créatures, lignes de statistiques.
-- [ ] Cartes : noms, héros, créatures, statistiques, descriptions.
+- [x] Cartes : 100 noms, 87 capacités de héros, 8 créatures et capacités génériques, toutes les lignes de statistiques (virgule en français, point en anglais via `Lang.decimal`). Les noms viennent des fiches `data/cards/*.json` : le test les lit pour vérifier qu'aucun n'est sans traduction. Les noms longs rétrécissent sur les tuiles au lieu d'être coupés.
 - [ ] Tutoriel, avertissements et messages.
 - [ ] Finition : `LISEZMOI.txt` de l'exécutable en anglais, captures de chaque écran, `EXPORT.md`.
