@@ -14,7 +14,7 @@ Prérequis : Godot 4.7.1 et ses modèles d'export (Éditeur → Gérer les modè
 
 ## Notice jointe au jeu
 
-Le script écrit aussi `build/LISEZMOI.txt` à partir de `outils/LISEZMOI.txt` (le numéro de version y est ajouté) : lancement, blocage possible par Windows ou un antivirus, sauvegardes. **Pour partager le jeu, envoyer les deux fichiers**, de préférence dans une archive zip.
+Le script écrit aussi `build/LISEZMOI.txt` à partir de `outils/LISEZMOI.txt` (le numéro de version y est ajouté) : lancement, blocage possible par Windows ou un antivirus, sauvegardes, en français puis en anglais (même fichier). **Pour partager le jeu, envoyer les deux fichiers**, de préférence dans une archive zip.
 
 L'exécutable n'est pas signé (choix : pas de certificat payant). La notice explique comment l'autoriser, mais ne peut pas empêcher un blocage.
 

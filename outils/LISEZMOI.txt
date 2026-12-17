@@ -35,3 +35,49 @@ VOS SAUVEGARDES
   Remplacer FightRoyal.exe par une version plus récente ne les efface pas.
   Le jeu note aussi vos parties terminées (résultat, cartes, durée) dans
   profile_parties.jsonl, dans ce dossier. Rien n'est envoyé.
+
+LANGUE
+  Réglages > Langue : français ou English. Au premier lancement, le jeu
+  suit la langue de Windows.
+
+============================================================================
+
+FIGHT ROYAL - version @VERSION@ (English)
+A Windows game, single player against the computer.
+
+STARTING THE GAME
+  Double-click FightRoyal.exe. Nothing to install.
+  F11: full screen or window. Esc: pause during a match.
+  Settings > Language: English or Français. On first launch the game
+  follows the language of Windows.
+
+IF WINDOWS OR YOUR ANTIVIRUS BLOCKS THE GAME
+  FightRoyal.exe has no digital signature (a paid certificate).
+  Windows or an antivirus may therefore distrust it, which does not
+  by itself mean there is a problem with the file.
+
+  Only allow the game if you received the file directly from someone
+  you trust. If in doubt, do not run it.
+  Do not turn off your antivirus.
+
+  "Windows protected your PC" message:
+    1. Click "More info".
+    2. Click "Run anyway".
+
+  If the game freezes and closes, or Windows says it "cannot access the
+  specified device, path, or file", an antivirus probably stopped it.
+  Add two exclusions in its settings (with Avast: Menu > Settings >
+  General > Exceptions):
+    1. the folder that contains FightRoyal.exe (a folder reserved for
+       the game, not your whole Downloads folder or the Desktop);
+    2. the saves folder: %APPDATA%\Godot\app_userdata\Fight Royal
+
+YOUR SAVES
+  They are in: %APPDATA%\Godot\app_userdata\Fight Royal
+  (paste this path into the File Explorer address bar).
+  The game keeps a backup copy (.bak) and uses it if the main file is
+  damaged. To keep your progress elsewhere, copy this whole folder
+  while the game is closed.
+  Replacing FightRoyal.exe with a newer version does not erase them.
+  The game also records your finished matches (result, cards, length) in
+  profile_parties.jsonl in this folder. Nothing is sent anywhere.
