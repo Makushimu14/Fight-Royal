@@ -83,6 +83,12 @@ func initial_language() -> String:
 	return saved if saved != "" else system_language(OS.get_locale_language())
 
 
+# Marque un texte traduit plus loin, au moment de l'afficher : il reste tel quel (le journal des parties le garde en
+# français), mais le test de traduction le voit.
+func mark(text: String) -> String:
+	return text
+
+
 func apply() -> void:
 	TranslationServer.set_locale(language)
 

@@ -66,7 +66,7 @@ func _draw() -> void:
 		var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() / 150.0)
 		draw_circle(Vector2.ZERO, 30.0, Color(1.0, 0.85, 0.2, 0.25 + 0.2 * pulse))
 		draw_arc(Vector2.ZERO, 30.0, 0, TAU, 24, Color(1.0, 0.85, 0.2), 3.0)
-		draw_string(ThemeDB.fallback_font, Vector2(-30, 5), "CLIC", HORIZONTAL_ALIGNMENT_CENTER, 60, 13, Color(1, 1, 1))
+		draw_string(ThemeDB.fallback_font, Vector2(-30, 5), tr("CLIC"), HORIZONTAL_ALIGNMENT_CENTER, 60, 13, Color(1, 1, 1))
 		return
 	if not impact.is_empty():
 		# cible au sol qui se remplit : le rocher qui tombe est montré par l'animation du sort

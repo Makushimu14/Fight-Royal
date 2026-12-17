@@ -3,6 +3,7 @@ extends "res://tests/test_case.gd"
 
 const LangScript := preload("res://scripts/lang.gd")
 const SafeFile := preload("res://scripts/safe_file.gd")
+const MenuScript := preload("res://scripts/menu.gd")
 const SCRIPTS_DIR := "res://scripts"
 
 var _saved_path: String
@@ -164,9 +165,9 @@ func test_the_english_file_is_in_the_export() -> void:
 
 # ---------- Outils ----------
 
-# Textes écrits entre guillemets dans les appels tr("...") et TranslationServer.translate("...") du code.
+# Textes écrits entre guillemets dans les appels tr("..."), TranslationServer.translate("...") et Lang.mark("...") du code.
 func _texts_in_code() -> Array:
-	var regex := RegEx.create_from_string("\\b(?:tr|translate)\\(\"((?:[^\"\\\\\\n]|\\\\.)*)\"")
+	var regex := RegEx.create_from_string("(?:\\btr|\\btranslate|\\bLang\\.mark)\\(\"((?:[^\"\\\\\\n]|\\\\.)*)\"")
 	var out: Array = []
 	for text in _sources():
 		for line in text.split("\n"):
@@ -183,6 +184,10 @@ func _texts_in_code() -> Array:
 func _constant_texts() -> Array:
 	var out: Array = Array(Display.LABELS)
 	out.append(Display.EMBEDDED_NOTE)
+	out.append_array(MenuScript.DIFFS)
+	out.append_array(MenuScript.SORT_LABELS)
+	for tab in MenuScript.STAT_TABS:
+		out.append(tab[1])
 	return out
 
 
