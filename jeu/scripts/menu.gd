@@ -80,7 +80,8 @@ func _ready() -> void:
 	if "--leaderboard" in args:
 		show_leaderboard()
 	if "--chests" in args:
-		Profile.grant_dev_pack()
+		for i in 5:
+			Profile.chests.append(Profile.roll_chest_stars())
 		show_chests()
 	if "--chestres" in args:
 		Profile.chests = [5]
@@ -216,11 +217,6 @@ func show_main() -> void:
 		last.add_child(b)
 	vb.add_child(last)
 	vb.add_child(_button("Quitter", func(): get_tree().quit()))
-	var dev := _button("Outils de test : +5 coffres, +2000 pièces", func():
-		Profile.grant_dev_pack()
-		show_main(), 360.0)
-	dev.modulate = Color(1, 1, 1, 0.55)
-	vb.add_child(dev)
 	if message != "":
 		vb.add_child(_label(message, 18, Color(1, 0.5, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
 

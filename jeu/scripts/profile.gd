@@ -329,14 +329,6 @@ func open_chest() -> Dictionary:
 	return {"stars": stars, "coins": coins_gain, "draws": draws, "unlocks": unlocks}
 
 
-# Outil de test provisoire : ajoute des coffres et des pièces.
-func grant_dev_pack() -> void:
-	coins += 2000
-	for i in 5:
-		chests.append(roll_chest_stars())
-	save_profile()
-
-
 # ---------- Deck ----------
 
 # Recopie le deck de travail dans la liste des decks (avant de changer de deck ou de sauvegarder).

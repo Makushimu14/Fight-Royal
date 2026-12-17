@@ -353,9 +353,3 @@ func test_chest_rarity_weights() -> void:
 			legendary += 1
 	check(common > legendary * 3, "communes bien plus fréquentes que légendaires (%d / %d)" % [common, legendary])
 	check(legendary > 0, "des légendaires tombent")
-
-
-func test_grant_dev_pack() -> void:
-	Profile.grant_dev_pack()
-	eq(Profile.coins, 2000)
-	eq(Profile.chests.size(), 5)

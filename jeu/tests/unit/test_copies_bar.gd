@@ -21,7 +21,6 @@ func _all_tiles(root: Node) -> Array:
 
 
 func test_every_tile_of_the_collection_has_a_progress_bar() -> void:
-	Profile.grant_dev_pack()
 	var menu: Control = load("res://scenes/menu.tscn").instantiate()
 	host.add_child(menu)
 	menu.show_collection()
