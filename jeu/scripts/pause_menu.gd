@@ -15,7 +15,7 @@ var _confirming := false
 func _ready() -> void:
 	layer = 50
 	button = Button.new()
-	button.text = "Pause"
+	button.text = tr("Pause")
 	button.theme = UiTheme.make_theme()
 	button.position = Vector2(14, 6)
 	button.custom_minimum_size = Vector2(80, 36)
@@ -42,16 +42,16 @@ func _ready() -> void:
 	vb.add_theme_constant_override("separation", 14)
 	panel.add_child(vb)
 	var title := Label.new()
-	title.text = "Pause"
+	title.text = tr("Pause")
 	title.add_theme_font_size_override("font_size", 40)
 	title.add_theme_color_override("font_color", UiTheme.GOLD)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	vb.add_child(title)
-	var resume := _button("Reprendre", func(): main.resume_game(), true)
+	var resume := _button(tr("Reprendre"), func(): main.resume_game(), true)
 	resume.name = "Reprendre"
 	vb.add_child(resume)
-	vb.add_child(UiTheme.volume_row("Musique", Sfx.music_volume, func(v: float): Sfx.set_music_volume(v), false))
-	vb.add_child(UiTheme.volume_row("Effets sonores", Sfx.sfx_volume, func(v: float): Sfx.set_sfx_volume(v), true))
+	vb.add_child(UiTheme.volume_row(tr("Musique"), Sfx.music_volume, func(v: float): Sfx.set_music_volume(v), false))
+	vb.add_child(UiTheme.volume_row(tr("Effets sonores"), Sfx.sfx_volume, func(v: float): Sfx.set_sfx_volume(v), true))
 	confirm_label = Label.new()
 	confirm_label.add_theme_font_size_override("font_size", 18)
 	confirm_label.add_theme_color_override("font_color", Color(1.0, 0.6, 0.55))
@@ -60,7 +60,7 @@ func _ready() -> void:
 	confirm_label.custom_minimum_size = Vector2(420, 0)
 	confirm_label.visible = false
 	vb.add_child(confirm_label)
-	forfeit_button = _button("Abandonner", _on_forfeit, false)
+	forfeit_button = _button(tr("Abandonner"), _on_forfeit, false)
 	forfeit_button.name = "Abandonner"
 	vb.add_child(forfeit_button)
 
@@ -81,9 +81,9 @@ func _button(text: String, cb: Callable, primary: bool) -> Button:
 func _on_forfeit() -> void:
 	if not _confirming:
 		_confirming = true
-		confirm_label.text = "L'abandon compte comme une défaite%s. Appuie encore pour confirmer." % (" (Elo perdu)" if main.ranked else "")
+		confirm_label.text = tr("L'abandon compte comme une défaite%s. Appuie encore pour confirmer.") % (tr(" (Elo perdu)") if main.ranked else "")
 		confirm_label.visible = true
-		forfeit_button.text = "Confirmer l'abandon"
+		forfeit_button.text = tr("Confirmer l'abandon")
 		return
 	main.forfeit()
 
@@ -91,7 +91,7 @@ func _on_forfeit() -> void:
 func open() -> void:
 	_confirming = false
 	confirm_label.visible = false
-	forfeit_button.text = "Abandonner"
+	forfeit_button.text = tr("Abandonner")
 	panel_root.visible = true
 	button.visible = false
 

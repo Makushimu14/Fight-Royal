@@ -254,9 +254,13 @@ func test_an_ability_must_be_worth_its_price() -> void:
 
 
 func test_every_tactical_level_demands_a_return() -> void:
-	for profile in [AiBrain.PRESETS["difficile"], AiBrain.PRESETS["normale"], AiBrain.for_strength(0.5), AiBrain.PRESETS["facile"]]:
+	for profile in [AiBrain.PRESETS["normale"], AiBrain.PRESETS["facile"]]:
 		near(AiBrain.weight(profile, "hero_need"), AiBrain.WEIGHTS["hero_need"])
-	check(AiBrain.WEIGHTS["hero_need"] >= 1.0)
+	# la difficile a sa valeur apprise, et les adversaires classés se situent entre les deux
+	var hard := AiBrain.weight(AiBrain.PRESETS["difficile"], "hero_need")
+	var middle := AiBrain.weight(AiBrain.for_strength(0.5), "hero_need")
+	check(middle >= minf(hard, AiBrain.WEIGHTS["hero_need"]) and middle <= maxf(hard, AiBrain.WEIGHTS["hero_need"]), str(middle))
+	check(AiBrain.WEIGHTS["hero_need"] >= 1.0 and hard >= 1.0)
 
 
 func test_a_small_gain_is_not_paid_for() -> void:

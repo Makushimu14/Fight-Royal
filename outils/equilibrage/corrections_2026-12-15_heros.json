@@ -1,0 +1,6 @@
+{
+ "golem_orage": {"retouches": {"hero": {"dmg": 125}}},
+ "colosse_ancien": {"retouches": {"hero": {"dmg": 120, "cooldown": 30, "cost": 3}}},
+ "necromancienne": {"retouches": {"hero": {"count": 7, "cost": 1, "token": {"hp": 100, "dmg": 50}}}},
+ "archere_givre": {"retouches": {"hero": {"radius": 220, "time": 3.5}}}
+}

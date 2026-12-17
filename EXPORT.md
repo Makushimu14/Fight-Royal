@@ -12,14 +12,32 @@ Le script : réimporte les ressources, exporte avec le préréglage « Windows D
 
 Prérequis : Godot 4.7.1 et ses modèles d'export (Éditeur → Gérer les modèles d'export), installés dans `%APPDATA%\Godot\export_templates\4.7.1.stable`.
 
+## Notice jointe au jeu
+
+Le script écrit aussi `build/LISEZMOI.txt` à partir de `outils/LISEZMOI.txt` (le numéro de version y est ajouté) : lancement, blocage possible par Windows ou un antivirus, sauvegardes, en français puis en anglais (même fichier). **Pour partager le jeu, envoyer les deux fichiers**, de préférence dans une archive zip.
+
+L'exécutable n'est pas signé (choix : pas de certificat payant). La notice explique comment l'autoriser, mais ne peut pas empêcher un blocage.
+
 ## Contenu du préréglage
 
 - Fiches de cartes (`data/cards/*.json`) incluses explicitement (ce ne sont pas des ressources Godot).
 - `tests/*` et les fichiers `.uid` exclus.
 - Sauvegardes (profil, ligue) dans `user://` : `%APPDATA%\Godot\app_userdata\Fight Royal\`, donc hors du dossier du jeu.
+- Sauvegarde sûre (`safe_file.gd`) : chaque écriture passe par un fichier `.tmp`, et la version précédente est gardée en `.bak`. Si le profil est absent ou illisible au lancement, la copie est reprise et le menu le signale ; un fichier illisible est gardé en `.illisible`. Pour repartir de zéro, effacer `profile.json` **et** ses copies `.bak` et `.tmp` (de même pour `profile_league.json`).
 - Affichage : plein écran au lancement, à la résolution de l'écran (1920×1080 sur un écran de cette taille). Dans Réglages : plein écran, grande fenêtre (jusqu'à 1920×1080, réduite en 16:9 si elle ne tient pas) ou petite fenêtre (1280×720) ; touche F11 pour basculer. Choix sauvegardé dans `user://display.json`.
+- Langue : français ou anglais dans Réglages, ligne « Langue » ; choix sauvegardé dans `user://language.json` (voir `LANGUES.md`). Le fichier de traduction `i18n/en.json` est embarqué dans l'exécutable.
 - **Lancé depuis l'éditeur Godot**, le jeu est par défaut intégré à la fenêtre de l'éditeur et ne peut alors changer ni de taille ni de mode (journal : `Embedded window only supports Windowed mode`). Pour tester l'affichage : onglet « Jeu » de l'éditeur, menu ⋮, décocher « Embed Game on Next Play », puis relancer. Le jeu l'indique dans Réglages et quand on appuie sur F11. L'exécutable exporté n'est pas concerné.
 - Le jeu est conçu sur une base de 1280×720 mise à l'échelle (`canvas_items`) : textes et formes sont redessinés à la vraie résolution. Le fond du menu (1920×1080), l'arène (1620×780) et les tours (288 px) sont rendus assez grands pour la 1080p.
+
+## Journal des parties
+
+Chaque match terminé (entraînement et compétitif, pas le tutoriel) ajoute une ligne à `profile_parties.jsonl`, à côté du profil (`match_log.gd`) : date, mode, résultat, durée, couronnes, les deux decks (niveaux, formes, multiplicateur de dégâts) et le nombre de poses de chaque carte. Le fichier reste sur le PC, rien n'est envoyé. Un match interrompu en fermant le jeu n'est pas noté ; un abandon l'est.
+
+Bilan (adversaires, Elo, résultats selon les cartes, avec les marges) :
+
+```powershell
+python outils/parties/bilan.py
+```
 
 ## Icône
 

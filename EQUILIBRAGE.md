@@ -217,6 +217,26 @@ Les mesures précédentes portaient déjà sur les seules formes normales. Elles
 
 **Les 100 cartes sont dans la zone « correcte »**, entre 44,4 et 55,9 (matchs sans tour détruite : 90,6 % ; égalités : 2,2 % ; fiabilité : 0,85). Près des bords, la précision de la mesure (environ ±1,6 point en victoires brutes) ne permet pas de les départager plus finement.
 
+### Formes normales avec la nouvelle IA (09/12/2026)
+
+Après le réapprentissage de l'IA (voir IA.md), une mesure sur 24 000 matchs a montré 12 cartes hors de la zone « correcte » (les 100 y étaient avant) : les grosses troupes lentes étaient devenues plus fortes, certains bâtiments plus faibles. Seules les 8 cartes les plus nettes ont été corrigées, par 5 essais communs de 12 000 matchs, puis vérifiées sur 24 000 matchs (`corrections_2026-12-09.json`). Le Colosse de Rouille, monté à 58,6 après les nerfs des autres colosses, a été corrigé dans un second temps.
+
+| Carte | Avant → après | Changement |
+|---|---|---|
+| Colosse de Braise | 62,7 → 46,9 | tout × 0,80 |
+| Mage des Cendres | 57,3 → 51,2 | tout × 0,90 |
+| Rempart Ambulant | 56,5 → 48,4 | tout × 0,86 |
+| Titan de Lave | 56,4 → 46,7 | tout × 0,89 |
+| Colosse de Rouille | 58,6 → 47,9 | tout × 0,85 |
+| Pantin Écho | 43,1 → 47,9 | tout × 1,115 ; copie de l'évolution portée à 100 % pour rester supérieure à celle de la forme normale (95 %) |
+| Caserne | 42,1 → 49,0 | tout × 1,30 |
+| Autel des Âmes | 41,0 → 45,0 | tout × 1,35 |
+| Totem Gardien | 43,7 → 44,4 | aura 0,8 → 0,75, durée de vie 30 → 42 s (les points de vie n'avaient aucun effet mesurable) |
+
+Résultat : 94 cartes dans la zone, entre 43,0 et 57,3 (fiabilité : 0,86). Restent légèrement hors zone, sans être corrigées car à moins de 1,5 point du bord, dans la marge de la mesure : Colosse Ancien, Dresseur de Bêtes, Lame Fantôme, Garde royale, Meute frénétique (trop fortes) et Nécromancienne (trop faible). Des cartes non modifiées ont bougé de 2 points d'une mesure à l'autre : les corriger une à une reviendrait à courir après le hasard. La référence (`reference.json`, `RAPPORT.md`) est cette mesure.
+
+Les évolutions et les héros seront remesurés ensuite, après accord. Le Totem Gardien et le Pantin Écho, dont la durée ou la copie ont changé pour toutes les formes, sont à surveiller à ces étapes.
+
 ### Évolutions (29/11/2026)
 
 Mesure « évolutions seules » (`banc.py --formes evo`) : les deux camps jouent toutes leurs cartes avec leur évolution. Au passage, l'IA a été corrigée pour lire les valeurs évoluées quand sa prochaine pose est évoluée.
@@ -251,6 +271,18 @@ La première passe a fait sortir un peu de la zone des cartes qui y étaient (la
 **99 évolutions sur 100 sont dans la zone « correcte »** (matchs sans tour détruite : 86,8 % ; égalités : 1,6 % ; fiabilité : 0,84). La seule en dehors, Tempête d'Éclairs (43,7), n'a pas été modifiée et reste à 0,3 point de la limite, moins que la précision de la mesure. D'un tirage de 12 000 matchs à l'autre, des cartes non modifiées bougent de plusieurs points : les corriger une à une reviendrait à courir après le hasard.
 
 À noter : plusieurs évolutions n'apportent plus qu'un petit avantage (Légion d'os, Alchimiste, Gel Soudain, Cri des Anciens). Renforcer la montée en dégâts du Duelliste n'avait presque aucun effet, d'où le bonus de PV et de dégâts.
+
+### Évolutions avec la nouvelle IA (09/12/2026)
+
+Mesure « évolutions seules » sur 24 000 matchs après les corrections des formes normales : 99 évolutions sur 100 dans la zone « correcte » (fiabilité : 0,89). Seule celle de l'Hiver Éternel était trop faible (44,9 → 40,3).
+
+| Carte | Avant → après | Changement |
+|---|---|---|
+| Hiver Éternel (évolution) | 40,3 → 45,3 | dégâts propres à l'évolution : 180 (elle héritait des 90 de la forme normale) ; rayon 175 et étourdissement 3,2 s inchangés |
+
+Deux essais communs de 12 000 matchs (150 de dégâts : 47,1 ; 170 : 45,3 ; ces écarts sont dans la marge de la mesure), puis 180 retenu et vérifié sur 24 000 matchs (`corrections_2026-12-09_evolutions.json`). Seul le bloc évolution a changé : la forme normale reste dans sa zone.
+
+Dans cette dernière mesure, 97 évolutions sont dans la zone (entre 43,4 et 56,8). Les trois hors zone ne sont pas corrigées : Golem d'Orage (56,8), Meute frénétique (56,0) et Totem Gardien (43,4) étaient dans la zone à la première mesure (55,7, 55,3 et 45,3), c'est donc le hasard. Le Totem Gardien (durée 42 s) et le Pantin Écho (copie 100 %), modifiés sur toutes leurs formes, tiennent : 45,3 et 46,6 à la première mesure. La référence (`reference_evolutions.json`, `RAPPORT_EVOLUTIONS.md`) est la dernière mesure.
 
 ### Héros (30/11/2026)
 
@@ -317,6 +349,21 @@ Après la baisse, 92 héros sur 100 restaient dans la zone « correcte ». Sept 
 Restait en dehors le **Moine des Vents** (43,0). Sa Tornade a été essayée avec une poussée de plus en plus forte : il est resté entre 40 et 43. Explication probable, non testée directement : le moine combat au corps à corps et la Tornade éloigne ses propres cibles.
 
 **Correction : la Tornade blesse désormais les troupes qu'elle repousse** (champ facultatif `dmg` de la capacité « impulsion », les bâtiments ne sont pas touchés ; les autres impulsions n'en ont pas). Dégâts essayés : 110 → 42,8 ; **200 → 48,2** (12 000 matchs chacun). Vérification sur 24 000 matchs : le Moine des Vents est à **50,7** ; seuls deux héros non modifiés sont à peine hors de la zone (Géant de Glace 44,0 et Reine des Abeilles 43,7, écart inférieur à la précision de la mesure) ; matchs sans tour détruite : 89,3 % ; fiabilité 0,84. L'IA compte ces dégâts dans la valeur de la capacité.
+
+### Héros avec la nouvelle IA (15/12/2026)
+
+Mesure « héros seuls » sur 24 000 matchs après les corrections précédentes : 96 héros sur 100 dans la zone « correcte » (fiabilité : 0,88). Quatre en sortaient : Golem d'Orage (56,9) et Colosse Ancien (56,5), trop forts ; Nécromancienne (42,1) et Archère du Givre (42,7), trop faibles. Quatre essais communs de 12 000 matchs, puis une vérification sur 24 000 matchs (`corrections_2026-12-15_heros.json`). **Seul le bloc « héros » des fiches a changé.**
+
+| Carte | Avant → après | Capacité désormais |
+|---|---|---|
+| Golem d'Orage | 56,9 → 54,6 | séisme à 125 de dégâts (au lieu de 190) |
+| Colosse Ancien | 56,5 → 53,5 | séisme à 120 de dégâts, recharge 30 s, 3 élixirs (au lieu de 240, 20 s et 2 élixirs) |
+| Nécromancienne | 42,1 → 43,6 | 7 squelettes à 100 PV et 50 de dégâts, 1 élixir (au lieu de 5 à 70 et 40, 2 élixirs) |
+| Archère du Givre | 42,7 → 45,7 | blizzard de rayon 220 et de 3,5 s (au lieu de 140 et 1,5 s) |
+
+Les leviers des héros réagissent peu : le nombre de squelettes ou la durée du blizzard seuls bougeaient la force de moins d'un point. Il a fallu des changements importants (coût, recharge, force des squelettes) pour obtenir un effet net.
+
+Résultat : 95 héros dans la zone, aucun trop fort. Cinq sont entre 43,0 et 43,8, à moins d'un point du bord, dans la marge de la mesure : Reine des Abeilles, Nid de ronces, Nécromancienne, Hiver Éternel, Tambour de Guerre. Ils ne sont pas corrigés ; la Nécromancienne, la seule retouchée, pèse aussi sa forme normale (43,0 à la dernière mesure). La référence (`reference_heros.json`, `RAPPORT_HEROS.md`) est cette mesure.
 
 ## Limites
 

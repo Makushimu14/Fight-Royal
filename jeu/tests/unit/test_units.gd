@@ -393,7 +393,7 @@ func test_hero_blizzard_stuns() -> void:
 	var h := put(0, "archere_givre", Vector2(500, 300))
 	var foe := put(1, "brute", Vector2(560, 300))
 	a.activate_hero(h)
-	near(foe.stun_t, 1.5)
+	near(foe.stun_t, float(a.cards["archere_givre"]["hero"]["time"]))
 
 
 func test_hero_acid_creates_damage_zone() -> void:

@@ -57,12 +57,15 @@ func _draw() -> void:
 	draw_set_transform(Vector2.ZERO)
 	if evo_on or hero_on:
 		Lib.draw_sparkles(self, Vector2(size.x / 2.0, size.y * 0.55), minf(size.x, size.y) * 0.22, evo_on, hero_on, t, level)
-	var nsize := 12 if String(data["name"]).length() > 10 else 14
+	var shown := tr(String(data["name"]))
+	var nsize := 12 if shown.length() > 10 else 14
 	if compact:
 		nsize = 11
-	draw_string_outline(font, Vector2(0, size.y - 33), data["name"], HORIZONTAL_ALIGNMENT_CENTER, size.x, nsize, 3, Color(0, 0, 0, 0.8))
-	draw_string(font, Vector2(0, size.y - 33), data["name"], HORIZONTAL_ALIGNMENT_CENTER, size.x, nsize, Color(1, 1, 1))
-	draw_string(font, Vector2(0, size.y - 20), "Niv " + Profile.fmt(level), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(1, 0.9, 0.5))
+	while nsize > 8 and font.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, nsize).x > size.x - 4.0:
+		nsize -= 1  # un nom plus long (anglais) rétrécit au lieu d'être coupé
+	draw_string_outline(font, Vector2(0, size.y - 33), shown, HORIZONTAL_ALIGNMENT_CENTER, size.x, nsize, 3, Color(0, 0, 0, 0.8))
+	draw_string(font, Vector2(0, size.y - 33), shown, HORIZONTAL_ALIGNMENT_CENTER, size.x, nsize, Color(1, 1, 1))
+	draw_string(font, Vector2(0, size.y - 20), tr("Niv %s") % Profile.fmt(level), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(1, 0.9, 0.5))
 	_draw_copies_bar()
 	draw_circle(Vector2(14, 14), 13, Color(0.8, 0.25, 0.9))
 	draw_string(font, Vector2(1, 20), str(data["cost"]), HORIZONTAL_ALIGNMENT_CENTER, 26, 17, Color(1, 1, 1))

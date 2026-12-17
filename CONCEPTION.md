@@ -1,19 +1,19 @@
-# Fight Royal — Document de conception (v0.1)
+# Fight Royal — Document de conception
 
-Jeu PC de stratégie en temps réel, 100 % solo contre IA, inspiré du fonctionnement de Clash Royale (Supercell). Aucun code n'est écrit à ce stade : ce document sert à valider les règles avant de commencer.
+Jeu PC de stratégie en temps réel, 100 % solo contre IA, inspiré du fonctionnement de Clash Royale (Supercell). Ce document décrit les règles du jeu tel qu'il existe. Détails à part : cartes (CARTES.md), IA (IA.md), équilibrage (EQUILIBRAGE.md), visuels (ART.md), sons (SONS.md), export (EXPORT.md), tests (tests.md).
 
 ## 1. Choix techniques
 - **Moteur : Godot 4** (gratuit, open source, licence MIT). Langage : GDScript.
 - Entiers GDScript = **64 bits signés** (équivalent du `long` C#, max ≈ 9,2 × 10^18). Tous les niveaux, PV, dégâts, pièces et Elo sont stockés en `int`.
-- Les stats chiffrées (PV, dégâts, vitesse) de chaque carte sont choisies par Claude, puis ajustées après les tests du joueur.
+- Les stats chiffrées (PV, dégâts, vitesse) de chaque carte ont été choisies par Claude, puis ajustées par des matchs simulés (EQUILIBRAGE.md) et les retours du joueur.
 - Les cartes sont décrites par des **fichiers de données** (une ressource par carte), séparés du code, pour pouvoir en ajouter 50 à 100 sans toucher au moteur.
-- Plateforme : Windows, **format paysage**, souris. Export `.exe` en un clic.
-- Style graphique : proche de Clash Royale (dessin cartoon, vue 3/4). Les visuels sont produits **au fur et à mesure** ; au début, formes colorées provisoires.
+- Plateforme : Windows, **format paysage**, souris. Export `.exe` par script (EXPORT.md).
+- Style graphique : proche de Clash Royale (dessin cartoon, vue 3/4), avec des images rendues par Blender (ART.md).
 
 ## 2. Règles de base (reprises de Clash Royale)
 - Arène à 2 voies séparées par une rivière avec 2 ponts. Chaque camp a 2 tours de princesse et 1 tour du roi.
 - Match de 3 minutes, puis prolongation (mort subite) à nombre de tours détruites égal. Si l'égalité persiste, le camp qui a la tour avec le moins de points de vie restants (tour du roi comprise) perd. Il n'y a égalité que si les deux tours les plus faibles ont exactement les mêmes points de vie.
-- **Verrouillage de la cible** : une troupe qui a commencé à attaquer garde sa cible jusqu'à ce que celle-ci soit détruite. Elle ne change pas d'agro quand une nouvelle troupe ennemie arrive. Seuls un étourdissement ou un éclair adverse (Éclair en Chaîne) la font choisir une nouvelle cible.
+- **Verrouillage de la cible** : une troupe qui attaque garde sa cible, même si une autre approche (détails dans « Ciblage des troupes »).
 - **Cible des tours** : une tour garde la troupe qu'elle attaque tant qu'elle est en vie, visible et à portée, même si une autre s'approche davantage. Seuls une paralysie (étourdissement, qui arrête aussi ses tirs pendant sa durée) ou un éclair en chaîne lui font choisir de nouveau la plus proche.
 - **Portée des tours** : les tours de princesse tirent dès la sortie du pont (portée de 365 pixels, 350 pour atteindre le bord du pont). La tour du roi garde 250 pixels.
 - **Plateau** : chaque troupe et chaque tour affiche sa barre de vie en permanence, avec le niveau de la carte (ou de la tour du roi) à gauche.
@@ -32,18 +32,17 @@ Jeu PC de stratégie en temps réel, 100 % solo contre IA, inspiré du fonctionn
 - **Chaque carte possède une version évolution et une version héros** (en plus de sa version normale). Chaque fiche de carte décrit donc trois formes.
 - **Aucune limite dans le deck** : les 8 cartes peuvent toutes être des évolutions ou des héros.
 - **Cumul possible** : une même carte peut être à la fois évolution et héros, et profite alors des deux effets.
-- **Déblocage** : les évolutions et les héros se débloquent **dans les coffres** (contenu précis des coffres à définir).
+- **Déblocage** : les évolutions et les héros se débloquent **dans les coffres** de 3 étoiles et plus (voir « Récompenses et coffres »).
 - **Coût en élixir** : comme dans Clash Royale, la carte évolution et la carte héros coûtent le même élixir que la carte normale. L'activation de la capacité du héros coûte en plus de l'élixir, avec un temps de recharge.
 - **Évolution** : s'active après un nombre de cycles de la carte défini sur sa fiche (comme dans Clash Royale) et lui donne un effet permanent.
 - **Héros** : capacité active qui se déclenche **en cliquant directement sur le héros dans l'arène**. Coût en élixir **et** temps de recharge. L'effet se produit **à la position du héros**.
 
 ## 4. Cartes et niveaux
-- Objectif : **100 cartes** (minimum 50), toutes originales, avec des pouvoirs nouveaux. Catalogue détaillé dans un fichier séparé, par lots de 10.
+- **100 cartes**, toutes originales, avec des pouvoirs nouveaux. Catalogue dans CARTES.md.
 - **Niveau maximal d'une carte et de la tour du roi : 2 147 483 647** (maximum d'un `int` 32 bits).
 - Les stats dépendent du niveau avec une formule **linéaire** (pour ne jamais dépasser les 64 bits) :
   `stat(niveau) = base × (1 + 0,10 × (niveau − 1))`
-  À valider par simulation.
-- Coût d'amélioration d'une carte du niveau `n` au niveau `n+1` (propositions à ajuster) :
+- Coût d'amélioration d'une carte du niveau `n` au niveau `n+1` :
   - Exemplaires : `2 + floor(n^1,5 / 4)`
   - Pièces : `exemplaires × 50`
 - Affichage des grands nombres abrégé (12 k, 3,4 M, 1,2 Md).
@@ -60,9 +59,20 @@ Chaque **victoire** donne :
 Contenu des coffres :
 - Chaque coffre donne des exemplaires d'une carte **tirée au hasard, y compris une carte non possédée** (elle se débloque alors au niveau 1).
 - Le nombre d'exemplaires est celui requis pour améliorer une carte **du niveau de la tour du roi**. Ex. : carte niveau 1, tour niveau 3 → le nombre d'exemplaires obtenu est celui nécessaire pour passer de 3 à 4.
-- **Coffres de 1 à 5 étoiles** : comme dans Clash Royale, le coffre 1 étoile obtenu après une victoire a une **probabilité de passer à 2, 3, 4 ou 5 étoiles** (tirage à l'ouverture ou à l'obtention).
-  Proposition de probabilités à ajuster : 1 étoile 70 %, 2 étoiles 20 %, 3 étoiles 7 %, 4 étoiles 2,5 %, 5 étoiles 0,5 %.
-- Contenu précis de chaque palier d'étoiles : à définir plus tard (plus d'étoiles = plus d'exemplaires et plus de pièces).
+- **Coffres de 1 à 5 étoiles** : les étoiles sont tirées quand le coffre est gagné.
+
+| Étoiles | Chance à la victoire | Tirages de cartes | Pièces à l'ouverture | Chance d'évolution ou de héros, par tirage |
+|---|---|---|---|---|
+| 1 | 70 % | 1 | 1 part | aucune |
+| 2 | 20 % | 2 | 2 parts | aucune |
+| 3 | 7 % | 3 | 3 parts | 10 % |
+| 4 | 2,5 % | 4 | 4 parts | 15 % |
+| 5 | 0,5 % | 5 | 5 parts | 25 % |
+
+- Une « part » de pièces vaut la moitié du coût d'amélioration d'une carte au niveau de la tour du roi.
+- Chaque tirage choisit une carte selon sa rareté (poids : commune 60, rare 25, épique 12, légendaire 3, par carte).
+- Une évolution ou un héros débloqué est choisi au hasard parmi ceux qui manquent aux cartes possédées.
+- Ces règles sont dans `chest_rules.gd` et valent aussi pour les joueurs fictifs.
 
 ## 7. Classement (Elo)
 - Pas de trophées, pas de récompenses de paliers. Seul compte l'**Elo**.
@@ -91,6 +101,7 @@ Lors de la réinitialisation de saison :
 - **Début de partie** : si l'adversaire a fini une saison précédente dans le **top 1000**, on affiche la place qu'il a obtenue. Sinon rien n'est affiché.
 
 ## 8. Modes de jeu
+- **Tutoriel** (bouton du menu) : un match guidé par de courts messages (but, élixir, pose, capacité de héros, ponts, défense, sort, formes), avec les cartes de départ au niveau 1 des deux côtés. L'adversaire facile et le chronomètre ne démarrent qu'à la dernière étape. Rien à gagner ni à perdre ; on peut le quitter et le relancer à tout moment (`tutorial.gd`).
 - **Compétitif** : adversaire IA de **même niveau d'Elo** (pas de triche de matchmaking). Son deck, ses niveaux de cartes et sa force dépendent de cet Elo. Compte pour l'Elo, donne coffre et pièces.
 - **Entraînement** : le joueur choisit la difficulté (**facile, normal, difficile**). Ne modifie pas l'Elo.
 
@@ -99,35 +110,23 @@ Lors de la réinitialisation de saison :
 - Comportement : choisit la voie à attaquer, se défend par contre-attaque, gère l'élixir, utilise les capacités de héros.
 - En compétitif, la force augmente avec l'Elo (réactivité, qualité du deck, niveaux).
 - **Les adversaires ont leur propre collection** : chaque joueur fictif de la ligue joue ses parties, gagne ses propres coffres, débloque de nouvelles cartes, des évolutions et des héros, améliore ses cartes et fait monter son niveau de roi, avec exactement les mêmes règles que le vrai joueur (`chest_rules.gd`). Le niveau de ses cartes, de ses tours, son deck et ses formes viennent de cette collection, **pas du niveau du joueur** : un adversaire de haut Elo est aussi un adversaire de haut niveau.
-- **Implémentation** : la progression d'un joueur fictif est calculée à la demande, de façon déterministe, à partir de l'état de sa collection en début de saison (`league_sim.gd`). Son taux de victoire dépend de l'Elo qu'il vise (42 % pour un joueur qui reste à 0, 60 % pour 5 000 Elo, 69 % au maximum). Chaque victoire lui donne un coffre ouvert avec les règles du joueur, puis il améliore ses cartes les moins avancées dès qu'il a assez d'exemplaires et de pièces. Sa collection est conservée d'une saison à l'autre (seul l'Elo repart à 0) ; les saisons qu'il n'a pas encore « jouées » sont rattrapées quand le joueur le rencontre. Son deck est composé de ses 8 cartes les plus avancées, avec un goût pour celles dont les formes sont débloquées, et les IA d'Elo 1 000 et plus préfèrent les cartes dont les dégâts ont été augmentés. Son délai entre deux actions passe de 4-8 s (Elo 0) à 1,3-3 s (Elo 5 000 et plus). Les collections des joueurs fictifs sont enregistrées dans un fichier séparé du profil (`<profil>_league.json`).
+- **Implémentation** : la progression d'un joueur fictif est calculée à la demande, de façon déterministe, à partir de l'état de sa collection en début de saison (`league_sim.gd`). Son taux de victoire dépend de l'Elo qu'il vise (42 % pour un joueur qui reste à 0, 60 % pour 5 000 Elo, 69 % au maximum). Chaque victoire lui donne un coffre ouvert avec les règles du joueur, puis il améliore ses cartes les moins avancées dès qu'il a assez d'exemplaires et de pièces. Sa collection est conservée d'une saison à l'autre (seul l'Elo repart à 0) ; les saisons qu'il n'a pas encore « jouées » sont rattrapées quand le joueur le rencontre. En dessous de 500 Elo (ou avec 8 cartes ou moins), son deck est composé de ses cartes les plus avancées, avec un goût pour celles dont les formes sont débloquées ; au-delà, le constructeur de decks le compose, de mieux en mieux quand l'Elo monte (IA.md). Les IA d'Elo 1 000 et plus préfèrent les cartes dont les dégâts ont été augmentés. Sa façon de jouer en match selon l'Elo est décrite dans IA.md. Les collections des joueurs fictifs sont enregistrées dans un fichier séparé du profil (`<profil>_league.json`).
 - L'ancien comportement (niveaux alignés sur le niveau du roi du joueur) ne sert plus que de repli si la ligue est vide, et pour l'entraînement.
 - **Récompenses** : seul le mode compétitif change l'Elo et donne coffre et pièces ; l'entraînement n'a ni Elo ni récompense.
 
-## 10. Architecture prévue (Godot)
-- `data/cards/` : une ressource par carte (nom, coût, rareté, type, stats de base, évolution ou héros, capacités).
-- `scenes/arena/` : arène, tours, ponts, pathfinding.
-- `scenes/units/` : troupes, bâtiments, sorts, projectiles.
-- `scripts/core/` : élixir, deck et cycle, règles de match, résolution des dégâts.
-- `scripts/ai/` : IA adverse.
-- `scripts/meta/` : collection, coffres, pièces, Elo, sauvegarde.
-- `ui/` : menus, combat, collection, constructeur de deck.
+## 10. Architecture (Godot, dossier `jeu/`)
+- `data/cards/` : les fiches des cartes en JSON ; `data/deck_model.json` : le modèle du choix des decks.
+- `scenes/` : le menu (`menu.tscn`) et le match (`main.tscn`).
+- `scripts/` : match (`main.gd`, `unit.gd`, `tower.gd`, `zone.gd`), IA (`ai_brain.gd`, `hero_brain.gd`, `ai_decks.gd`, `deck_builder.gd`), progression (`profile.gd`, `safe_file.gd`, `chest_rules.gd`, `league.gd`, `league_sim.gd`, `opponents.gd`), interface, visuels et sons.
+- `art/` : images ; `tests/` : tests unitaires ; `tools/` : bancs de mesure.
+- Hors du jeu, `outils/` : Blender, équilibrage, decks, apprentissage de l'IA, export.
 
-## 11. Plan de développement
-1. Prototype d'arène : carte, tours, ponts, élixir, 1 troupe.
-2. Système de cartes basé sur les données, deck, main et cycle.
-3. Combat complet (ciblage, projectiles, sorts, bâtiments).
-4. IA de base (3 niveaux d'entraînement).
-5. Évolutions et héros (clic sur le personnage).
-6. Méta-jeu : collection, niveaux, pièces, coffres 1 étoile.
-7. Mode compétitif : Elo, matchmaking IA, réinitialisation.
-8. Contenu : 50 puis 100 cartes, par lots de 10.
-9. Habillage visuel et audio, équilibrage par simulation.
+## 11. Avancement
+Le plan de départ (arène, cartes, combat, IA, évolutions et héros, progression, compétitif, 100 cartes, habillage et équilibrage) est réalisé. Ce qui reste avant la 1.0 est noté dans AVANT_1.0.md.
 
 ## 12. Points ouverts
-- Équilibrage de saison : comment l'IA choisit concrètement ses decks selon la force des cartes (à concevoir avec l'IA).
-- Classement : quand un profil fictif « finit » sa saison (règle de simulation à définir).
-- Formules de stats et de coûts, probabilités des coffres : à valider par simulation.
-- Le reset à 500 parties : que fait-il d'autre que remettre l'Elo à 0 ?
+- La force des cartes, des decks et de l'IA est mesurée par des matchs entre IA : elle reste à confronter aux parties d'un joueur.
+- La progression (coûts, coffres, vitesse de montée) n'a pas été réglée d'après de longues parties réelles.
 
 ## Pause
 

@@ -617,7 +617,7 @@ func _draw() -> void:
 		if ffs[0] or ffs[1]:
 			Lib.draw_sparkles(self, Vector2(0, -r * 0.3), r, ffs[0], ffs[1], ft, get_instance_id() % 100)
 	if int(d["count"]) == 1:
-		var nm: String = d["name"]
+		var nm: String = tr(d["name"])
 		draw_string_outline(ThemeDB.fallback_font, Vector2(-45, r + 14), nm, HORIZONTAL_ALIGNMENT_CENTER, 90, 11, 3, Color(0, 0, 0, 0.8))
 		draw_string(ThemeDB.fallback_font, Vector2(-45, r + 14), nm, HORIZONTAL_ALIGNMENT_CENTER, 90, 11, Color(1, 1, 1, 0.95))
 	if slow_t > 0.0:

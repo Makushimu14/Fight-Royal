@@ -95,16 +95,27 @@ Limites : l'estimation du gain est faite à la main et n'a pas été apprise cap
 Les décisions de l'IA reposent sur des réglages chiffrés (`WEIGHTS` dans `ai_brain.gd`, plus l'élixir gardé et l'exigence des sorts). L'apprentissage en cherche de meilleurs par la méthode de l'entropie croisée : à chaque génération, il essaie des variantes autour des réglages actuels, chacune joue contre l'IA de départ, et il repart de la moyenne des meilleures.
 
 ```powershell
-python outils/apprentissage/apprendre.py apprendre --journal apprentissage.json --generations 8
+python outils/apprentissage/apprendre.py apprendre --journal apprentissage.json --generations 8 --depart-jeu --formes tout
 ```
 
 ```powershell
 python outils/apprentissage/apprendre.py verifier apprentissage.json --matchs 6000
 ```
 
+`--depart-jeu` repart de la difficile écrite dans le jeu (sans lui : des réglages choisis à la main). `--formes tout` fait jouer les évolutions et les héros aux deux camps (`evo`, `hero` ou `aucune`, la valeur par défaut). Relancer la commande avec le même journal ajoute des générations.
+
 Le jeu ne doit pas être modifié pendant l'apprentissage : chaque match est joué avec les fichiers présents dans `jeu/`.
 
-**Résultat du 27/11/2026** (8 générations de 24 variantes, 576 matchs par variante, puis vérification sur des matchs jamais vus) : l'IA apprise bat la difficile aux réglages choisis à la main dans **64,3 %** des cas (± 1,2, 6 000 matchs). Ses réglages sont ceux de la difficile (`PRESETS["difficile"]`) ; la normale garde les réglages choisis à la main (`WEIGHTS`). Ce qui change le plus :
+**Résultat du 03/12/2026** (`journal_2026-12-03.json` : 8 générations reparties de la difficile du 27/11, avec évolutions et héros) : sur des matchs jamais vus, la nouvelle difficile bat la précédente dans **54,0 %** des cas (± 1,3, 6 000 matchs), la normale dans 81,7 % (± 2,4, 1 008 matchs) et la facile dans 96,0 % (± 1,2, 1 008 matchs). Le gain est modeste. Ce sont les réglages actuels de `PRESETS["difficile"]`. Ce qui change le plus :
+- elle lance ses grosses poussées avec une réserve bien plus petite, mais patiente plus longtemps ;
+- ses sorts passent moins avant le reste, et elle attaque avec un peu moins d'empressement ;
+- elle pose ses bâtiments plus en retrait et ses tireurs un peu moins ;
+- elle tolère moins les défenses trop chères face à la menace ;
+- elle attend un peu plus avant d'utiliser une capacité de héros.
+
+Ces différences sont lues sur les réglages : l'effet de chacune n'a pas été mesuré séparément. L'équilibrage des cartes et le modèle des decks ont été mesurés avec la difficile précédente et n'ont pas été refaits.
+
+**Résultat du 27/11/2026** (8 générations de 24 variantes, 576 matchs par variante, puis vérification sur des matchs jamais vus) : l'IA apprise bat la difficile aux réglages choisis à la main dans **64,3 %** des cas (± 1,2, 6 000 matchs). La normale garde les réglages choisis à la main (`WEIGHTS`). Ce qui changeait le plus :
 - elle garde presque tout son élixir (9,7) avant d'attaquer quand rien ne la menace ;
 - elle ne se défend que contre une menace plus sérieuse, et ses défenses passent moins avant le reste ;
 - elle attend de meilleures occasions pour ses sorts et compte moins sur leurs petits dégâts aux tours ;
@@ -220,6 +231,8 @@ Les adversaires classés ne piochent que dans leur propre collection, avec les n
 **Vitesse.** La construction avec paires prend environ 110 ms (815 ms avant optimisation, 2,4 s mesurés en parallèle) : seuls les changements de chaque échange sont recalculés, la table des paires est préparée une fois, et seules les 40 meilleures cartes servent aux échanges. Mesure de contrôle (scénario « ligue », variété 0,1, 3 000 matchs) : 64,3 % ± 1,9 contre la méthode actuelle, comme avant l'optimisation (64,8 %).
 
 **Refaire le modèle.** La force des cartes change à chaque rééquilibrage : après un changement de cartes, refaire les matchs et le modèle (commandes de « Construire un deck »), puis copier `modele_paires.json` dans `jeu/data/deck_model.json`. Un test vérifie que le modèle connaît chaque carte du jeu.
+
+**Modèle refait le 17/12/2026**, après le rééquilibrage des trois formes avec la nouvelle IA (voir EQUILIBRAGE.md) : 80 000 + 24 000 matchs à decks aléatoires (graines 5001 et 7001) et 16 000 + 4 000 matchs avec niveaux et formes tirés au hasard (graines 9001 et 9101). Sur les matchs jamais vus, le modèle « paires » prédit le vainqueur dans 61,6 % des cas (decks aléatoires ; 59,3 % pour la force des cartes seule) et 65,6 % (niveaux et formes tirés ; 64,5 %). Un niveau de plus vaut environ +0,13, une évolution +0,08 et un héros +0,05 sur l'échelle du modèle. Les 100 cartes au niveau 1, variété 0,1, 1 500 essais deux fois chacun : le deck construit gagne **89,8 % ± 1,2** contre la méthode actuelle (87,2 % le 01/12/2026), 0,6 carte commune sur 8 avec elle, 84 cartes différentes jouées.
 
 **Limites.** Les décks sont mesurés contre la méthode précédente, entre IA, pas contre des joueurs humains. Les variétés par niveau (0,3 ; 0,1 ; 0,5 à 0,1) sont des choix, pas des valeurs apprises. Le deck du joueur n'est pas touché.
 

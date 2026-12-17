@@ -4,6 +4,7 @@ extends "res://tests/test_case.gd"
 
 const League := preload("res://scripts/league.gd")
 const Opponents := preload("res://scripts/opponents.gd")
+const SafeFile := preload("res://scripts/safe_file.gd")
 
 
 func before_each() -> void:
@@ -12,8 +13,7 @@ func before_each() -> void:
 	Profile.match_mode = "training"
 	Profile.opponent = {}
 	Profile.rng.seed = 2468
-	if FileAccess.file_exists(Profile.save_path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(Profile.save_path))
+	SafeFile.remove(Profile.save_path)
 
 
 func after_each() -> void:

@@ -12,15 +12,15 @@ const PRESETS := {
 	# tactique mais imparfaite : réfléchit moins vite, se trompe parfois, hésite entre ses meilleures idées
 	"normale": {"kind": "tactical", "think": [1.1, 2.2], "mistake": 0.3, "top": 3, "save": 7.0, "spell_need": 0.75, "aim_error": 30.0},
 	# tactique au mieux de ses capacités, avec les réglages trouvés par apprentissage (outils/apprentissage, voir IA.md)
-	"difficile": {"kind": "tactical", "think": [0.4, 0.9], "mistake": 0.0, "top": 1, "save": 9.68, "spell_need": 1.2, "aim_error": 0.0,
+	"difficile": {"kind": "tactical", "think": [0.4, 0.9], "mistake": 0.0, "top": 1, "save": 9.65, "spell_need": 1.03, "aim_error": 0.0,
 		"weights": {
-			"alert": 2.62, "defense_credit": 1.0, "defense_priority": 1.15, "overkill_margin": 2.53, "overkill_factor": 0.68,
-			"area_vs_swarm": 1.55, "vs_tank": 2.06, "lure_bonus": 14.0, "melee_ahead": 42.0, "ranged_back": 173.0,
-			"building_back": 109.0, "guard_lead": 1.76, "support_score": 1.66, "support_gap": 106.0, "tank_score": 1.5,
-			"tank_elixir": 8.98, "attack_score": 1.22, "rusher_bonus": 0.4, "strength_weight": 0.14, "ranged_depth": 131.0,
-			"leader_discount": 2.4, "counter_elixir": 9.6, "wave": 3.57, "wave_heavy": 7.84, "patience": 26.5,
-			"patience_push": 1.03, "spell_priority": 2.77, "tower_chip": 0.1, "king_wake": 2.59, "flip_bonus": 6.07,
-			"locked_bonus": 0.9, "tank_first": 0.15, "stun_pause": 0.79, "release": 1.0,
+			"alert": 2.83, "defense_credit": 1.09, "defense_priority": 1.23, "overkill_margin": 1.12, "overkill_factor": 0.56,
+			"area_vs_swarm": 1.77, "vs_tank": 1.68, "lure_bonus": 11.92, "melee_ahead": 34.5, "ranged_back": 173.5,
+			"building_back": 147.3, "guard_lead": 1.92, "support_score": 1.77, "support_gap": 101.9, "tank_score": 1.49,
+			"tank_elixir": 8.87, "attack_score": 0.69, "rusher_bonus": 0.48, "strength_weight": 0.17, "ranged_depth": 108.0,
+			"leader_discount": 2.06, "counter_elixir": 9.59, "wave": 3.24, "wave_heavy": 2.09, "patience": 39.8,
+			"patience_push": 1.02, "spell_priority": 1.67, "tower_chip": 0.27, "king_wake": 2.7, "flip_bonus": 4.55,
+			"locked_bonus": 0.95, "tank_first": 0.28, "stun_pause": 1.14, "release": 0.9, "hero_need": 2.3,
 		}},
 }
 
