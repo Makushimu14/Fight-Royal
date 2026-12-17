@@ -584,7 +584,7 @@ func load_profile() -> void:
 	var found := SafeFile.read(save_path, "owned")
 	if found["data"] == null:
 		if found["broken"]:
-			load_notice = "Sauvegarde illisible : nouveau profil créé.\nL'ancien fichier est conservé."
+			load_notice = tr("Sauvegarde illisible : nouveau profil créé.\nL'ancien fichier est conservé.")
 			push_warning(load_notice)
 		_default_profile()
 		save_profile()
@@ -637,7 +637,7 @@ func load_profile() -> void:
 		chests.append(clampi(int(s), 1, 5))
 	_load_decks(parsed)
 	if found["recovered"]:
-		load_notice = "Sauvegarde absente ou illisible :\nla copie de secours a été reprise."
+		load_notice = tr("Sauvegarde absente ou illisible :\nla copie de secours a été reprise.")
 		push_warning(load_notice)
 		save_profile()
 

@@ -974,7 +974,7 @@ func _cleanup() -> void:
 				u.hp = u.max_hp * float(u.d.get("revive_hp", 0.5))
 				u.stun_t = 0.8
 				fx.ring(u.position, u.radius_hit() * 3.5, Color(0.9, 0.95, 1.0), 0.6)
-				fx.text(u.position + Vector2(0, -10), "Renaît !", Color(0.9, 0.95, 1.0))
+				fx.text(u.position + Vector2(0, -10), tr("Renaît !"), Color(0.9, 0.95, 1.0))
 				continue
 			Sfx.play("die")
 			_death_effect(u)
@@ -1037,13 +1037,13 @@ func _check_towers() -> void:
 			fx.burst(t.position, Color(0.75, 0.65, 0.55), 22, 110.0, 0.9)
 			fx.burst(t.position, Color(1.0, 0.7, 0.2), 14, 80.0, 0.6)
 			if t.kind == "king":
-				_end_game(1 - t.team, "Tour du roi détruite")
+				_end_game(1 - t.team, Lang.mark("Tour du roi détruite"))
 				return
 			for k in towers:
 				if k.team == t.team and k.kind == "king":
 					k.active = true
 			if overtime:
-				_end_by_crowns("Mort subite")
+				_end_by_crowns(Lang.mark("Mort subite"))
 				return
 
 
@@ -1060,7 +1060,7 @@ func _end_by_time() -> void:
 	var c0 := crowns(0)
 	var c1 := crowns(1)
 	if c0 != c1:
-		_end_by_crowns("Temps écoulé")
+		_end_by_crowns(Lang.mark("Temps écoulé"))
 		return
 	if not overtime:
 		overtime = true
@@ -1070,11 +1070,11 @@ func _end_by_time() -> void:
 	var h0 := weakest_tower_hp(0)
 	var h1 := weakest_tower_hp(1)
 	if h0 > h1:
-		_end_game(0, "Départage à la tour la plus faible")
+		_end_game(0, Lang.mark("Départage à la tour la plus faible"))
 	elif h1 > h0:
-		_end_game(1, "Départage à la tour la plus faible")
+		_end_game(1, Lang.mark("Départage à la tour la plus faible"))
 	else:
-		_end_game(-1, "Égalité parfaite")
+		_end_game(-1, Lang.mark("Égalité parfaite"))
 
 
 func _end_game(winning_team: int, reason: String) -> void:
@@ -1086,7 +1086,7 @@ func _end_game(winning_team: int, reason: String) -> void:
 		pause_menu.button.visible = false
 	if tutorial != null:
 		tutorial.hide_panel()
-	result_sub = "%s  (%d - %d)" % [reason, crowns(0), crowns(1)]
+	result_sub = "%s  (%d - %d)" % [tr(reason), crowns(0), crowns(1)]
 	reward_text = ""
 	if not autotest and tutorial == null:
 		# noté avant les récompenses : l'Elo retenu est celui d'avant le match
@@ -1101,16 +1101,16 @@ func _end_game(winning_team: int, reason: String) -> void:
 		reward_text = "Elo %+d  (%d)" % [res["delta"], res["elo"]]
 		if not res["reward"].is_empty():
 			var rw: Dictionary = res["reward"]
-			reward_text += "   |   coffre %d étoile%s  +  %s pièces" % [rw["stars"], "s" if rw["stars"] > 1 else "", Profile.fmt(rw["coins"])]
+			reward_text += (tr("   |   coffre %d étoiles  +  %s pièces") if rw["stars"] > 1 else tr("   |   coffre %d étoile  +  %s pièces")) % [rw["stars"], Profile.fmt(rw["coins"])]
 		if res.has("season_end"):
 			var se: Dictionary = res["season_end"]
-			reward_text += "\nFin de saison %d : Elo %d, place %d sur %d" % [se["season"], se["elo"], se["rank"], se["players"]]
+			reward_text += tr("\nFin de saison %d : Elo %d, place %d sur %d") % [se["season"], se["elo"], se["rank"], se["players"]]
 	if winner == 0:
-		result_text = "VICTOIRE"
+		result_text = Lang.mark("VICTOIRE")
 	elif winner == 1:
-		result_text = "DÉFAITE"
+		result_text = Lang.mark("DÉFAITE")
 	else:
-		result_text = "ÉGALITÉ"
+		result_text = Lang.mark("ÉGALITÉ")
 	Sfx.stop_music()
 	Sfx.play(["win", "lose", "draw"][winner] if winner >= 0 and winner <= 1 else "draw")
 	if autotest:
@@ -1150,7 +1150,7 @@ func forfeit() -> void:
 		return
 	if pause_menu != null:
 		pause_menu.close()
-	_end_game(1, "Abandon")
+	_end_game(1, Lang.mark("Abandon"))
 
 
 func _input(event: InputEvent) -> void:

@@ -62,7 +62,7 @@ func _draw() -> void:
 		nsize = 11
 	draw_string_outline(font, Vector2(0, size.y - 33), data["name"], HORIZONTAL_ALIGNMENT_CENTER, size.x, nsize, 3, Color(0, 0, 0, 0.8))
 	draw_string(font, Vector2(0, size.y - 33), data["name"], HORIZONTAL_ALIGNMENT_CENTER, size.x, nsize, Color(1, 1, 1))
-	draw_string(font, Vector2(0, size.y - 20), "Niv " + Profile.fmt(level), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(1, 0.9, 0.5))
+	draw_string(font, Vector2(0, size.y - 20), tr("Niv %s") % Profile.fmt(level), HORIZONTAL_ALIGNMENT_CENTER, size.x, 12, Color(1, 0.9, 0.5))
 	_draw_copies_bar()
 	draw_circle(Vector2(14, 14), 13, Color(0.8, 0.25, 0.9))
 	draw_string(font, Vector2(1, 20), str(data["cost"]), HORIZONTAL_ALIGNMENT_CENTER, 26, 17, Color(1, 1, 1))

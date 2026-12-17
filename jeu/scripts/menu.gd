@@ -167,8 +167,8 @@ func show_main() -> void:
 	var bar := HBoxContainer.new()
 	bar.position = Vector2(24, 20)
 	bar.add_theme_constant_override("separation", 10)
-	bar.add_child(_pill("Roi niveau %s" % Profile.fmt(Profile.king_level), Color(1.0, 0.9, 0.5)))
-	bar.add_child(_pill("%s pièces" % Profile.fmt(Profile.coins), Color(1.0, 0.82, 0.25)))
+	bar.add_child(_pill(tr("Roi niveau %s") % Profile.fmt(Profile.king_level), Color(1.0, 0.9, 0.5)))
+	bar.add_child(_pill(tr("%s pièces") % Profile.fmt(Profile.coins), Color(1.0, 0.82, 0.25)))
 	bar.add_child(_pill("Elo %d" % Profile.elo, Color(0.6, 0.85, 1.0)))
 	content.add_child(bar)
 	# Logo
@@ -196,36 +196,36 @@ func show_main() -> void:
 	var vb := VBoxContainer.new()
 	vb.add_theme_constant_override("separation", 9)
 	panel.add_child(vb)
-	vb.add_child(_button("Compétitif", show_ranked, 360.0, true))
+	vb.add_child(_button(tr("Compétitif"), show_ranked, 360.0, true))
 	var train := HBoxContainer.new()
 	train.add_theme_constant_override("separation", 8)
-	train.add_child(_button("Entraînement", _start_training, 224.0))
+	train.add_child(_button(tr("Entraînement"), _start_training, 224.0))
 	var opt := OptionButton.new()
 	for d in DIFFS:
-		opt.add_item(d)
+		opt.add_item(tr(d))
 	opt.select(Profile.match_difficulty)
 	opt.custom_minimum_size = Vector2(128, 48)
 	opt.add_theme_font_size_override("font_size", 18)
 	opt.item_selected.connect(func(i: int): Profile.match_difficulty = i)
 	train.add_child(opt)
 	vb.add_child(train)
-	vb.add_child(_button("Collection et deck", show_collection))
-	vb.add_child(_button("Coffres (%d)" % Profile.chests.size(), show_chests))
-	vb.add_child(_button("Classement et saisons", show_leaderboard))
+	vb.add_child(_button(tr("Collection et deck"), show_collection))
+	vb.add_child(_button(tr("Coffres (%d)") % Profile.chests.size(), show_chests))
+	vb.add_child(_button(tr("Classement et saisons"), show_leaderboard))
 	var last := HBoxContainer.new()  # sur une ligne : l'écran ne peut pas recevoir un bouton de plus en hauteur
 	last.add_theme_constant_override("separation", 8)
-	for b in [_button("Tutoriel", _start_tutorial, 176.0), _button("Réglages", show_settings, 176.0)]:
+	for b in [_button(tr("Tutoriel"), _start_tutorial, 176.0), _button(tr("Réglages"), show_settings, 176.0)]:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		last.add_child(b)
 	vb.add_child(last)
-	vb.add_child(_button("Quitter", func(): get_tree().quit()))
+	vb.add_child(_button(tr("Quitter"), func(): get_tree().quit()))
 	if message != "":
 		vb.add_child(_label(message, 18, Color(1, 0.5, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
 
 
 func _start_training() -> void:
 	if Profile.deck.size() < Profile.DECK_SIZE:
-		message = "Ton deck actif (%s) doit contenir %d cartes (collection et deck)." % [Profile.deck_name(Profile.active_deck), Profile.DECK_SIZE]
+		message = tr("Ton deck actif (%s) doit contenir %d cartes (collection et deck).") % [Profile.deck_name(Profile.active_deck), Profile.DECK_SIZE]
 		show_main()
 		return
 	message = ""
@@ -245,20 +245,20 @@ func _start_tutorial() -> void:
 func show_ranked() -> void:
 	_clear()
 	var vb := _center_panel(16)
-	vb.add_child(_label("Compétitif", 44, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label(tr("Compétitif"), 44, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
 	vb.add_child(_label("Elo %d" % Profile.elo, 56, Color(0.6, 0.85, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
-	vb.add_child(_label("Saison %d  -  parties : %d / %d" % [Profile.season, Profile.ranked_games, Profile.RANKED_SEASON_GAMES], 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
-	vb.add_child(_label("Place actuelle : %d sur %d" % [Profile.current_rank(), Profile.league_targets.size() + 1], 18, Color(1, 0.85, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
-	vb.add_child(_label("Tu affrontes un joueur d'Elo proche du tien.\nVictoire : coffre + pièces + Elo selon les tours détruites et sauvées.", 16, Color(0.7, 0.75, 0.9), HORIZONTAL_ALIGNMENT_CENTER))
-	vb.add_child(_button("Lancer un match classé", _start_ranked))
-	vb.add_child(_button("Retour", show_main))
+	vb.add_child(_label(tr("Saison %d  -  parties : %d / %d") % [Profile.season, Profile.ranked_games, Profile.RANKED_SEASON_GAMES], 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label(tr("Place actuelle : %d sur %d") % [Profile.current_rank(), Profile.league_targets.size() + 1], 18, Color(1, 0.85, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label(tr("Tu affrontes un joueur d'Elo proche du tien.\nVictoire : coffre + pièces + Elo selon les tours détruites et sauvées."), 16, Color(0.7, 0.75, 0.9), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_button(tr("Lancer un match classé"), _start_ranked))
+	vb.add_child(_button(tr("Retour"), show_main))
 	if message != "":
 		vb.add_child(_label(message, 18, Color(1, 0.5, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
 
 
 func _start_ranked() -> void:
 	if Profile.deck.size() < Profile.DECK_SIZE:
-		message = "Ton deck actif (%s) doit contenir %d cartes (collection et deck)." % [Profile.deck_name(Profile.active_deck), Profile.DECK_SIZE]
+		message = tr("Ton deck actif (%s) doit contenir %d cartes (collection et deck).") % [Profile.deck_name(Profile.active_deck), Profile.DECK_SIZE]
 		show_ranked()
 		return
 	message = ""
@@ -336,13 +336,13 @@ func show_leaderboard() -> void:
 	margin.add_child(frame)
 	frame.add_child(root)
 	var head := HBoxContainer.new()
-	head.add_child(_label("Classement et saisons", 32, Color(1, 0.9, 0.4)))
+	head.add_child(_label(tr("Classement et saisons"), 32, Color(1, 0.9, 0.4)))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
-	head.add_child(_button("Retour", show_main, 120.0))
+	head.add_child(_button(tr("Retour"), show_main, 120.0))
 	root.add_child(head)
-	root.add_child(_label("Saison %d  -  Elo %d  -  place actuelle : %d sur %d  (parties : %d / %d)" % [Profile.season, Profile.elo, Profile.current_rank(), Profile.league_targets.size() + 1, Profile.ranked_games, Profile.RANKED_SEASON_GAMES], 18, Color(0.85, 0.9, 1.0)))
+	root.add_child(_label(tr("Saison %d  -  Elo %d  -  place actuelle : %d sur %d  (parties : %d / %d)") % [Profile.season, Profile.elo, Profile.current_rank(), Profile.league_targets.size() + 1, Profile.ranked_games, Profile.RANKED_SEASON_GAMES], 18, Color(0.85, 0.9, 1.0)))
 	var body := HBoxContainer.new()
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", 40)
@@ -351,7 +351,7 @@ func show_leaderboard() -> void:
 	# Meilleurs joueurs de la saison en cours
 	var left := VBoxContainer.new()
 	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.add_child(_label("Meilleurs joueurs (saison en cours)", 20, Color(0.7, 0.85, 1.0)))
+	left.add_child(_label(tr("Meilleurs joueurs (saison en cours)"), 20, Color(0.7, 0.85, 1.0)))
 	var values: Array = []
 	var clock := Profile.league_clock()
 	for t in Profile.league_targets:
@@ -365,9 +365,9 @@ func show_leaderboard() -> void:
 	# Historique des saisons
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_child(_label("Historique de tes saisons", 20, Color(0.7, 0.85, 1.0)))
+	right.add_child(_label(tr("Historique de tes saisons"), 20, Color(0.7, 0.85, 1.0)))
 	if Profile.season_history.is_empty():
-		right.add_child(_label("Aucune saison terminée pour l'instant.\nUne saison dure %d parties classées." % Profile.RANKED_SEASON_GAMES, 16, Color(0.8, 0.8, 0.9)))
+		right.add_child(_label(tr("Aucune saison terminée pour l'instant.\nUne saison dure %d parties classées.") % Profile.RANKED_SEASON_GAMES, 16, Color(0.8, 0.8, 0.9)))
 	else:
 		var scroll := ScrollContainer.new()
 		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -375,9 +375,9 @@ func show_leaderboard() -> void:
 		scroll.add_child(list)
 		for k in range(Profile.season_history.size() - 1, -1, -1):
 			var h: Dictionary = Profile.season_history[k]
-			list.add_child(_label("Saison %d  -  Elo %d  -  place %d sur %d" % [h["season"], h["elo"], h["rank"], h["players"]], 16))
+			list.add_child(_label(tr("Saison %d  -  Elo %d  -  place %d sur %d") % [h["season"], h["elo"], h["rank"], h["players"]], 16))
 		right.add_child(scroll)
-	right.add_child(_label("Les joueurs classés dans le top %d d'une saison voient leur place affichée en début de partie." % League.TOP_RANK, 14, Color(0.7, 0.75, 0.9)))
+	right.add_child(_label(tr("Les joueurs classés dans le top %d d'une saison voient leur place affichée en début de partie.") % League.TOP_RANK, 14, Color(0.7, 0.75, 0.9)))
 	body.add_child(right)
 
 
@@ -385,19 +385,19 @@ func show_season_summary() -> void:
 	var s := Profile.take_season_summary()
 	_clear()
 	var vb := _center_panel(14)
-	vb.add_child(_label("Saison %d terminée !" % int(s["season"]), 48, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
-	vb.add_child(_label("Elo final %d  -  place %d sur %d" % [int(s["elo"]), int(s["rank"]), int(s["players"])], 26, Color(0.6, 0.85, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label(tr("Saison %d terminée !") % int(s["season"]), 48, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label(tr("Elo final %d  -  place %d sur %d") % [int(s["elo"]), int(s["rank"]), int(s["players"])], 26, Color(0.6, 0.85, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
 	var names_n: Array = []
 	for id in s["nerfed"]:
 		names_n.append(Profile.cards[id]["name"])
 	var names_b: Array = []
 	for id in s["buffed"]:
 		names_b.append(Profile.cards[id]["name"])
-	vb.add_child(_label("Équilibrage de la nouvelle saison", 22, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER))
-	vb.add_child(_label("Les plus jouées (dégâts -10 %%) : %s" % ", ".join(names_n), 18, Color(1, 0.55, 0.5), HORIZONTAL_ALIGNMENT_CENTER))
-	vb.add_child(_label("Les moins jouées (dégâts +10 %%) : %s" % ", ".join(names_b), 18, Color(0.5, 1, 0.6), HORIZONTAL_ALIGNMENT_CENTER))
-	vb.add_child(_label("Ton Elo repart à 0 pour la saison %d." % (int(s["season"]) + 1), 18, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
-	vb.add_child(_button("Continuer", show_main))
+	vb.add_child(_label(tr("Équilibrage de la nouvelle saison"), 22, Color(1, 1, 1), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label(tr("Les plus jouées (dégâts -10 %%) : %s") % ", ".join(names_n), 18, Color(1, 0.55, 0.5), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label(tr("Les moins jouées (dégâts +10 %%) : %s") % ", ".join(names_b), 18, Color(0.5, 1, 0.6), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label(tr("Ton Elo repart à 0 pour la saison %d.") % (int(s["season"]) + 1), 18, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_button(tr("Continuer"), show_main))
 
 
 # ---------- Coffres ----------
@@ -425,11 +425,11 @@ func _scrollable(inner: Control, node_name: String, size: Vector2) -> ScrollCont
 func show_chests() -> void:
 	_clear()
 	var vb := _center_panel(16)
-	vb.add_child(_label("Coffres", 44, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label(tr("Coffres"), 44, Color(1, 0.9, 0.4), HORIZONTAL_ALIGNMENT_CENTER))
 	if Profile.chests.is_empty():
-		vb.add_child(_label("Aucun coffre. Gagne un match pour en obtenir un !", 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+		vb.add_child(_label(tr("Aucun coffre. Gagne un match pour en obtenir un !"), 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
 	else:
-		vb.add_child(_label("%d coffre(s) en attente" % Profile.chests.size(), 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
+		vb.add_child(_label(tr("%d coffre(s) en attente") % Profile.chests.size(), 20, Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
 		var row := HFlowContainer.new()
 		row.alignment = FlowContainer.ALIGNMENT_CENTER
 		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -440,8 +440,8 @@ func show_chests() -> void:
 			row.add_child(box)
 		var rows := ceili(Profile.chests.size() / float(CHESTS_PER_ROW))
 		vb.add_child(_scrollable(row, "ChestScroll", Vector2(600, mini(rows * CHEST_ROW_HEIGHT, CHEST_LIST_HEIGHT))))
-		vb.add_child(_button("Ouvrir le premier coffre", func(): show_chest_result(Profile.open_chest())))
-	vb.add_child(_button("Retour", show_main))
+		vb.add_child(_button(tr("Ouvrir le premier coffre"), func(): show_chest_result(Profile.open_chest())))
+	vb.add_child(_button(tr("Retour"), show_main))
 
 
 func show_chest_result(res: Dictionary) -> void:
@@ -449,8 +449,8 @@ func show_chest_result(res: Dictionary) -> void:
 	Sfx.play("chest")
 	var vb := _center_panel(14)
 	var stars := int(res["stars"])
-	vb.add_child(_label("Coffre %d étoile%s !" % [stars, "s" if stars > 1 else ""], 44, STAR_COLORS[stars - 1], HORIZONTAL_ALIGNMENT_CENTER))
-	vb.add_child(_label("+ %s pièces" % Profile.fmt(int(res["coins"])), 26, Color(1, 0.9, 0.5), HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label((tr("Coffre %d étoiles !") if stars > 1 else tr("Coffre %d étoile !")) % stars, 44, STAR_COLORS[stars - 1], HORIZONTAL_ALIGNMENT_CENTER))
+	vb.add_child(_label(tr("+ %s pièces") % Profile.fmt(int(res["coins"])), 26, Color(1, 0.9, 0.5), HORIZONTAL_ALIGNMENT_CENTER))
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 12)
@@ -459,22 +459,22 @@ func show_chest_result(res: Dictionary) -> void:
 		var t := CardTile.new()
 		t.setup(d["id"], Profile.cards[d["id"]], Profile.level_of(d["id"]), false)
 		col.add_child(t)
-		var txt := "NOUVEAU !" if d["new"] else "+%s exemplaires" % Profile.fmt(int(d["copies"]))
+		var txt := tr("NOUVEAU !") if d["new"] else tr("+%s exemplaires") % Profile.fmt(int(d["copies"]))
 		col.add_child(_label(txt, 15, Color(0.5, 1, 0.6) if d["new"] else Color(0.85, 0.9, 1.0), HORIZONTAL_ALIGNMENT_CENTER))
 		if d["new"]:
-			col.add_child(_label("+%s exemplaires" % Profile.fmt(int(d["copies"])), 13, Color(0.7, 0.75, 0.9), HORIZONTAL_ALIGNMENT_CENTER))
+			col.add_child(_label(tr("+%s exemplaires") % Profile.fmt(int(d["copies"])), 13, Color(0.7, 0.75, 0.9), HORIZONTAL_ALIGNMENT_CENTER))
 		row.add_child(col)
 	vb.add_child(row)
 	var unlock_list := VBoxContainer.new()
 	unlock_list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for u in res["unlocks"]:
-		var form_name := "Évolution" if u["form"] == "evo" else "Héros"
-		unlock_list.add_child(_label("%s débloqué : %s" % [form_name, Profile.cards[u["id"]]["name"]], 24, Color(0.4, 1.0, 0.6) if u["form"] == "evo" else Color(1.0, 0.85, 0.3), HORIZONTAL_ALIGNMENT_CENTER))
+		var form_name := tr("Évolution") if u["form"] == "evo" else tr("Héros")
+		unlock_list.add_child(_label(tr("%s débloqué : %s") % [form_name, Profile.cards[u["id"]]["name"]], 24, Color(0.4, 1.0, 0.6) if u["form"] == "evo" else Color(1.0, 0.85, 0.3), HORIZONTAL_ALIGNMENT_CENTER))
 	if res["unlocks"].is_empty():
 		unlock_list.free()
 	else:
 		vb.add_child(_scrollable(unlock_list, "UnlockScroll", Vector2(600, mini(res["unlocks"].size() * UNLOCK_LINE_HEIGHT, UNLOCK_LIST_HEIGHT))))
-	vb.add_child(_button("Continuer", show_chests))
+	vb.add_child(_button(tr("Continuer"), show_chests))
 
 
 # ---------- Collection et deck ----------
@@ -501,13 +501,13 @@ func _build_collection() -> void:
 	frame.add_child(root)
 
 	var head := HBoxContainer.new()
-	head.add_child(_label("Collection et deck", 30, Color(1, 0.9, 0.4)))
+	head.add_child(_label(tr("Collection et deck"), 30, Color(1, 0.9, 0.4)))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(sp)
 	var info := _label("", 20, Color(0.85, 0.9, 1.0))
 	head.add_child(info)
-	head.add_child(_button("Retour", show_main, 120.0))
+	head.add_child(_button(tr("Retour"), show_main, 120.0))
 	root.add_child(head)
 
 	var tabs := HBoxContainer.new()
@@ -529,11 +529,11 @@ func _build_collection() -> void:
 	var deck_title := _label("", 18, Color(0.7, 0.85, 1.0))
 	deck_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_row.add_child(deck_title)
-	title_row.add_child(_label("Trier par :", 16, Color(0.7, 0.85, 1.0)))
+	title_row.add_child(_label(tr("Trier par :"), 16, Color(0.7, 0.85, 1.0)))
 	var sort_choice := OptionButton.new()
 	sort_choice.name = "SortChoice"
 	for text in SORT_LABELS:
-		sort_choice.add_item(text)
+		sort_choice.add_item(tr(text))
 	sort_choice.custom_minimum_size = Vector2(150, 34)
 	sort_choice.add_theme_font_size_override("font_size", 16)
 	sort_choice.item_selected.connect(func(i: int):
@@ -597,7 +597,7 @@ func _apply_sort() -> void:
 
 
 func _refresh_collection() -> void:
-	_collection["info"].text = "Niveau du roi %s   |   Pièces %s      " % [Profile.fmt(Profile.king_level), Profile.fmt(Profile.coins)]
+	_collection["info"].text = tr("Niveau du roi %s   |   Pièces %s      ") % [Profile.fmt(Profile.king_level), Profile.fmt(Profile.coins)]
 
 	# Onglets des decks préparés ; le deck choisi est celui utilisé en match
 	var tabs: HBoxContainer = _collection["tabs"]
@@ -613,7 +613,7 @@ func _refresh_collection() -> void:
 	# Nom du deck actif et copie vers un autre deck
 	var tools: HBoxContainer = _collection["tools"]
 	_empty(tools)
-	tools.add_child(_label("Nom du deck :", 16, Color(0.7, 0.85, 1.0)))
+	tools.add_child(_label(tr("Nom du deck :"), 16, Color(0.7, 0.85, 1.0)))
 	var name_edit := LineEdit.new()
 	name_edit.text = Profile.deck_name(Profile.active_deck)
 	name_edit.max_length = 14
@@ -623,13 +623,13 @@ func _refresh_collection() -> void:
 		Profile.rename_deck(Profile.active_deck, t)
 		show_collection())
 	tools.add_child(name_edit)
-	tools.add_child(_button("Renommer", func():
+	tools.add_child(_button(tr("Renommer"), func():
 		Profile.rename_deck(Profile.active_deck, name_edit.text)
 		show_collection(), 120.0))
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(24, 0)
 	tools.add_child(spacer)
-	tools.add_child(_label("Copier ce deck vers :", 16, Color(0.7, 0.85, 1.0)))
+	tools.add_child(_label(tr("Copier ce deck vers :"), 16, Color(0.7, 0.85, 1.0)))
 	var target := OptionButton.new()
 	target.name = "CopyTarget"
 	var targets: Array = []
@@ -639,7 +639,7 @@ func _refresh_collection() -> void:
 			targets.append(i)
 	target.custom_minimum_size = Vector2(150, 36)
 	tools.add_child(target)
-	tools.add_child(_button("Copier", func():
+	tools.add_child(_button(tr("Copier"), func():
 		Profile.copy_deck(Profile.active_deck, targets[target.selected])
 		show_collection(), 100.0))
 	for b in tools.get_children():
@@ -647,7 +647,7 @@ func _refresh_collection() -> void:
 			b.custom_minimum_size.y = 36
 			b.add_theme_font_size_override("font_size", 16)
 
-	_collection["deck_title"].text = "%s (%d/%d)  -  deck utilisé en match" % [Profile.deck_name(Profile.active_deck), Profile.deck.size(), Profile.DECK_SIZE]
+	_collection["deck_title"].text = tr("%s (%d/%d)  -  deck utilisé en match") % [Profile.deck_name(Profile.active_deck), Profile.deck.size(), Profile.DECK_SIZE]
 	var deck_row: HBoxContainer = _collection["deck_row"]
 	_empty(deck_row)
 	for i in Profile.DECK_SIZE:
@@ -660,7 +660,7 @@ func _refresh_collection() -> void:
 			deck_row.add_child(empty)
 
 	_collection["sort"].select(Profile.CARD_SORTS.find(Profile.collection_sort))
-	_collection["direction"].text = "▼ Décroissant" if Profile.collection_sort_desc else "▲ Croissant"
+	_collection["direction"].text = tr("▼ Décroissant") if Profile.collection_sort_desc else tr("▲ Croissant")
 	_refresh_grid()
 
 	var dv: VBoxContainer = _collection["detail"]
@@ -731,7 +731,7 @@ func _stats_tabs(data: Dictionary, level: int, id: String) -> VBoxContainer:
 	tabs.add_theme_constant_override("separation", 4)
 	for tab in STAT_TABS:
 		var key: String = tab[0]
-		var b := _button(tab[1], func():
+		var b := _button(tr(tab[1]), func():
 			stats_form = key
 			show_collection(), 112.0, key == form)
 		b.name = "Tab_" + key
@@ -744,13 +744,13 @@ func _stats_tabs(data: Dictionary, level: int, id: String) -> VBoxContainer:
 	var note := ""
 	if form == "evo":
 		var cycles := int(data["evolution"].get("cycles", 1))
-		note = "1 pose sur %d  -  violet : ce qui change" % (cycles + 1)
+		note = tr("1 pose sur %d  -  violet : ce qui change") % (cycles + 1)
 	elif form == "hero":
 		var h: Dictionary = data["hero"]
 		note = "%s  -  %s" % [h.get("name", HERO_NAMES.get(h["ability"], h["ability"])),
-			"clic sur la zone" if h.has("mark_time") else "clic sur la troupe"]
+			tr("clic sur la zone") if h.has("mark_time") else tr("clic sur la troupe")]
 	if form != "normal" and not bool(Profile.owned[id].get(form, false)):
-		note += "  (à débloquer)"
+		note += tr("  (à débloquer)")
 	if note != "":
 		var line := _wrapped(note, 14, EVO_COLOR if form == "evo" else Color(1, 0.85, 0.4))
 		line.name = "FormNote"
@@ -796,8 +796,8 @@ func _stats_table(data: Dictionary, level: int, id: String, form: String = "norm
 			box.add_child(grid)
 			if box.get_child_count() == 1:
 				grid.add_child(_cell("", 0, Color.WHITE))
-				grid.add_child(_cell("Actuel", 80, Color(0.7, 0.8, 1.0)))
-				grid.add_child(_cell("Suivant" if upgradable else "", 62, Color(0.6, 0.9, 0.6)))
+				grid.add_child(_cell(tr("Actuel"), 80, Color(0.7, 0.8, 1.0)))
+				grid.add_child(_cell(tr("Suivant") if upgradable else "", 62, Color(0.6, 0.9, 0.6)))
 		var label := _wrapped(row["label"], 15, Color(0.78, 0.82, 0.95))
 		label.custom_minimum_size = Vector2(160, 0)
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -821,21 +821,23 @@ func _cell(text: String, width: float, color: Color) -> Label:
 
 func _fill_detail(dv: VBoxContainer) -> void:
 	if selected_id == "" or not Profile.owned.has(selected_id):
-		dv.add_child(_wrapped("Sélectionne une carte pour voir ses détails, l'améliorer ou l'ajouter au deck.", 18, Color(0.8, 0.8, 0.9)))
+		dv.add_child(_wrapped(tr("Sélectionne une carte pour voir ses détails, l'améliorer ou l'ajouter au deck."), 18, Color(0.8, 0.8, 0.9)))
 		return
 	var id := selected_id
 	var data: Dictionary = Profile.cards[id]
 	var lvl := Profile.level_of(id)
 	dv.add_child(_label(data["name"], 24, Color(1, 1, 1)))
-	var type_names := {"troop": "Troupe", "building": "Bâtiment", "spell": "Sort"}
-	dv.add_child(_label("%s  -  %s  -  coût %d" % [String(data.get("rarity", "")).capitalize(), type_names.get(data.get("type", "troop"), "Troupe"), int(data["cost"])], 16, Color(0.7, 0.8, 1.0)))
+	var type_names := {"troop": tr("Troupe"), "building": tr("Bâtiment"), "spell": tr("Sort")}
+	var rarity_names := {"commune": tr("Commune"), "rare": tr("Rare"), "épique": tr("Épique"), "légendaire": tr("Légendaire")}
+	var rarity := String(data.get("rarity", ""))
+	dv.add_child(_label(tr("%s  -  %s  -  coût %d") % [rarity_names.get(rarity, rarity.capitalize()), type_names.get(data.get("type", "troop"), tr("Troupe")), int(data["cost"])], 16, Color(0.7, 0.8, 1.0)))
 	var bal := float(Profile.dmg_mult.get(id, 1.0))
 	if absf(bal - 1.0) > 0.0001:
-		dv.add_child(_wrapped("Équilibrage de saison : dégâts x%.2f" % bal, 14, Color(1, 0.85, 0.4) if bal > 1.0 else Color(1, 0.55, 0.5)))
+		dv.add_child(_wrapped(tr("Équilibrage de saison : dégâts x%.2f") % bal, 14, Color(1, 0.85, 0.4) if bal > 1.0 else Color(1, 0.55, 0.5)))
 	var need := Profile.upgrade_copies_needed(lvl)
 	var cost := Profile.upgrade_coins_cost(lvl)
-	dv.add_child(_label("Niveau %s   -   exemplaires %s / %s" % [Profile.fmt(lvl), Profile.fmt(int(Profile.owned[id]["copies"])), Profile.fmt(need)], 17, Color(1, 0.9, 0.5)))
-	var up := _button("Améliorer (%s pièces)" % Profile.fmt(cost), func():
+	dv.add_child(_label(tr("Niveau %s   -   exemplaires %s / %s") % [Profile.fmt(lvl), Profile.fmt(int(Profile.owned[id]["copies"])), Profile.fmt(need)], 17, Color(1, 0.9, 0.5)))
+	var up := _button(tr("Améliorer (%s pièces)") % Profile.fmt(cost), func():
 		Profile.upgrade(id)
 		Sfx.play("upgrade")
 		show_collection(), 168.0)
@@ -845,7 +847,7 @@ func _fill_detail(dv: VBoxContainer) -> void:
 	dv.add_child(actions)
 	_compact(up)
 	actions.add_child(up)
-	var dk := _button("Retirer du deck" if Profile.in_deck(id) else "Ajouter au deck", func():
+	var dk := _button(tr("Retirer du deck") if Profile.in_deck(id) else tr("Ajouter au deck"), func():
 		Profile.toggle_deck(id)
 		show_collection(), 168.0)
 	dk.disabled = not Profile.in_deck(id) and Profile.deck.size() >= Profile.DECK_SIZE
@@ -854,7 +856,7 @@ func _fill_detail(dv: VBoxContainer) -> void:
 	# activation des formes en match, sur une seule ligne au-dessus des onglets
 	var switches := HBoxContainer.new()
 	switches.name = "FormSwitches"
-	for pair in [["evo", "evolution", "Jouer l'évolution"], ["hero", "hero", "Jouer le héros"]]:
+	for pair in [["evo", "evolution", tr("Jouer l'évolution")], ["hero", "hero", tr("Jouer le héros")]]:
 		if not data.has(pair[1]):
 			continue
 		var key: String = pair[0]
